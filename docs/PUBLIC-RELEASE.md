@@ -22,9 +22,11 @@ or publishing to npm remains gated on explicit owner approval.**
 - [x] Live-workspace isolation and provenance recorded in
       [WORKSPACE-PROVENANCE.md](WORKSPACE-PROVENANCE.md); resync audit available via
       `node scripts/resync-audit.mjs --live <dir>`.
-- [ ] Independent adversarial review by a fresh-context checker: pending on this release-candidate
-      commit; the verdict and receipt are recorded under `docs/evidence/` before any push or
-      publication.
+- [x] Independent adversarial review by a fresh-context checker: round 6 PASS on `aeb8cef`
+      (63 tests / 161 files baseline), prompt/setup-audit remediation in `6982bfe`, round 7 PASS
+      on `6982bfe` (64 tests / 164 files at audit; see [round-7](evidence/2026-12-24-checker-review-round-7.md)).
+- [x] Private GitHub publication approved by owner for review; repository stays PRIVATE, and
+      public visibility / npm publication remain gated on separate owner approval.
 
 ## Owner approval gate
 
