@@ -5,61 +5,71 @@ import { repoPath } from "./manifest.mjs";
 
 export const ROSTER_PATH = repoPath("profiles", "opencode", "agents.roster.json");
 
-function parseFrontmatter(markdown) {
-  const match = /^---\r?\n([\s\S]*?)\r?\n---/.exec(String(markdown));
-  if (!match) return { data: {}, body: String(markdown) };
-  const data = {};
-  let currentList = null;
-  let currentItem = null;
-  for (const raw of match[1].split(/\r?\n/)) {
-    if (!raw.trim()) continue;
-    const listItem = /^\s+-\s+([a-zA-Z0-9_]+):\s*(.*)$/.exec(raw);
-    if (listItem && currentList && currentItem) {
-      const key = listItem[1];
-      const value = listItem[2].replace(/^"|"$/g, "");
-      if (key === "action" || key === "resource") currentItem[key] = value;
-      if (key === "effect") currentItem.effect = value;
-      continue;
-    }
-    const top = /^([a-zA-Z0-9_]+):\s*(.*)$/.exec(raw);
-    if (top) {
-      currentList = null;
-      currentItem = null;
-      const key = top[1];
-      const value = top[2].replace(/^"|"$/g, "");
-      if (key === "permissions") {
-        data.permissions = [];
-        currentList = "permissions";
-      } else if (key === "description" || key === "mode") {
-        data[key] = value;
-      }
+const VALID_PERMISSION_EFFECTS = new Set(["allow", "deny"]);
+
+function unquote(value) {
+  return String(value).trim().replace(/^"|"$/g, "").trim();
+}
+
+export function parseFrontmatter(markdown) {
+  const text = String(markdown);
+  const lines = text.split(/\r?\n/);
+  if (lines[0] !== "---") return { data: {}, permissions: [], body: text };
+  let end = -1;
+  for (let index = 1; index < lines.length; index += 1) {
+    if (lines[index] === "---") {
+      end = index;
+      break;
     }
   }
-  return { data, body: String(markdown).slice(match[0].length) };
+  if (end === -1) return { data: {}, permissions: [], body: text };
+  const data = {};
+  const permissions = [];
+  let inPermissions = false;
+  let current = null;
+  let malformed = false;
+  for (const raw of lines.slice(1, end)) {
+    if (!raw.trim()) continue;
+    if (!/^\s/.test(raw)) {
+      const top = /^([A-Za-z0-9_]+):\s*(.*)$/.exec(raw);
+      if (!top) {
+        malformed = true;
+        continue;
+      }
+      inPermissions = top[1] === "permissions";
+      current = null;
+      if (!inPermissions) data[top[1]] = unquote(top[2]);
+      continue;
+    }
+    if (!inPermissions) continue;
+    if (/^\s+-\s*/.test(raw)) {
+      const rest = raw.replace(/^\s+-\s*/, "");
+      current = {};
+      permissions.push(current);
+      const keyValue = /^([A-Za-z0-9_]+):\s*(.*)$/.exec(rest);
+      if (keyValue) current[keyValue[1]] = unquote(keyValue[2]);
+      else current.__malformed = true;
+      continue;
+    }
+    const continuation = /^\s+([A-Za-z0-9_]+):\s*(.*)$/.exec(raw);
+    if (continuation && current) current[continuation[1]] = unquote(continuation[2]);
+    else malformed = true;
+  }
+  if (malformed) permissions.push({ __malformed: true });
+  return { data, permissions, body: lines.slice(end + 1).join("\n") };
 }
 
 export function permissionsForFile(file) {
   if (!isFile(file)) return [];
-  const { data } = parseFrontmatter(readText(file));
-  const permissions = [];
-  const lines = readText(file).split(/\r?\n/);
-  for (const line of lines) {
-    const action = /^\s+-\s+action:\s*"?(.+?)"?\s*$/.exec(line);
-    if (action) permissions.push({ action: action[1], resource: "", effect: "" });
-    const resource = /^\s+resource:\s*"?(.+?)"?\s*$/.exec(line);
-    if (resource && permissions.length) permissions[permissions.length - 1].resource = resource[1];
-    const effect = /^\s+effect:\s*"?(.+?)"?\s*$/.exec(line);
-    if (effect && permissions.length) permissions[permissions.length - 1].effect = effect[1];
-  }
-  return permissions;
+  return parseFrontmatter(readText(file)).permissions;
 }
 
 function hasDeny(permissions, action, resource = "*") {
-  return permissions.some((entry) => entry.action === action && entry.effect === "deny" && (entry.resource === "*" || entry.resource === resource));
+  return permissions.some((entry) => entry && entry.action === action && entry.effect === "deny" && (entry.resource === "*" || entry.resource === resource));
 }
 
 function hasAllow(permissions, action, resource) {
-  return permissions.some((entry) => entry.action === action && entry.effect === "allow" && entry.resource === resource);
+  return permissions.some((entry) => entry && entry.action === action && entry.effect === "allow" && entry.resource === resource);
 }
 
 export function validateRoster(roster, { agentsDir = null } = {}) {
@@ -99,22 +109,61 @@ export function validateRoster(roster, { agentsDir = null } = {}) {
     const { data } = parseFrontmatter(readText(agentFile));
     if (data.mode !== "subagent") problems.push(`${role.id}: frontmatter mode must be subagent`);
     const permissions = permissionsForFile(agentFile);
-    if (caps.write === false && !hasDeny(permissions, "edit")) problems.push(`${role.id}: write=false requires edit deny`);
-    if (caps.write === true && hasDeny(permissions, "edit")) problems.push(`${role.id}: write=true conflicts with edit deny`);
-    if (caps.web === false && (!hasDeny(permissions, "webfetch") || !hasDeny(permissions, "websearch"))) {
+    const invalid = permissions.filter(
+      (entry) => !entry || entry.__malformed || !entry.action || !entry.resource || !VALID_PERMISSION_EFFECTS.has(entry.effect),
+    );
+    if (invalid.length) {
+      const badIndex = permissions.findIndex((entry) => invalid.includes(entry)) + 1;
+      problems.push(`${role.id}: invalid permission entry #${badIndex} (requires non-empty action, resource and effect allow|deny)`);
+    }
+    const validPermissions = permissions.filter(
+      (entry) => entry && !entry.__malformed && entry.action && entry.resource && VALID_PERMISSION_EFFECTS.has(entry.effect),
+    );
+    if (caps.write === false) {
+      if (!hasDeny(validPermissions, "edit")) problems.push(`${role.id}: write=false requires edit deny`);
+      if (validPermissions.some((entry) => entry.action === "edit" && entry.effect === "allow")) {
+        problems.push(`${role.id}: conflicting allow not permitted for edit`);
+      }
+    }
+    if (caps.write === true && hasDeny(validPermissions, "edit")) problems.push(`${role.id}: write=true conflicts with edit deny`);
+    if (caps.web === false && (!hasDeny(validPermissions, "webfetch") || !hasDeny(validPermissions, "websearch"))) {
       problems.push(`${role.id}: web=false requires webfetch and websearch deny`);
     }
-    if (caps.web === true && (hasDeny(permissions, "webfetch") || hasDeny(permissions, "websearch"))) {
+    if (caps.web === false) {
+      for (const action of ["webfetch", "websearch"]) {
+        if (validPermissions.some((entry) => entry.action === action && entry.effect === "allow")) {
+          problems.push(`${role.id}: conflicting allow not permitted for ${action}`);
+        }
+      }
+    }
+    if (caps.web === true && (hasDeny(validPermissions, "webfetch") || hasDeny(validPermissions, "websearch"))) {
       problems.push(`${role.id}: web=true conflicts with web deny`);
     }
-    if (caps.shell === false && !hasDeny(permissions, "shell")) problems.push(`${role.id}: shell=false requires shell deny`);
-    if (caps.shell === true && hasDeny(permissions, "shell")) problems.push(`${role.id}: shell=true conflicts with shell deny`);
-    for (const secretResource of ["*.env", "*.env.*", "*auth.json", "*.pem", "*.key", "*/.ssh/*", "*id_rsa*", "*id_ed25519*"]) {
-      if (!hasDeny(permissions, "read", secretResource)) {
+    if (caps.shell === false && !hasDeny(validPermissions, "shell")) problems.push(`${role.id}: shell=false requires shell deny`);
+    if (caps.shell === false && validPermissions.some((entry) => entry.action === "shell" && entry.effect === "allow")) {
+      problems.push(`${role.id}: conflicting allow not permitted for shell`);
+    }
+    if (caps.shell === true && hasDeny(validPermissions, "shell")) problems.push(`${role.id}: shell=true conflicts with shell deny`);
+    for (const action of ["question", "subagent"]) {
+      if (validPermissions.some((entry) => entry.action === action && entry.effect === "allow")) {
+        problems.push(`${role.id}: conflicting allow not permitted for ${action}`);
+      }
+    }
+    for (const secretResource of [".env", ".env.*", "*auth.json", "*.pem", "*.key", "*/.ssh/*", "*id_rsa*", "*id_ed25519*"]) {
+      if (!hasDeny(validPermissions, "read", secretResource)) {
         problems.push(`${role.id}: missing secret-file read deny ${secretResource}`);
       }
     }
-    if (!hasAllow(permissions, "read", "*.env.example")) {
+    const readEntries = permissions.map((entry, index) => ({ entry, index }));
+    const readAllows = readEntries.filter(({ entry }) => entry && entry.action === "read" && entry.effect === "allow");
+    if (readAllows.length !== 1 || readAllows[0].entry.resource !== "*.env.example") {
+      problems.push(`${role.id}: read allow entries must be exactly *.env.example`);
+    } else {
+      const allowIndex = readAllows[0].index;
+      const laterReadDeny = readEntries.some(({ entry, index }) => entry && entry.action === "read" && entry.effect === "deny" && index > allowIndex);
+      if (laterReadDeny) problems.push(`${role.id}: *.env.example allow must come after all read denies`);
+    }
+    if (!hasAllow(validPermissions, "read", "*.env.example")) {
       problems.push(`${role.id}: missing read allow *.env.example`);
     }
   }

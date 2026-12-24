@@ -15,10 +15,10 @@ permissions:
     resource: "*"
     effect: deny
   - action: read
-    resource: "*.env"
+    resource: ".env"
     effect: deny
   - action: read
-    resource: "*.env.*"
+    resource: ".env.*"
     effect: deny
   - action: read
     resource: "*auth.json"

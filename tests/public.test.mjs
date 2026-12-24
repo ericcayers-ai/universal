@@ -181,6 +181,21 @@ test("public gate rejects capability-table regressions and web=true/deny conflic
     roster.roles.find((role) => role.id === "oracle").capabilities.web = true;
     return JSON.stringify(roster, null, 2);
   });
+  mutate("profiles/opencode/agents/checker.md", (text) =>
+    text.replace(
+      /(  - action: read\r?\n    resource: "\*\.env\.example"\r?\n    effect: allow\r?\n)(---)/,
+      "$1  - action: edit\n    resource: \"*\"\n    effect: allow\n$2",
+    ),
+  );
+  mutate("profiles/opencode/agents/checker.md", (text) =>
+    text.replace(/    effect: deny\r?\n/, "    effect: bogus-effect\n"),
+  );
+  mutate("profiles/opencode/agents/checker.md", (text) =>
+    text.replace(
+      /(  - action: read\r?\n    resource: "\.env"\r?\n    effect: deny\r?\n)/,
+      "  - action: read\n    resource: \"*.env\"\n    effect: allow\n$1",
+    ),
+  );
 });
 
 test("research briefing has at least 10 dated GitHub citations", () => {

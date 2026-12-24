@@ -122,6 +122,7 @@ function parseCapabilityTable(content) {
   const lines = String(content).split(/\r?\n/);
   let inTable = false;
   let capIndex = -1;
+  let idIndex = 0;
   const ids = [];
   const capsById = new Map();
   for (const raw of lines) {
@@ -140,10 +141,11 @@ function parseCapabilityTable(content) {
       if (idIdx !== -1 && capIdx !== -1) {
         inTable = true;
         capIndex = capIdx;
+        idIndex = idIdx;
       }
       continue;
     }
-    const idMatch = /^`([a-z][a-z0-9-]*)`$/.exec(cells[0] ?? "");
+    const idMatch = /^`([a-z][a-z0-9-]*)`$/.exec(cells[idIndex] ?? "");
     if (!idMatch) continue;
     ids.push(idMatch[1]);
     const capCell = cells[capIndex] ?? "";

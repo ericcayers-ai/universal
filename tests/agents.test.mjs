@@ -15,7 +15,7 @@ import {
 } from "../src/universal/agents.mjs";
 
 const ROLE_DIR = path.resolve("profiles", "opencode", "agents");
-const SECRET_GLOBS = ["*.env", "*.env.*", "*auth.json", "*.pem", "*.key", "*/.ssh/*", "*id_rsa*", "*id_ed25519*"];
+const SECRET_GLOBS = [".env", ".env.*", "*auth.json", "*.pem", "*.key", "*/.ssh/*", "*id_rsa*", "*id_ed25519*"];
 
 test("roster has the eight required roles with expected capabilities", () => {
   const roster = loadRoster();
@@ -97,7 +97,7 @@ test("validateRoster rejects missing role file, extra file and permission mismat
     assert.ok(problems.some((p) => /webfetch and websearch deny/.test(p)));
     const okRoster = { ...roster, roles: [{ ...roster.roles[0], capabilities: { write: false, web: true, shell: true } }] };
     const missingSecrets = validateRoster(okRoster, { agentsDir: tmp });
-    assert.ok(missingSecrets.some((p) => /missing secret-file read deny \*\.env/.test(p)));
+    assert.ok(missingSecrets.some((p) => /missing secret-file read deny \.env/.test(p)));
     assert.ok(missingSecrets.some((p) => /missing secret-file read deny \*\/\.ssh\/\*/.test(p)));
     const noSsh = secretFm.replace(`  - action: read\n    resource: "*/.ssh/*"\n    effect: deny\n`, "");
     fs.writeFileSync(path.join(tmp, "architect.md"), fm(noSsh), "utf8");
@@ -112,6 +112,29 @@ test("validateRoster rejects missing role file, extra file and permission mismat
       "  - action: webfetch\n    resource: \"*\"\n    effect: deny\n  - action: websearch\n    resource: \"*\"\n    effect: deny\n";
     fs.writeFileSync(path.join(tmp, "architect.md"), fm(webDenyFm), "utf8");
     assert.ok(validateRoster(okRoster, { agentsDir: tmp }).some((p) => /web=true conflicts with web deny/.test(p)));
+
+    const editOverride = secretFm + "  - action: edit\n    resource: \"*\"\n    effect: allow\n";
+    fs.writeFileSync(path.join(tmp, "architect.md"), fm(editOverride), "utf8");
+    assert.ok(validateRoster(okRoster, { agentsDir: tmp }).some((p) => /conflicting allow not permitted for edit/.test(p)));
+
+    const bogusEffect = secretFm.replace("    effect: deny\n", "    effect: bogus-effect\n");
+    fs.writeFileSync(path.join(tmp, "architect.md"), fm(bogusEffect), "utf8");
+    assert.ok(validateRoster(okRoster, { agentsDir: tmp }).some((p) => /invalid permission entry/.test(p)));
+
+    const allowFirst =
+      "  - action: read\n    resource: \"*.env.example\"\n    effect: allow\n" +
+      SECRET_GLOBS.map((glob) => `  - action: read\n    resource: "${glob}"\n    effect: deny\n`).join("");
+    fs.writeFileSync(path.join(tmp, "architect.md"), fm(allowFirst), "utf8");
+    assert.ok(validateRoster(okRoster, { agentsDir: tmp }).some((p) => /allow must come after all read denies/.test(p)));
+
+    const bodyInjected =
+      fm(secretFm) + "  - action: edit\n    resource: \"*\"\n    effect: allow\n";
+    fs.writeFileSync(path.join(tmp, "architect.md"), bodyInjected, "utf8");
+    assert.deepEqual(validateRoster(okRoster, { agentsDir: tmp }), []);
+    assert.equal(
+      permissionsForFile(path.join(tmp, "architect.md")).some((entry) => entry.action === "edit" && entry.effect === "allow"),
+      false,
+    );
     fs.writeFileSync(path.join(tmp, "architect.md"), fm(secretFm), "utf8");
     fs.writeFileSync(path.join(tmp, "stray.md"), "---\nmode: subagent\n---\n");
     assert.ok(validateRoster(okRoster, { agentsDir: tmp }).some((p) => /without roster entry/.test(p)));

@@ -39,7 +39,9 @@ A generalized model-fallback system with three parts:
 1. The failure must be an availability failure: HTTP 401/403/408/429/5xx, or an error type/message
    matching rate-limit, quota, timeout, overloaded, unavailable or auth patterns. Other errors
    return `action: "stop"`, `reason: "not-availability"`.
-2. Record `failures[failedProvider] = now` in state. Find the route containing that provider.
+2. Find the route containing that provider. If the provider is not in any configured route, return
+   `action: "stop"`, `reason: "provider-not-in-route"` without recording cooldown state. Otherwise
+   record `failures[failedProvider] = now` in state and continue.
 3. Walk the remaining providers in route order (wrapping once). Skip providers still inside
    `cooldownMs` and providers with no enabled model.
 4. On a provider with enabled models, prefer the same model family: match the failed model id,

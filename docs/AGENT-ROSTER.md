@@ -44,7 +44,7 @@ allow web fetch/search and deny shell. `oracle` and `frontend-planner` deny both
 inspection and real read-only gates/tests and it must never mutate the tree. Every role denies
 reading secret files (`.env`, `.env.*`, `*auth.json`, `*.pem`, `*.key`, `*/.ssh/*`, `*id_rsa*`,
 `*id_ed25519*`) while allowing `*.env.example`, and denies the `question` and `subagent` tools; the
-validator enforces both the secret globs and the `.env.example` allow for every role.
+validator enforces both the secret globs and the `*.env.example` allow for every role.
 
 ## Plan-conformance loop
 
