@@ -42,9 +42,9 @@ Read-only roles have an `edit` deny in frontmatter. Roles with `web: false` have
 allow web fetch/search and deny shell. `oracle` and `frontend-planner` deny both. `architect`,
 `checker` and `code-reviewer` may use shell; the checker's rules restrict it to read-only
 inspection and real read-only gates/tests and it must never mutate the tree. Every role denies
-reading secret files (`.env`, `*auth.json`, `*.pem`, `*.key`, `*/.ssh/*`, `*id_rsa*`,
-`*id_ed25519*`), the `question` and `subagent` tools, and the validator enforces the secret globs for
-every role.
+reading secret files (`.env`, `.env.*`, `*auth.json`, `*.pem`, `*.key`, `*/.ssh/*`, `*id_rsa*`,
+`*id_ed25519*`) while allowing `*.env.example`, and denies the `question` and `subagent` tools; the
+validator enforces both the secret globs and the `.env.example` allow for every role.
 
 ## Plan-conformance loop
 
@@ -57,5 +57,6 @@ work with coverage, `file:line` defects and a remediation packet. On FAIL the im
 every blocking defect within plan/playbook/locked identity-card rules and a new fresh checker
 re-audits until PASS (max five remediation cycles per failure class, then Blocked with exact
 commands). For an approved pre-identity plan, a narrow fresh-planner supplement (identity card,
-divergence record, swap-test, coverage log; <=900 words / 8 KB; no redesign/redo) bridges it before
-the conformance audit.
+divergence record, swap-test, coverage log; <=900 words / 8 KB and about 20 tool calls; no
+redesign/redo; over-budget plans, duplicate re-briefs and redoing valid work are failed runs)
+bridges it before the conformance audit.

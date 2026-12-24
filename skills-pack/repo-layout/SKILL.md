@@ -75,8 +75,9 @@ evidence receipt schema.
 - `node scripts/docs_gate.mjs` is deterministic and offline: numbered specs indexed, local links
   resolve, no unresolved template tokens, no personal absolute paths, core documents exist.
 - `node scripts/gate.mjs` runs the docs gate, checks required root files and a populated worklist,
-  then runs project lint/typecheck/tests/security checks and prints one verdict line per check.
-  The same command runs in CI.
+  and prints one verdict line per check. Add the project's real lint/typecheck/test/security
+  commands to it as they exist (the scaffold leaves them as commented examples). The same command
+  runs in CI.
 - Release requires a pre-ship review with the verification matrix and dated owner approval.
 - Push, publish, spend, delete history or widen permissions only with explicit approval.
 

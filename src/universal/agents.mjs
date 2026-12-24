@@ -104,6 +104,9 @@ export function validateRoster(roster, { agentsDir = null } = {}) {
     if (caps.web === false && (!hasDeny(permissions, "webfetch") || !hasDeny(permissions, "websearch"))) {
       problems.push(`${role.id}: web=false requires webfetch and websearch deny`);
     }
+    if (caps.web === true && (hasDeny(permissions, "webfetch") || hasDeny(permissions, "websearch"))) {
+      problems.push(`${role.id}: web=true conflicts with web deny`);
+    }
     if (caps.shell === false && !hasDeny(permissions, "shell")) problems.push(`${role.id}: shell=false requires shell deny`);
     if (caps.shell === true && hasDeny(permissions, "shell")) problems.push(`${role.id}: shell=true conflicts with shell deny`);
     for (const secretResource of ["*.env", "*.env.*", "*auth.json", "*.pem", "*.key", "*/.ssh/*", "*id_rsa*", "*id_ed25519*"]) {

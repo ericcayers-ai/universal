@@ -118,6 +118,45 @@ function isText(file) {
   return [".md", ".mjs", ".js", ".ts", ".json", ".yml", ".yaml", ".txt", ".example", ""].includes(ext) || path.basename(file).startsWith(".git") || path.basename(file) === "LICENSE";
 }
 
+function parseCapabilityTable(content) {
+  const lines = String(content).split(/\r?\n/);
+  let inTable = false;
+  let capIndex = -1;
+  const ids = [];
+  const capsById = new Map();
+  for (const raw of lines) {
+    const trimmed = raw.trim();
+    if (!trimmed.startsWith("|")) {
+      if (inTable) break;
+      continue;
+    }
+    const cells = trimmed
+      .split("|")
+      .slice(1, -1)
+      .map((cell) => cell.trim());
+    if (!inTable) {
+      const idIdx = cells.findIndex((cell) => /^Id$/.test(cell));
+      const capIdx = cells.findIndex((cell) => /^Capabilities$/i.test(cell));
+      if (idIdx !== -1 && capIdx !== -1) {
+        inTable = true;
+        capIndex = capIdx;
+      }
+      continue;
+    }
+    const idMatch = /^`([a-z][a-z0-9-]*)`$/.exec(cells[0] ?? "");
+    if (!idMatch) continue;
+    ids.push(idMatch[1]);
+    const capCell = cells[capIndex] ?? "";
+    const tokens = capCell
+      .replace(/\([^)]*\)/g, "")
+      .split(/[\/,]/)
+      .map((token) => token.trim())
+      .filter(Boolean);
+    capsById.set(idMatch[1], tokens);
+  }
+  return { ids, capsById };
+}
+
 export function runPublicGate({ root = DEFAULT_ROOT } = {}) {
   const repoRoot = path.resolve(root);
   const checks = [];
@@ -191,22 +230,40 @@ export function runPublicGate({ root = DEFAULT_ROOT } = {}) {
     const ids = roster.roles.map((role) => role.id);
     const profileAgents = fs.readFileSync(path.join(repoRoot, "profiles/opencode/AGENTS.md"), "utf8");
     const rosterDoc = fs.readFileSync(path.join(repoRoot, "docs/AGENT-ROSTER.md"), "utf8");
-    const rowMatchesCapabilities = (content, role) => {
-      const line = content.split(/\r?\n/).find((entry) => entry.startsWith(`| \`${role.id}\` |`));
-      if (!line) return false;
-      const tokens = [
+    const profileTable = parseCapabilityTable(profileAgents);
+    const rosterTable = parseCapabilityTable(rosterDoc);
+    const expected = ["architect", "checker", "code-reviewer", "evidence-auditor", "frontend-planner", "oracle", "researcher", "worker"];
+    const issues = [];
+    const rosterIds = ids.slice().sort();
+    if (rosterIds.join(",") !== expected.slice().sort().join(",")) {
+      issues.push(`roster ids must be exactly the eight expected roles (got ${rosterIds.join(",") || "none"})`);
+    }
+    for (const [label, table] of [
+      ["profile AGENTS.md", profileTable],
+      ["AGENT-ROSTER.md", rosterTable],
+    ]) {
+      const tableIds = table.ids.slice().sort();
+      if (tableIds.join(",") !== expected.slice().sort().join(",")) {
+        issues.push(`${label} role ids mismatch (got ${tableIds.join(",") || "none"})`);
+      }
+    }
+    for (const role of roster.roles) {
+      const expectedCaps = [
         role.capabilities.write ? "write" : "read-only",
         role.capabilities.web ? "web" : "no-web",
         role.capabilities.shell ? "shell" : "no-shell",
       ];
-      return tokens.every((token) => line.includes(token));
-    };
-    const missingInProfile = roster.roles.filter((role) => !rowMatchesCapabilities(profileAgents, role)).map((role) => role.id);
-    const missingInDoc = roster.roles.filter((role) => !rowMatchesCapabilities(rosterDoc, role)).map((role) => role.id);
-    const expected = ["architect", "checker", "code-reviewer", "evidence-auditor", "frontend-planner", "oracle", "researcher", "worker"];
-    const missingRoles = expected.filter((id) => !ids.includes(id));
-    rosterOk = problems.length === 0 && missingInProfile.length === 0 && missingInDoc.length === 0 && missingRoles.length === 0;
-    rosterDetail = [...problems, ...missingInProfile.map((id) => `profile AGENTS.md row/capabilities mismatch ${id}`), ...missingInDoc.map((id) => `AGENT-ROSTER.md row/capabilities mismatch ${id}`), ...missingRoles.map((id) => `missing required role ${id}`)].join("; ") || `${ids.length} roles validated against role files and table capabilities`;
+      for (const [label, table] of [
+        ["profile AGENTS.md", profileTable],
+        ["AGENT-ROSTER.md", rosterTable],
+      ]) {
+        const actual = table.capsById.get(role.id) ?? [];
+        const matches = actual.length === expectedCaps.length && expectedCaps.every((token) => actual.includes(token));
+        if (!matches) issues.push(`${label} ${role.id} capabilities mismatch (got ${actual.join(",") || "none"}; expected ${expectedCaps.join(",")})`);
+      }
+    }
+    rosterOk = problems.length === 0 && issues.length === 0;
+    rosterDetail = [...problems, ...issues].join("; ") || `${ids.length} roles validated against role files and exact table capabilities`;
   } catch (error) {
     rosterDetail = error.message;
   }

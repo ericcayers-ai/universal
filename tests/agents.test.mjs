@@ -107,6 +107,12 @@ test("validateRoster rejects missing role file, extra file and permission mismat
     assert.ok(validateRoster(okRoster, { agentsDir: tmp }).some((p) => /missing read allow \*\.env\.example/.test(p)));
     fs.writeFileSync(path.join(tmp, "architect.md"), fm(secretFm), "utf8");
     assert.deepEqual(validateRoster(okRoster, { agentsDir: tmp }), []);
+    const webDenyFm =
+      secretFm +
+      "  - action: webfetch\n    resource: \"*\"\n    effect: deny\n  - action: websearch\n    resource: \"*\"\n    effect: deny\n";
+    fs.writeFileSync(path.join(tmp, "architect.md"), fm(webDenyFm), "utf8");
+    assert.ok(validateRoster(okRoster, { agentsDir: tmp }).some((p) => /web=true conflicts with web deny/.test(p)));
+    fs.writeFileSync(path.join(tmp, "architect.md"), fm(secretFm), "utf8");
     fs.writeFileSync(path.join(tmp, "stray.md"), "---\nmode: subagent\n---\n");
     assert.ok(validateRoster(okRoster, { agentsDir: tmp }).some((p) => /without roster entry/.test(p)));
   } finally {

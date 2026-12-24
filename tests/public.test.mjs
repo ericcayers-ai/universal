@@ -150,6 +150,39 @@ test("public gate validates roster and role files from the target root, not its 
   }
 });
 
+test("public gate rejects capability-table regressions and web=true/deny conflicts from target root", () => {
+  const mutate = (relativeFile, transform) => {
+    const tmp = tempCopy();
+    try {
+      const file = path.join(tmp, relativeFile);
+      const before = fs.readFileSync(file, "utf8");
+      const after = transform(before);
+      assert.notEqual(after, before, `transform did not change ${relativeFile}`);
+      fs.writeFileSync(file, after);
+      const result = runPublicGate({ root: tmp });
+      assert.equal(result.ok, false);
+      assert.ok(failedNames(result).includes("agent roster valid and exposed in docs"));
+    } finally {
+      fs.rmSync(tmp, { recursive: true, force: true });
+    }
+  };
+
+  mutate("docs/AGENT-ROSTER.md", (text) =>
+    text.replace("| `researcher` | read-only, web, no-shell |", "| `researcher` | read-only, no-web, no-shell |"),
+  );
+  mutate("docs/AGENT-ROSTER.md", (text) =>
+    text.replace("| `checker` | read-only, no-web, shell (real read-only gates/tests) |", "| `checker` | read-only, no-web, no-shell (real read-only gates/tests) |"),
+  );
+  mutate("profiles/opencode/AGENTS.md", (text) =>
+    text.replace(/(\| `checker` \|[^\n]*\|) read-only \/ no-web \/ shell( \|)/, "$1 read-only / no-web / no-shell$2"),
+  );
+  mutate("profiles/opencode/agents.roster.json", (text) => {
+    const roster = JSON.parse(text);
+    roster.roles.find((role) => role.id === "oracle").capabilities.web = true;
+    return JSON.stringify(roster, null, 2);
+  });
+});
+
 test("research briefing has at least 10 dated GitHub citations", () => {
   const dir = path.join(ROOT, "docs", "research");
   const files = fs.readdirSync(dir).filter((name) => name.endsWith(".md"));
