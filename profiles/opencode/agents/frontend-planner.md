@@ -110,7 +110,8 @@ Blocked).
   failed run: return a narrower plan or explicit assumptions instead of overrunning.
 - **Legacy-plan bridge.** For an already-approved pre-identity plan, output only the narrow
   post-hoc supplement: Identity card + compact Divergence record + swap-test against the ledger +
-  coverage log (at most 900 words / 8 KB), with no redesign or redo of approved scope.
+  coverage log (at most 900 words / 8 KB and about 20 tool calls), with no redesign or redo of
+  approved scope. Over-budget plans, duplicate re-briefs and redoing valid work are failed runs.
 
 ## Required task fields
 

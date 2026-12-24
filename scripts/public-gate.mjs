@@ -6,7 +6,7 @@ import fs from "node:fs";
 import path from "node:path";
 import process from "node:process";
 import { fileURLToPath } from "node:url";
-import { validateRoster, ROSTER_PATH } from "../src/universal/agents.mjs";
+import { validateRoster } from "../src/universal/agents.mjs";
 import { checkMarkdownLinks, stripCodeBlocks } from "../src/universal/markdown.mjs";
 import { repoPath } from "../src/universal/manifest.mjs";
 
@@ -185,17 +185,28 @@ export function runPublicGate({ root = DEFAULT_ROOT } = {}) {
   let rosterOk = false;
   let rosterDetail = "";
   try {
-    const roster = JSON.parse(fs.readFileSync(ROSTER_PATH, "utf8"));
-    const problems = validateRoster(roster);
+    const roster = JSON.parse(fs.readFileSync(path.join(repoRoot, "profiles", "opencode", "agents.roster.json"), "utf8"));
+    const agentsDir = path.join(repoRoot, "profiles", "opencode", "agents");
+    const problems = validateRoster(roster, { agentsDir });
     const ids = roster.roles.map((role) => role.id);
     const profileAgents = fs.readFileSync(path.join(repoRoot, "profiles/opencode/AGENTS.md"), "utf8");
     const rosterDoc = fs.readFileSync(path.join(repoRoot, "docs/AGENT-ROSTER.md"), "utf8");
-    const missingInProfile = ids.filter((id) => !profileAgents.includes(`| \`${id}\` |`));
-    const missingInDoc = ids.filter((id) => !rosterDoc.includes(`| \`${id}\` |`));
+    const rowMatchesCapabilities = (content, role) => {
+      const line = content.split(/\r?\n/).find((entry) => entry.startsWith(`| \`${role.id}\` |`));
+      if (!line) return false;
+      const tokens = [
+        role.capabilities.write ? "write" : "read-only",
+        role.capabilities.web ? "web" : "no-web",
+        role.capabilities.shell ? "shell" : "no-shell",
+      ];
+      return tokens.every((token) => line.includes(token));
+    };
+    const missingInProfile = roster.roles.filter((role) => !rowMatchesCapabilities(profileAgents, role)).map((role) => role.id);
+    const missingInDoc = roster.roles.filter((role) => !rowMatchesCapabilities(rosterDoc, role)).map((role) => role.id);
     const expected = ["architect", "checker", "code-reviewer", "evidence-auditor", "frontend-planner", "oracle", "researcher", "worker"];
     const missingRoles = expected.filter((id) => !ids.includes(id));
     rosterOk = problems.length === 0 && missingInProfile.length === 0 && missingInDoc.length === 0 && missingRoles.length === 0;
-    rosterDetail = [...problems, ...missingInProfile.map((id) => `profile AGENTS.md missing ${id}`), ...missingInDoc.map((id) => `AGENT-ROSTER.md missing ${id}`), ...missingRoles.map((id) => `missing required role ${id}`)].join("; ") || `${ids.length} roles validated against role files`;
+    rosterDetail = [...problems, ...missingInProfile.map((id) => `profile AGENTS.md row/capabilities mismatch ${id}`), ...missingInDoc.map((id) => `AGENT-ROSTER.md row/capabilities mismatch ${id}`), ...missingRoles.map((id) => `missing required role ${id}`)].join("; ") || `${ids.length} roles validated against role files and table capabilities`;
   } catch (error) {
     rosterDetail = error.message;
   }
@@ -213,8 +224,8 @@ export function runPublicGate({ root = DEFAULT_ROOT } = {}) {
     ["plan-conformance loop", /plan-conformance/i.test(playbooksText) && /remediation cycles per failure class/i.test(playbooksText)],
     ["identity divergence", /identity/i.test(playbooksText) && /at least 4 of 6 axes/i.test(playbooksText) && /identity/i.test(frontendText) && /identity/i.test(uxText)],
     ["balanced self-governance", /balanced scale/i.test(harnessText)],
-    ["checker verification/plan-conformance", /verification-loop/i.test(checkerText) && /plan-conformance/i.test(checkerText) && /Identity \/ anti-convergence: PASS \| FAIL/i.test(checkerText)],
-    ["planner whole-file read + coverage log", /end to end/i.test(plannerText) && /coverage log/i.test(plannerText) && /Identity and creative divergence/i.test(plannerText)],
+    ["checker verification/plan-conformance", /verification-loop/i.test(checkerText) && /plan-conformance/i.test(checkerText) && /Identity \/ anti-convergence: PASS \| FAIL/i.test(checkerText) && /five remediation cycles per failure class/i.test(checkerText)],
+    ["planner whole-file read + coverage log", /end to end/i.test(plannerText) && /coverage log/i.test(plannerText) && /Identity and creative divergence/i.test(plannerText) && /about 20 tool calls/i.test(plannerText) && /duplicate re-briefs/i.test(plannerText)],
     ["preferences boundaries + identity", /shell denied/i.test(profileText) && /no two projects/i.test(profileText)],
     ["goal routing + token/tool discipline", /Every top-level session owns one goal/.test(profileText) && /pause the goal before ending/.test(profileText) && /never poll/i.test(profileText) && /Token discipline|token budget/i.test(profileText) && /never re-read unchanged files/i.test(profileText) && /Search before reading/.test(profileText)],
     ["optional plugins/MCP extensions", /Optional plugins and MCP/i.test(profileText) && /ask the owner before installing/i.test(profileText)],

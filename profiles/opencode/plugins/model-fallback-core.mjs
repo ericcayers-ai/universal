@@ -139,10 +139,10 @@ export function planFallback(config, failure, available = [], state = { failures
   const failedProvider = String(failure.providerID ?? "").trim();
   const failedModel = String(failure.modelID ?? failure.model ?? "").trim();
   if (!failedProvider) return { ...base, action: "stop", reason: "missing-provider" };
-  failures[failedProvider] = now;
 
   const route = normalized.routes.find((candidate) => candidate.providers.includes(failedProvider));
   if (!route) return { ...base, action: "stop", reason: "provider-not-in-route" };
+  failures[failedProvider] = now;
   const start = route.providers.indexOf(failedProvider);
   const candidates = modelCandidates(failedModel);
   const list = Array.isArray(available) ? available : [];

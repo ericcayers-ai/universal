@@ -75,7 +75,9 @@ test("validateRoster rejects missing role file, extra file and permission mismat
   try {
     const fm = (extra = "") =>
       "---\nmode: subagent\npermissions:\n  - action: edit\n    resource: \"*\"\n    effect: deny\n" + extra + "---\nbody\n";
-    const secretFm = SECRET_GLOBS.map((glob) => `  - action: read\n    resource: "${glob}"\n    effect: deny\n`).join("");
+    const secretFm =
+      SECRET_GLOBS.map((glob) => `  - action: read\n    resource: "${glob}"\n    effect: deny\n`).join("") +
+      "  - action: read\n    resource: \"*.env.example\"\n    effect: allow\n";
     fs.writeFileSync(path.join(tmp, "architect.md"), fm(), "utf8");
     const roster = {
       schemaVersion: 1,
@@ -100,6 +102,9 @@ test("validateRoster rejects missing role file, extra file and permission mismat
     const noSsh = secretFm.replace(`  - action: read\n    resource: "*/.ssh/*"\n    effect: deny\n`, "");
     fs.writeFileSync(path.join(tmp, "architect.md"), fm(noSsh), "utf8");
     assert.ok(validateRoster(okRoster, { agentsDir: tmp }).some((p) => /missing secret-file read deny \*\/\.ssh\/\*/.test(p)));
+    const noAllow = secretFm.replace(`  - action: read\n    resource: "*.env.example"\n    effect: allow\n`, "");
+    fs.writeFileSync(path.join(tmp, "architect.md"), fm(noAllow), "utf8");
+    assert.ok(validateRoster(okRoster, { agentsDir: tmp }).some((p) => /missing read allow \*\.env\.example/.test(p)));
     fs.writeFileSync(path.join(tmp, "architect.md"), fm(secretFm), "utf8");
     assert.deepEqual(validateRoster(okRoster, { agentsDir: tmp }), []);
     fs.writeFileSync(path.join(tmp, "stray.md"), "---\nmode: subagent\n---\n");
@@ -116,12 +121,15 @@ test("every shipped role denies edit where read-only and every secret-file read 
     const permissions = permissionsForFile(path.join(ROLE_DIR, `${role.id}.md`));
     const denied = (action, resource) =>
       permissions.some((entry) => entry.action === action && entry.effect === "deny" && entry.resource === resource);
+    const allowed = (action, resource) =>
+      permissions.some((entry) => entry.action === action && entry.effect === "allow" && entry.resource === resource);
     if (role.capabilities.write === false) {
       assert.equal(denied("edit", "*"), true, `${role.id} must deny edit`);
     }
     for (const glob of SECRET_GLOBS) {
       assert.equal(denied("read", glob), true, `${role.id} must deny read ${glob}`);
     }
+    assert.equal(allowed("read", "*.env.example"), true, `${role.id} must allow read *.env.example`);
     if (role.capabilities.web === false) {
       assert.equal(denied("webfetch", "*"), true, `${role.id} must deny webfetch`);
       assert.equal(denied("websearch", "*"), true, `${role.id} must deny websearch`);

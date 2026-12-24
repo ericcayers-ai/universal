@@ -86,7 +86,9 @@ identity card, a compact divergence record and a swap-test against every locked 
 cross-project identity ledger. The committed direction differs on at least 4 of 6 axes (palette,
 typography, layout archetype, signature motif, motion, copy voice) with zero shared signature or
 formula. AI-sloppy defaults and another project's identity are blocking defects; the fresh-context
-verifier checks identity fidelity, anti-slop and collisions.
+verifier checks identity fidelity, anti-slop and collisions. Use the generalized ledger record
+schema, swap-test relabel rule and missing/unreadable-ledger fallback defined in the shared
+identity directive of [EXECUTION-PROTOCOL.md](EXECUTION-PROTOCOL.md).
 
 ## Capability slots (generalized)
 

@@ -117,6 +117,39 @@ test("public gate fails when roster and docs drift", () => {
   }
 });
 
+test("public gate validates roster and role files from the target root, not its own checkout", () => {
+  const tmp = tempCopy();
+  try {
+    const rosterPath = path.join(tmp, "profiles", "opencode", "agents.roster.json");
+    const roster = JSON.parse(fs.readFileSync(rosterPath, "utf8"));
+    roster.schemaVersion = 999;
+    fs.writeFileSync(rosterPath, JSON.stringify(roster, null, 2));
+    const invalidRoster = runPublicGate({ root: tmp });
+    assert.equal(invalidRoster.ok, false);
+    assert.ok(failedNames(invalidRoster).includes("agent roster valid and exposed in docs"));
+
+    const roster2 = JSON.parse(fs.readFileSync(path.join(ROOT, "profiles", "opencode", "agents.roster.json"), "utf8"));
+    fs.writeFileSync(rosterPath, JSON.stringify(roster2, null, 2));
+    const checkerPath = path.join(tmp, "profiles", "opencode", "agents", "checker.md");
+    const checker = fs.readFileSync(checkerPath, "utf8");
+    fs.writeFileSync(checkerPath, checker.replace(/  - action: edit\r?\n    resource: "\*"\r?\n    effect: deny\r?\n/, ""));
+    const brokenRole = runPublicGate({ root: tmp });
+    assert.equal(brokenRole.ok, false);
+    assert.ok(failedNames(brokenRole).includes("agent roster valid and exposed in docs"));
+
+    const profilePath = path.join(tmp, "profiles", "opencode", "AGENTS.md");
+    const profile = fs.readFileSync(profilePath, "utf8");
+    const mismatchedProfile = profile.replace(/(\| `frontend-planner` \| [^|]+ \|) read-only \/ no-web \/ no-shell( \|)/, "$1 read-only / web / no-shell$2");
+    assert.notEqual(mismatchedProfile, profile);
+    fs.writeFileSync(profilePath, mismatchedProfile);
+    const mismatchedRow = runPublicGate({ root: tmp });
+    assert.equal(mismatchedRow.ok, false);
+    assert.ok(failedNames(mismatchedRow).includes("agent roster valid and exposed in docs"));
+  } finally {
+    fs.rmSync(tmp, { recursive: true, force: true });
+  }
+});
+
 test("research briefing has at least 10 dated GitHub citations", () => {
   const dir = path.join(ROOT, "docs", "research");
   const files = fs.readdirSync(dir).filter((name) => name.endsWith(".md"));
@@ -163,6 +196,9 @@ test("profile keeps each canonical rule once (no duplicated bloat blocks)", () =
   assert.equal((profile.match(/Capability manifests may show only/g) ?? []).length, 1);
   assert.equal((profile.match(/Verify independently\./g) ?? []).length, 1);
   assert.equal((profile.match(/Leave no processes behind/g) ?? []).length, 1);
+  for (const phrase of [/Keep durable state in files/gi, /Never poll background artifact/gi, /One writer per file or worktree/gi, /remediation cycles per failure class/gi]) {
+    assert.equal((profile.match(phrase) ?? []).length, 1, `duplicated canonical rule: ${phrase}`);
+  }
   const extensions = fs.readFileSync(path.join(ROOT, "docs", "EXTENSIONS.md"), "utf8").replace(/\s+/g, " ");
   assert.match(extensions, /codebase knowledge/i);
   assert.match(extensions, /ask the owner before installing, enabling or connecting/i);

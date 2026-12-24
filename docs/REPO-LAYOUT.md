@@ -29,11 +29,11 @@ required file and directory list is owned by
 - every top-level `docs/NN-*.md` file is indexed in `docs/SPEC-INDEX.md`;
 - every local Markdown link resolves;
 - no unresolved `{{tokens}}` or personal absolute paths remain;
-- core documents exist and `tasks/NOW.md` is populated.
+- core documents exist.
 
-`node scripts/gate.mjs` runs the docs gate, checks required root files, checks the worklist, and
-is the place to add the project's real lint, typecheck, test, build and security commands as they
-land. CI runs the same commands.
+`node scripts/gate.mjs` runs the docs gate, checks required root files, checks that the worklist
+is populated, and is the place to add the project's real lint, typecheck, test, build and security
+commands as they land. CI runs the same commands.
 
 ## Original skill
 

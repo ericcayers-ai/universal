@@ -115,7 +115,9 @@ Commit an identity card, a compact divergence record and a swap-test against eve
 the cross-project identity ledger: differ on at least 4 of 6 axes (palette, typography, layout
 archetype, signature motif, motion, copy voice) with zero shared signature or formula. AI-sloppy
 defaults and any other project's identity are blocking defects; the fresh-context verifier checks
-identity fidelity, anti-slop and collisions.
+identity fidelity, anti-slop and collisions. Use the generalized ledger record schema, swap-test
+relabel rule and missing/unreadable-ledger fallback defined in the shared identity directive of
+[EXECUTION-PROTOCOL.md](EXECUTION-PROTOCOL.md).
 
 ## Capability slots (generalized)
 
@@ -142,7 +144,7 @@ then produce a prioritized subtraction-first plan. **Read-only on production UI 
 - **Slot B - Design Memory & Product/Design Extraction** (pick exactly 1 primary read-only design-audit capability plus at most 2 references; never a redesign capability).
 - **Slot C - Conditional Design-Tool Integration** (conditional - load only when design-file sources are present; otherwise N/A).
 - **Slot D - Baseline Scanners** (CLI-only bounded scanners for anti-slop baseline and route/DOM wiring snapshot; embedded deterministic snapshot rules if none installed).
-- **Disallowed:** any visual redesign or generation, animation or copy rewrite capability.
+- **Disallowed:** any visual redesign or generation, animation, copy rewrite or production code refactor capability.
 
 **Tasks**
 
@@ -324,7 +326,7 @@ apply the written rules directly.
 - **Slot B - Surgical UI Deslopper** (pick at most 1 aligned to locked `DESIGN.md`; surgical non-destructive correction of generic or sloppy UI; N/A if Slot A alone establishes the direction).
 - **Slot C - Conditional Design-to-Code & Bespoke Media** (conditional - load only if needed: design-file to code, iterative design loop, or bespoke generative/editorial hero graphics - never generic gradient blobs; only approved asset primitives from `ASSETS_MANIFEST.md`; otherwise N/A).
 - **Slot D - UI Copy & Microcopy Humanization** (pick 1 primary).
-- **Disallowed:** micro-motion tuning capabilities (Stage 4) and browser QA harness capabilities (Stage 5).
+- **Disallowed:** micro-motion tuning capabilities (Stage 5) and browser QA harness capabilities (Stage 6).
 
 **Tasks**
 

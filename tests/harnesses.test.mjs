@@ -81,7 +81,7 @@ test("planHarnessConnect for OpenCode is read-only and includes roster + agents 
     assert.equal(plan.roster.count, 8);
     assert.equal(plan.roster.ids.includes("checker"), true);
     const targets = plan.operations.map((op) => path.relative(harness.configDir, op.target).split(path.sep).join("/"));
-    for (const expected of ["AGENTS.md", "opencode.json", "plugins/model-fallback.ts", "plugins/model-fallback-core.mjs", "model-fallback.json", "agents.roster.json", "agents"]) {
+    for (const expected of ["AGENTS.md", "opencode.json", "plugins/model-fallback.ts", "plugins/model-fallback-runtime.mjs", "plugins/model-fallback-core.mjs", "model-fallback.json", "agents.roster.json", "agents"]) {
       assert.ok(targets.includes(expected), `missing operation ${expected}`);
     }
     assert.ok(plan.operations.every((op) => op.status === "planned"));
@@ -93,6 +93,7 @@ test("planHarnessConnect for OpenCode is read-only and includes roster + agents 
     assert.equal(fs.existsSync(path.join(harness.configDir, "AGENTS.md")), true);
     const roster = JSON.parse(fs.readFileSync(path.join(harness.configDir, "agents.roster.json"), "utf8"));
     assert.equal(roster.roles.length, 8);
+    assert.equal(fs.existsSync(path.join(harness.configDir, "plugins", "model-fallback-runtime.mjs")), true);
     const agentsDir = path.join(harness.configDir, "agents");
     assert.equal(fs.existsSync(path.join(agentsDir, "checker.md")), true);
   } finally {

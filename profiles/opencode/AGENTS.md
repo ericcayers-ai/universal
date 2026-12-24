@@ -31,8 +31,6 @@ third-party dependencies. Project-level instructions always win for project-spec
   on disk.
 - **Protect secrets.** Never print, copy or commit credentials, tokens, keys or `.env` contents.
   Read secrets only through the mechanism the project provides. Redact them from logs and reports.
-- **Keep durable state in files.** Goals, plans, findings, receipts and handoffs belong in the
-  repository or workspace, not only in chat. One canonical tracker per task.
 - **Bound every sweep.** Do not scan whole drives, home directories or profile roots. Use glob,
   grep and named subtrees. Respect ignore files.
 - **Leave no processes behind.** Release servers, watchers and locks before ending; record PID and
@@ -74,7 +72,7 @@ third-party dependencies. Project-level instructions always win for project-spec
   after roughly 40 tool calls and before a long handoff; on resume read the latest state first
   and verify environment and roots once.
 - Keep the static prefix stable: edit long-lived instruction files at task boundaries, not
-  mid-turn. Never poll for background artifacts; wait for the completion notification.
+  mid-turn.
 
 ## Optional plugins and MCP / tool servers
 
@@ -162,8 +160,8 @@ third-party dependencies. Project-level instructions always win for project-spec
   `VERDICT: PASS | FAIL`, coverage, `file:line` defects and a remediation packet. On FAIL, fix
   every blocking defect within plan and playbook rules, then a new fresh-context checker re-audits
   until PASS (at most five remediation cycles per failure class, then report Blocked honestly).
-- Parallelize read-heavy work; keep writes disjoint or serialize them. One writer per file or
-  worktree. Never launch a subagent and then poll for its result.
+- Parallelize read-heavy work; keep writes disjoint or serialize them. Never launch a subagent
+  and then poll for its result.
 
 ### Available subagent roles
 
@@ -179,9 +177,10 @@ third-party dependencies. Project-level instructions always win for project-spec
 | `worker` | Bounded implementation inside assigned files, running the named gate | write / no-web / shell | A well-scoped task with explicit files and acceptance check |
 
 The canonical machine-readable roster is `agents.roster.json` in this profile and role instructions
-live in `agents/<id>.md`; the role table above is checked for role ids against the JSON. The
-connector copies both to the harness config directory and writes the full roster into adapter
-instructions; `universal agents` prints it.
+live in `agents/<id>.md`; the role table above is checked for role ids and capabilities against the
+JSON. Full-support connectors link or copy `agents/` and copy `agents.roster.json` into the harness
+config directory; instruction-only adapters include the full roster table in their generated
+instruction file; `universal agents` prints it.
 
 ## Model routing and fallback
 
@@ -230,18 +229,23 @@ identity protocol below, includes a section-by-section coverage log (applied tas
 reason), maps tasks to the playbook's stages/slots, inherits its laws, anti-cheating clauses,
 anti-slop floor, canonical 8-state / 8-viewport checks, verification matrix and exit gates, and
 specifies the conformance evidence schema. After implementation, run the fresh-context checker
-plan-conformance loop defined under Skills, capabilities and subagents (max five remediation
-cycles per failure class; checker reports `VERDICT` plus `Identity / anti-convergence: PASS | FAIL`).
-For an already-approved pre-identity plan, bridge with a narrow fresh-planner supplement only
-(identity card, divergence record, swap-test, coverage log; at most 900 words / 8 KB; no
-redesign or redo of approved scope) before the conformance audit.
+plan-conformance loop defined under Skills, capabilities and subagents (checker reports `VERDICT`
+plus `Identity / anti-convergence: PASS | FAIL`). For an already-approved pre-identity plan, bridge
+with a narrow fresh-planner supplement only (identity card, divergence record, swap-test, coverage
+log; at most 900 words / 8 KB and about 20 tool calls; no redesign or redo of approved scope)
+before the conformance audit. Over-budget plans, duplicate re-briefs or redoing valid work are
+failed runs.
 
 ### Frontend identity distinctness and creative divergence
 
-No two projects may look or feel interchangeable. Each locked identity-ledger entry records:
-project name, palette, typography, layout archetype, signature motif, motion stance, copy voice
-and status (`locked`). Project identities live in the private workspace ledger (for example
-`identity/FRONTEND-IDENTITIES.md`); never copy one project's identity into another. Every
+No two projects may look or feel interchangeable. Each locked identity-ledger entry follows the
+generalized schema and swap-test rules in the shared execution protocol
+(`playbooks/EXECUTION-PROTOCOL.md`): project/repo reference, theme support, six axes (palette,
+typography, layout archetype, signature motif, motion stance, copy voice), one-line thesis,
+forbidden/avoid notes, collision history, status and date. Project identities stay in the private
+workspace ledger (for example `identity/FRONTEND-IDENTITIES.md`); never copy one project's
+identity into another; when the ledger is missing record `ledger: absent` and flag an owner
+follow-up, and when unreadable report Blocked for collision verification. Every
 `frontend-planner` run reads the whole ledger plus repo `DESIGN.md`/`PRODUCT.md`, then:
 
 1. Strips generic/AI-slop defaults from first principles.

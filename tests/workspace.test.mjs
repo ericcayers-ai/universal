@@ -20,7 +20,7 @@ test("initWorkspace creates layout, starters, roles, roster and repo-layout skil
     for (const file of ["README.md", "AGENTS.md", "STATE.md", "HANDOFF.md", "tasks/NOW.md", "agents/agents.roster.json", "agents/checker.md", "agents/frontend-planner.md", "skills/repo-layout/SKILL.md", "skills/repo-layout/references/layout.md", "workspace.json", "mcp/README.md", "mcp/servers.example.json", "plugins/README.md"]) {
       assert.equal(fs.existsSync(path.join(ws, file)), true, `missing ${file}`);
     }
-    for (const dir of ["goals", "handoffs", "memory", "research", "receipts", "reports", "docs", "commands", "instructions", "plugins", "prompts", "mcp", "policy", "templates", "config", "scripts", "tools", "wiki"]) {
+    for (const dir of ["goals", "handoffs", "memory", "research", "receipts", "reports", "docs", "commands", "instructions", "plugins", "prompts", "mcp", "identity", "policy", "templates", "config", "scripts", "tools", "wiki"]) {
       assert.equal(fs.statSync(path.join(ws, dir)).isDirectory(), true, `missing dir ${dir}`);
     }
     const state = fs.readFileSync(path.join(ws, "STATE.md"), "utf8");

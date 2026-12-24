@@ -7,25 +7,25 @@ after every verification run with the exact command and result.
 
 | Task | Owner | Files | Status | Next check |
 |---|---|---|---|---|
-| Independent checker round-2 defects fixed (plugin runtime/hooks, per-stage slots/Disallowed, canonical 8 states, SSH secret denies, profile dedupe, receipts, install prompt) plus optional plugin/MCP extension spaces and latest live directives | maintainers | whole repo | verified locally | fresh-context checker round 3 |
+| Round-3 checker defects fixed (Product stage refs/Stage-1 disallowed, `.env.example` allow enforcement, target-root roster validation, ledger schema/swap-test/missing-ledger fallback, profile dedupe residuals, truthful receipts) plus latest live legacy-bridge/~20-call cap and over-budget failures | maintainers | whole repo | verified locally; committed at HEAD | fresh-context checker round 4 |
 | Owner decision: publication / remote / npm release | owner | - | blocked on owner | explicit approval |
 
 ## Receipts
 
 | Date | Command | Exit | Result | Notes |
 |---|---|---|---|---|
-| 2026-12-24 | `node scripts/run-tests.mjs` | 0 | PASS - 61 tests, 61 pass, 0 fail | adds plugin hook runtime probes, SSH secret-deny parity, canonical 8-state parity, profile dedupe, spaced-path gates, extension slots |
-| 2026-12-24 | `node scripts/public-gate.mjs` | 0 | PASS - all checks incl. goal/tool routing, extensions and scoped identifier checks | see docs/evidence/ |
+| 2026-12-24 | `node scripts/run-tests.mjs` | 0 | PASS - 62 tests, 62 pass, 0 fail | includes target-root roster validation probes, `.env.example` allow negative/positive checks, plugin hook runtime probes, canonical state/dedupe/extension checks |
+| 2026-12-24 | `node scripts/public-gate.mjs` | 0 | PASS - all checks including target-root roster/role parity, profile dedupe and plugin role directives | see docs/evidence/ |
 | 2026-12-24 | `node scripts/verify.mjs` | 0 | PASS - 12 smoke checks incl. generated gate | smoke in OS temp dir |
-| 2026-12-24 | `python -X utf8 <cybersafe>/scripts/cybersafe_scan.py .` | 0 | 0 findings across 158 files | round-2 remediation tree |
+| 2026-12-24 | `python -X utf8 <cybersafe>/scripts/cybersafe_scan.py .` | 0 | 0 findings across 159 files | round-3 remediation tree |
 | 2026-12-24 | `node --experimental-strip-types` import of `model-fallback.ts` + runtime import | 0 | TS entry setup function; runtime `attachModelFallback` function | plugin entry/runtime check |
-| 2026-12-24 | fresh-context `checker` round 2 | - | FAIL - 7 blocking defects (fixed locally; see round-2 evidence) | round-3 re-audit required after commit |
+| 2026-12-24 | fresh-context `checker` round 3 | - | FAIL - 6 blocking defects (fixed at HEAD; see round-3 evidence) | round-4 re-audit required |
 
 ## Next actions
 
-1. Commit the round-2 remediation; run fresh-context `checker` round 3 on that commit.
-2. On PASS: add the round-3 receipt, check the release review box, commit the receipt and stop.
-   On FAIL: fix blocking defects inside plan/playbook rules and re-audit.
+1. Run fresh-context `checker` round 4 on HEAD (no further commits are planned before it returns).
+2. On PASS: add the round-4 receipt, check the release review box, commit the receipt and complete.
+   On FAIL: fix every blocking defect inside plan/playbook rules and re-audit with a new checker.
 
 ## Blocked
 

@@ -145,6 +145,18 @@ These directives bind the orchestrator and every stage worker and layer on top o
   ledger entry with zero shared signature or formula. AI-sloppy defaults and another project's
   identity are blocking defects; verifiers check identity fidelity, anti-slop and cross-project
   collisions alongside plan conformance.
+  - **Identity ledger record schema (generalized; project records stay private):** each locked
+    record contains id/slug, project/repo reference, theme support, the six axes (palette,
+    typography, layout archetype, signature motif, motion stance, copy voice), a one-line thesis,
+    forbidden/avoid notes, collision history, status (`locked` | `provisional`) and date.
+  - **Swap-test:** relabel the proposed identity with another locked record's project name/slug;
+    if it still reads unchanged in identity (same palette + typography + layout + motif + motion +
+    copy formula), reject it. Otherwise require at least 4 of 6 axes differing and zero shared
+    signature/formula against every locked record.
+  - **Missing or unreadable ledger:** if no ledger exists, record `ledger: absent` in the identity
+    card and divergence record, run the protocol from first principles, and flag an owner
+    follow-up. If the ledger exists but cannot be read, report Blocked for collision verification
+    instead of claiming PASS.
 - **The spec is the sole source.** Never invent, add, remove, reorder or soften a requirement,
   stage, slot rule, anti-cheating clause or exit gate. The orchestrator audits each stage report
   against its exact block and sends a correction or re-runs that stage before continuing.

@@ -38,7 +38,9 @@ and swap test on at least 4 of 6 axes). The generalized rules for those directiv
 folded into `profiles/opencode/AGENTS.md`, the role files, `playbooks/EXECUTION-PROTOCOL.md`,
 `playbooks/FRONTEND-OVERHAUL.md`, `playbooks/PRODUCT-UX-OVERHAUL.md`, `blueprints/repo/DESIGN.md`
 and the workspace layout (`identity/`). The latest live addendum also adds the legacy-plan identity
-bridge, the exact `Identity / anti-convergence` verdict and planner cap/over-cap failure rules;
+bridge, the exact `Identity / anti-convergence` verdict, the legacy supplement cap (about 20 tool
+calls; over-budget plans, duplicate re-briefs and redoing valid work are failed runs) and planner
+cap/over-cap failure rules;
 these are generalized in the profile/role/playbook/conformance copies without copying live
 documents. A 2026-12-24 read-only resync audit of the
 live workspace reported live-only entries `bin/`, `HARNESS.md`, `identity-facets.md`,
@@ -65,6 +67,7 @@ a prompt to inspect the live file manually and decide whether a generalized upda
 - The public repo has its own `.git` and directory tree; it contains no symlinks or references to
   the live workspace.
 - `npm test`, `npm run gate` and `npm run verify` never read or write the live workspace.
-- Public gate scans tracked/untracked non-ignored files for personal absolute paths, secret-like
-  literals, masked placeholder strings, unexpected binaries and forbidden identifiers under
-  playbooks/profiles/skills/blueprints.
+- Public gate scans repository files except hardcoded skipped directories (`.git`, `node_modules`,
+  `.handoff`, `coverage`, `dist`, `build`, `.venv`, `__pycache__`) for personal absolute paths,
+  secret-like literals, masked placeholder strings, unexpected binaries and forbidden identifiers
+  under playbooks/profiles/skills/blueprints.

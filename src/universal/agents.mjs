@@ -58,6 +58,10 @@ function hasDeny(permissions, action, resource = "*") {
   return permissions.some((entry) => entry.action === action && entry.effect === "deny" && (entry.resource === "*" || entry.resource === resource));
 }
 
+function hasAllow(permissions, action, resource) {
+  return permissions.some((entry) => entry.action === action && entry.effect === "allow" && entry.resource === resource);
+}
+
 export function validateRoster(roster, { agentsDir = null } = {}) {
   const problems = [];
   if (!roster || typeof roster !== "object" || Array.isArray(roster)) return ["roster must be a JSON object"];
@@ -106,6 +110,9 @@ export function validateRoster(roster, { agentsDir = null } = {}) {
       if (!hasDeny(permissions, "read", secretResource)) {
         problems.push(`${role.id}: missing secret-file read deny ${secretResource}`);
       }
+    }
+    if (!hasAllow(permissions, "read", "*.env.example")) {
+      problems.push(`${role.id}: missing read allow *.env.example`);
     }
   }
   for (const file of files) {
