@@ -143,6 +143,25 @@ test("validateRoster rejects missing role file, extra file and permission mismat
   }
 });
 
+test("opencode template stays schema-shaped with secret denies, allow and no model pins", () => {
+  const template = JSON.parse(fs.readFileSync(path.join("profiles", "opencode", "opencode.template.json"), "utf8"));
+  assert.equal(template.$schema, "https://opencode.ai/config.json");
+  assert.equal(template.default_agent, "build");
+  assert.equal(template.model, undefined);
+  assert.equal(Array.isArray(template.permissions), true);
+  for (const glob of SECRET_GLOBS) {
+    assert.equal(
+      template.permissions.some((entry) => entry.action === "read" && entry.resource === glob && entry.effect === "deny"),
+      true,
+      `template must deny read ${glob}`,
+    );
+  }
+  const reads = template.permissions.filter((entry) => entry.action === "read");
+  assert.equal(reads[reads.length - 1].effect, "allow");
+  assert.equal(reads[reads.length - 1].resource, "*.env.example");
+  assert.ok(template.permissions.some((entry) => entry.action === "external_directory" && entry.effect === "ask"));
+});
+
 test("every shipped role denies edit where read-only and every secret-file read glob", () => {
   const roster = loadRoster();
   assert.deepEqual(validateRoster(roster), []);

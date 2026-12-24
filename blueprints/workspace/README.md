@@ -8,9 +8,10 @@ definitions, prompts and project notes in plain files so any harness can read th
 1. Read [AGENTS.md](AGENTS.md) and [STATE.md](STATE.md).
 2. Keep the live worklist in [tasks/NOW.md](tasks/NOW.md) and update [HANDOFF.md](HANDOFF.md) before
    ending a long session.
-3. Use `universal harness connect --apply` (from the Universal toolkit checkout) to wire a detected
-   harness to this workspace.
-4. Add your own skills under `skills/`; the workspace starts with only the original
+3. From the Universal toolkit checkout, preview harness wiring with
+   `node bin/universal.mjs harness connect <harness-id> --workspace <workspace-path>` (pointing at
+   this workspace directory); re-run with `--apply` to write missing entries. Dry run writes
+   nothing. Add your own skills under `skills/`; the workspace starts with only the original
    `repo-layout` skill. No third-party skills are bundled.
 
 ## Available subagent roles

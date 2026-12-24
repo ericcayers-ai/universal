@@ -20,21 +20,26 @@ depends on a specific model vendor, personal path or third-party skill pack.
 All roles are `subagent` mode. Models are intentionally not pinned in the role files so each user
 can map tiers to their own providers. Recommended tiers:
 
-| Role | Writes? | Web? | Best for | Suggested tier |
-|---|---|---|---|---|
-| `architect` | No | No | System design, module boundaries, trade-offs before a large change | Strong reasoning |
-| `checker` | No | No | Cold adversarial verification; runs real gates and returns PASS/FAIL | Strong reasoning |
-| `code-reviewer` | No | No | Reviewing a diff for correctness, security and maintainability | Default coding |
-| `evidence-auditor` | No | Yes | Checking load-bearing claims against primary sources | Default or strong |
-| `frontend-planner` | No | No | Read-only, zero-discretion frontend implementation plans | Strong reasoning |
-| `oracle` | No | No | One recommendation for a risky or ambiguous decision | Strong reasoning |
-| `researcher` | No | Yes | Primary-source research, licences, versions, feasibility | Default coding |
-| `worker` | Yes | No | Bounded implementation inside assigned files, running the named gate | Fast/default coding |
+| Role | Writes? | Web? | Shell? | Best for | Suggested tier |
+|---|---|---|---|---|---|
+| `architect` | No | No | Inspection only | System design, module boundaries, trade-offs before a large change | Strong reasoning |
+| `checker` | No | No | Read-only gates/tests | Cold adversarial verification; runs real gates and returns PASS/FAIL | Strong reasoning |
+| `code-reviewer` | No | No | Inspection only | Reviewing a diff for correctness, security and maintainability | Default coding |
+| `evidence-auditor` | No | Yes | No | Checking load-bearing claims against primary sources | Default or strong |
+| `frontend-planner` | No | No | No | Read-only, zero-discretion frontend implementation plans | Strong reasoning |
+| `oracle` | No | No | No | One recommendation for a risky or ambiguous decision | Strong reasoning |
+| `researcher` | No | Yes | No | Primary-source research, licences, versions, feasibility | Default coding |
+| `worker` | Yes | No | Yes | Bounded implementation inside assigned files, running the named gate | Fast/default coding |
 
-Read-only roles cannot edit files. `checker` and `code-reviewer` may run shell commands to inspect
-diffs and run gates; `researcher` and `evidence-auditor` may fetch web sources; `frontend-planner`
-and `oracle` are completely read-only and do not fetch. Secret-file read denies are included in
-every role that can read files.
+Read-only roles cannot edit files. `architect`, `code-reviewer` and `checker` may use shell;
+`architect` and `code-reviewer` are limited to read-only inspection (never builds or gates), and
+only `checker` may run the repository's real read-only gates/tests and quote commands/exit codes.
+`researcher` and `evidence-auditor` may fetch web sources; `frontend-planner` and `oracle` are
+completely read-only and do not fetch. All roles deny native `read` access to secret files
+(`.env`, `.env.*`, `*auth.json`, `*.pem`, `*.key`, `*/.ssh/*`, `*id_rsa*`, `*id_ed25519*`) while
+allowing `*.env.example`. Those `read` denies are tool-level for the native read tool, not an OS
+sandbox: shell-capable roles must not read/print secrets or mutate the tree via shell either (a
+prompt rule backed by the harness permission/sandbox policy).
 
 ## Install
 

@@ -40,11 +40,15 @@ default/fast coding for `worker`; default or strong for `evidence-auditor`.
 Read-only roles have an `edit` deny in frontmatter. Roles with `web: false` have `webfetch` and
 `websearch` denies; `shell: false` roles have a `shell` deny. `researcher` and `evidence-auditor`
 allow web fetch/search and deny shell. `oracle` and `frontend-planner` deny both. `architect`,
-`checker` and `code-reviewer` may use shell; the checker's rules restrict it to read-only
-inspection and real read-only gates/tests and it must never mutate the tree. Every role denies
-reading secret files (`.env`, `.env.*`, `*auth.json`, `*.pem`, `*.key`, `*/.ssh/*`, `*id_rsa*`,
-`*id_ed25519*`) while allowing `*.env.example`, and denies the `question` and `subagent` tools; the
-validator enforces both the secret globs and the `*.env.example` allow for every role.
+`checker` and `code-reviewer` may use shell; `architect` and `code-reviewer` stay read-only and
+never run builds/gates; only `checker` may run the repository's real read-only gates/tests and it
+must never mutate the tree. Every role denies native `read` access to secret files (`.env`,
+`.env.*`, `*auth.json`, `*.pem`, `*.key`, `*/.ssh/*`, `*id_rsa*`, `*id_ed25519*`) while allowing
+`*.env.example`, and denies the `question` and `subagent` tools; the validator enforces the secret
+globs, the allow and the capability rules for every role. Those frontmatter `read` denies apply to
+the native read tool; shell-capable roles are also instructed never to read/print secrets or
+mutate the tree via shell, backed by the harness permission/sandbox policy rather than an OS
+sandbox in this profile.
 
 ## Plan-conformance loop
 

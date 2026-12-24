@@ -28,8 +28,10 @@ only, never secrets).
 `blueprints/workspace/`, copies the eight role files and `agents.roster.json` into `agents/`,
 copies `skills-pack/repo-layout/` into `skills/repo-layout/`, writes optional-extension guides and
 disabled, secret-free slot templates into `mcp/` (`README.md`, `servers.example.json`) and
-`plugins/` (`README.md`), and records `workspace.json` (profile, layout version, creation
-timestamp). Existing files are never overwritten.
+`plugins/` (`README.md`), seeds a blank private identity-ledger template at
+`identity/FRONTEND-IDENTITIES.md` (schema and table only; project identities stay local), and
+records `workspace.json` (profile, layout version, creation timestamp). Existing files are never
+overwritten.
 
 ## Optional plugins and tool servers
 

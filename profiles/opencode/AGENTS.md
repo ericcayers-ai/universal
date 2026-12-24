@@ -88,6 +88,9 @@ third-party dependencies. Project-level instructions always win for project-spec
 
 ## Architecture and change discipline
 
+Apply these where the codebase has real modules or app layers or the work is non-trivial; for a
+throwaway script or tiny edit, follow the repository's existing gate and do not invent layers.
+
 - **Strict separation of concerns.** Models hold pure domain logic and state with no UI, I/O, HTTP
   or subprocess. Controllers orchestrate, validate, route and persist. Views render state and
   dispatch typed intents. Adapters wrap I/O, network, processes and hardware behind narrow interfaces.
@@ -146,12 +149,15 @@ third-party dependencies. Project-level instructions always win for project-spec
   verification, architecture advice, evidence audits and frontend planning. Give every child a narrow
   brief: repo and branch, goal, owned paths, constraints, acceptance criteria, output format and
   budget. Never paste the parent transcript.
-- Read-only roles use native read/search tools for inspection. `frontend-planner` and `oracle`
-  have shell denied. `researcher` and `evidence-auditor` have shell denied. `architect` and
-  `code-reviewer` stick to read-only inspection commands. `checker` may run the repository's real
+- Read-only roles cannot edit files. `frontend-planner`, `oracle`, `researcher` and
+  `evidence-auditor` have shell denied. `architect` and `code-reviewer` may use shell for
+  read-only inspection only (never builds or gates). `checker` may run the repository's real
   read-only gates and tests (typecheck, lint, build, tests, boundary/SSOT/hygiene/render/copy
   checks) in verification-loop mode and must quote exact commands and exit codes; it must never
-  mutate the tree.
+  mutate the tree. All roles keep native `read` denies on secret files (`.env`, `.env.*`,
+  auth/key/SSH files) while allowing `*.env.example`; shell-capable roles must also never
+  read/print secrets or mutate the tree via shell (a prompt rule backed by harness
+  permission/sandbox policy, not an OS sandbox in this profile).
 - In plan-conformance mode, a fresh-context `checker` audits the real implementation against the
   whole governing plan and the whole governing frontend playbook before work is called done: read
   both whole, build a checklist of every task, acceptance criterion, contract field, stage exit
@@ -238,30 +244,21 @@ failed runs.
 
 ### Frontend identity distinctness and creative divergence
 
-No two projects may look or feel interchangeable. Each locked identity-ledger entry follows the
-generalized schema and swap-test rules in the shared execution protocol
-(`playbooks/EXECUTION-PROTOCOL.md`): project/repo reference, theme support, six axes (palette,
-typography, layout archetype, signature motif, motion stance, copy voice), one-line thesis,
-forbidden/avoid notes, collision history, status and date. Project identities stay in the private
-workspace ledger (for example `identity/FRONTEND-IDENTITIES.md`); never copy one project's
-identity into another; when the ledger is missing record `ledger: absent` and flag an owner
-follow-up, and when unreadable report Blocked for collision verification. Every
-`frontend-planner` run reads the whole ledger plus repo `DESIGN.md`/`PRODUCT.md`, then:
-
-1. Strips generic/AI-slop defaults from first principles.
-2. Generates 5-10 genuinely different candidate directions, including at least one cross-domain
-   analogy/bisociation, one inversion of the worst-UX, one constraint-driven option and one
-   hybrid.
-3. Scores branches on subject truth, distinctness, anti-slop distance, usability/accessibility and
-   buildability.
-4. Adversarially critiques the winner (skeptic pass).
-5. Commits an identity card, a compact divergence record and a swap-test/ledger comparison: differ
-   on at least 4 of 6 axes (palette, typography, layout archetype, signature motif, motion, copy
-   voice) with zero shared signature or formula against every locked ledger record.
-
-AI-sloppy defaults and any other project's identity are blocking defects. Checkers verify identity
-fidelity, anti-slop and cross-project collisions alongside plan conformance (Identity/anti-convergence
-verdict).
+No two projects may look or feel interchangeable. Each locked ledger entry follows the generalized
+schema, swap-test relabel rule and missing/unreadable-ledger fallback in the Universal toolkit's
+shared identity directive (`playbooks/EXECUTION-PROTOCOL.md`): project/repo reference, theme
+support, six axes (palette, typography, layout archetype, signature motif, motion stance, copy
+voice), thesis, forbidden/avoid notes, collision history, status and date. Project identities stay
+private in workspace `identity/FRONTEND-IDENTITIES.md`; never copy another project's identity.
+Every `frontend-planner` run reads the whole ledger plus repo `DESIGN.md`/`PRODUCT.md` and runs the
+divergent-convergent protocol in `agents/frontend-planner.md`: 5-10 distinct candidate directions
+(cross-domain analogy/bisociation, worst-UX inversion, constraint-driven option, hybrid), scored on
+truth/distinctness/anti-slop/accessibility/buildability, adversarial skeptic pass, then identity
+card, divergence record and swap-test differing on at least 4 of 6 axes with zero shared
+signature/formula against every locked ledger record. Missing ledger: record `ledger: absent` and
+flag an owner follow-up; unreadable ledger: report Blocked for collision verification. AI-sloppy
+defaults and other project identities are blocking defects; checkers verify identity fidelity,
+anti-slop and cross-project collisions.
 
 ## Verification and reporting
 

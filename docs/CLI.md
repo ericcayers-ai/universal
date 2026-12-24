@@ -19,7 +19,7 @@ Node 20+. Exit codes: `0` success, `1` failed check/operation, `2` usage error.
 | `universal repo init <dir> [--name <name>] [--description <text>] [--owner <name>] [--date YYYY-MM-DD]` | Scaffold a full repository from the blueprint into an empty/new directory; also copies `skills/repo-layout/` |
 | `universal repo verify <dir> [--json]` | Verify a scaffolded/generated repository against the required layout and hygiene checks |
 | `universal fallback validate [file]` | Validate a fallback config (default `profiles/opencode/model-fallback.json`) |
-| `universal fallback plan --provider <id> --model <id> [--variant <v>] [--status <code>] [--config <file>] [--available <json-or-file>] [--json]` | Predict the fallback decision for a simulated failure without network or state changes |
+| `universal fallback plan --provider <id> --model <id> [--variant <v>] [--status <code>] [--config <file>] [--available <json-or-file>] [--now <epoch-ms>] [--json]` | Predict the fallback decision for a simulated failure without network or state changes |
 | `universal version`, `universal help` | Version string / usage text |
 
 ## Safety behavior
@@ -33,8 +33,10 @@ Node 20+. Exit codes: `0` success, `1` failed check/operation, `2` usage error.
 - `repo init` refuses a target that exists and is non-empty. Rendered files never contain
   unresolved `{{tokens}}`; missing tokens stay visible in verification.
 - `init` never overwrites existing files; existing paths are reported as skipped.
-- Secret files (`.env`, `.env.*` except `.env.example`, `*auth.json`, `*.pem`, `*.key`) are denied
-  by the shipped OpenCode permission template; the CLI never prints environment values.
+- Secret-file read denies in the shipped OpenCode template and roles cover `.env`, `.env.*`,
+  `*auth.json`, `*.pem`, `*.key`, `*/.ssh/*`, `*id_rsa*` and `*id_ed25519*` while allowing
+  `*.env.example`. Those denies apply to the native read tool; shell use is governed by prompt and
+  harness sandbox/permission policy. The CLI never prints environment values.
 
 ## Examples
 

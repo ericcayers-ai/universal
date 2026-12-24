@@ -271,6 +271,17 @@ export function runPublicGate({ root = DEFAULT_ROOT } = {}) {
   }
   add("agent roster valid and exposed in docs", rosterOk, rosterDetail);
 
+  const promptPaths = ["profiles/opencode/AGENTS.md", ...fs.readdirSync(path.join(repoRoot, "profiles/opencode/agents")).filter((name) => name.endsWith(".md")).map((name) => `profiles/opencode/agents/${name}`)];
+  const oversizedPrompts = [];
+  for (const relative of promptPaths) {
+    const full = path.join(repoRoot, relative);
+    if (!fs.existsSync(full)) continue;
+    const ceiling = relative.endsWith("AGENTS.md") ? 22000 : 12000;
+    const bytes = fs.statSync(full).size;
+    if (bytes > ceiling) oversizedPrompts.push(`${relative} (${bytes} > ${ceiling} bytes)`);
+  }
+  add("agent prompts within size budget", oversizedPrompts.length === 0, oversizedPrompts.join("; ") || `${promptPaths.length} files`);
+
   const playbooksText = fs.readFileSync(path.join(repoRoot, "playbooks/EXECUTION-PROTOCOL.md"), "utf8");
   const harnessText = fs.readFileSync(path.join(repoRoot, "playbooks/HARNESS-OPTIMIZATION.md"), "utf8");
   const frontendText = fs.readFileSync(path.join(repoRoot, "playbooks/FRONTEND-OVERHAUL.md"), "utf8");

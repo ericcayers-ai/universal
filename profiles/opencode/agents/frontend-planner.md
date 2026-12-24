@@ -80,8 +80,11 @@ A plan is acceptable only when:
    buildability; adversarially critique the winner. Commit an identity card, a compact divergence
    record and a swap-test/ledger comparison: differ on at least 4 of 6 axes (palette, typography,
    layout archetype, signature motif, motion, copy voice) from every locked ledger entry with zero
-   shared signature or formula. Another project's identity or an AI-sloppy default is a blocking
-   defect.
+   shared signature or formula. Missing-ledger fallback: if no ledger exists, record
+   `ledger: absent` in the identity card and divergence record, run the protocol from first
+   principles, and flag an owner follow-up. If the ledger exists but cannot be read, report
+   Blocked for collision verification instead of claiming PASS. Another project's identity or an
+   AI-sloppy default is a blocking defect.
 3. Classify every screen/component/state pair; set hierarchy and progressive disclosure.
 4. Read only the files the plan touches or mirrors; confirm exact names and patterns instead of guessing.
 5. Decide layout, tokens, component boundaries, state shape, data flow, copy and motion before writing tasks.
