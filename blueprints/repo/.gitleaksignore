@@ -1,0 +1,2 @@
+# Local-only allow-list for secret scanners. Add a fingerprint only after confirming a finding
+# is a false positive. Keep empty by default.

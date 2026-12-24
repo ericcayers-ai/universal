@@ -1,0 +1,58 @@
+# CLI reference
+
+Run `node bin/universal.mjs <command>` (or `universal` when installed). Zero runtime dependencies;
+Node 20+. Exit codes: `0` success, `1` failed check/operation, `2` usage error.
+
+## Commands
+
+| Command | Purpose |
+|---|---|
+| `universal doctor [--json]` | Check runtimes (node required; git/python/gh/npm informational), detected harnesses, workspace root and subagent roster count |
+| `universal detect [--json]` | Alias for `harness detect`: show installed harnesses with evidence |
+| `universal layout [--json]` | Print the curated workspace layout groups, entries and excluded material with rationale |
+| `universal agents [list] [--json]` | List subagent roles with id, capabilities (`read-only/write`, `web/no-web`, `shell/no-shell`), modes and when to use |
+| `universal agents show <id> [--json]` | Show one role: purpose, capabilities, modes, suggested tier, definition path |
+| `universal init [dir] [--profile <name>] [--json]` | Create the portable workspace layout, starter files, subagent role files + `agents/agents.roster.json`, and `skills/repo-layout/`. Default dir is cwd. Profiles: `default`, `opencode` |
+| `universal harness list [--json]` | List all supported harnesses, support level, detection state and config directory |
+| `universal harness detect [--json]` | Same as `universal detect` |
+| `universal harness connect [harness...] [--workspace <dir>] [--apply] [--force] [--json]` | Plan (default) or apply wiring for detected or named harnesses. Dry-run writes nothing; conflicts are reported |
+| `universal repo init <dir> [--name <name>] [--description <text>] [--owner <name>] [--date YYYY-MM-DD]` | Scaffold a full repository from the blueprint into an empty/new directory; also copies `skills/repo-layout/` |
+| `universal repo verify <dir> [--json]` | Verify a scaffolded/generated repository against the required layout and hygiene checks |
+| `universal fallback validate [file]` | Validate a fallback config (default `profiles/opencode/model-fallback.json`) |
+| `universal fallback plan --provider <id> --model <id> [--variant <v>] [--status <code>] [--config <file>] [--available <json-or-file>] [--json]` | Predict the fallback decision for a simulated failure without network or state changes |
+| `universal version`, `universal help` | Version string / usage text |
+
+## Safety behavior
+
+- `harness connect` is **dry-run by default**. With `--apply` it creates missing links/files only;
+  existing conflicting targets are skipped and counted. `--force` applies only to regular-file
+  `copy`/`write` conflicts and renames the old file to `<target>.bak-<timestamp>` before writing.
+  Directory conflicts (`link-dir`) are never replaced.
+- `harness connect` prints the subagent roster (count + ids) for each harness; JSON output includes
+  `roster: { count, ids }` per result.
+- `repo init` refuses a target that exists and is non-empty. Rendered files never contain
+  unresolved `{{tokens}}`; missing tokens stay visible in verification.
+- `init` never overwrites existing files; existing paths are reported as skipped.
+- Secret files (`.env`, `.env.*` except `.env.example`, `*auth.json`, `*.pem`, `*.key`) are denied
+  by the shipped OpenCode permission template; the CLI never prints environment values.
+
+## Examples
+
+```bash
+# Inspect the environment and roles, then create a workspace
+node bin/universal.mjs doctor
+node bin/universal.mjs agents
+node bin/universal.mjs init ./my-workspace --profile opencode
+
+# Preview and apply OpenCode wiring for a dedicated workspace root
+node bin/universal.mjs harness connect opencode --workspace ./my-workspace
+node bin/universal.mjs harness connect opencode --workspace ./my-workspace --apply
+
+# Scaffold and verify a full repository
+node bin/universal.mjs repo init ./my-project --name "My Project" --description "One sentence."
+node bin/universal.mjs repo verify ./my-project
+
+# Check fallback routing without calling a provider
+node bin/universal.mjs fallback validate
+node bin/universal.mjs fallback plan --provider primary --model vendor/model-a --status 429 --now 1000 --json
+```

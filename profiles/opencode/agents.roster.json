@@ -1,0 +1,95 @@
+{
+  "schemaVersion": 1,
+  "profile": "opencode",
+  "description": "Canonical subagent roster for the portable OpenCode profile. Each role lives in agents/<id>.md and is exposed to every connected harness by the Universal connector and CLI.",
+  "roles": [
+    {
+      "id": "architect",
+      "name": "Architect",
+      "file": "agents/architect.md",
+      "mode": "subagent",
+      "purpose": "Read-only software architect for system boundaries, scalability, interfaces and trade-offs before a large change.",
+      "capabilities": { "write": false, "web": false, "shell": true },
+      "tiers": ["strong-reasoning"],
+      "modes": ["architecture-review"],
+      "whenToUse": "Before a large feature, refactor or new module when boundaries, data flow or import direction must be decided."
+    },
+    {
+      "id": "checker",
+      "name": "Checker",
+      "file": "agents/checker.md",
+      "mode": "subagent",
+      "purpose": "Cold adversarial verifier. Assumes the change has a defect until evidence disproves it; inspects the real diff, runs real gates and returns a strict PASS/FAIL verdict.",
+      "capabilities": { "write": false, "web": false, "shell": true },
+      "tiers": ["strong-reasoning"],
+      "modes": ["verification-loop", "plan-conformance"],
+      "whenToUse": "After implementation, before calling work done: fresh-context verification against the diff, the repository gate, and (in plan-conformance mode) the whole plan and governing playbook."
+    },
+    {
+      "id": "code-reviewer",
+      "name": "Code reviewer",
+      "file": "agents/code-reviewer.md",
+      "mode": "subagent",
+      "purpose": "Read-only reviewer for correctness, security, maintainability and scope of a change.",
+      "capabilities": { "write": false, "web": false, "shell": true },
+      "tiers": ["default-coding"],
+      "modes": ["code-review"],
+      "whenToUse": "Immediately after code changes or before opening a pull request when you want severity-grouped findings with file:line."
+    },
+    {
+      "id": "evidence-auditor",
+      "name": "Evidence auditor",
+      "file": "agents/evidence-auditor.md",
+      "mode": "subagent",
+      "purpose": "Independent auditor that checks load-bearing claims against primary sources and reports supported, contradicted, unclear or missing evidence.",
+      "capabilities": { "write": false, "web": true, "shell": false },
+      "tiers": ["default-or-strong"],
+      "modes": ["evidence-audit"],
+      "whenToUse": "Before trusting a research brief, citation or load-bearing factual claim in a plan, spec or report."
+    },
+    {
+      "id": "frontend-planner",
+      "name": "Frontend planner",
+      "file": "agents/frontend-planner.md",
+      "mode": "subagent",
+      "purpose": "Read-only, shell-less planning tier that turns an explicit UI task into a zero-discretion, component-scoped implementation plan with exact files, tokens, copy, states, accessibility, motion and tests.",
+      "capabilities": { "write": false, "web": false, "shell": false },
+      "tiers": ["strong-reasoning"],
+      "modes": ["frontend-planning"],
+      "whenToUse": "When the owner chooses planning-tier delegation for a frontend task; reads the whole governing frontend playbook first and logs section-by-section coverage."
+    },
+    {
+      "id": "oracle",
+      "name": "Decision oracle",
+      "file": "agents/oracle.md",
+      "mode": "subagent",
+      "purpose": "Read-only decision advisor that weighs a risky or ambiguous choice against repository evidence and gives one recommendation with trade-offs.",
+      "capabilities": { "write": false, "web": false, "shell": false },
+      "tiers": ["strong-reasoning"],
+      "modes": ["decision-review"],
+      "whenToUse": "When the cost of choosing wrong is high or two options look similarly attractive."
+    },
+    {
+      "id": "researcher",
+      "name": "Researcher",
+      "file": "agents/researcher.md",
+      "mode": "subagent",
+      "purpose": "Web researcher that finds primary sources, checks licences and versions, and returns a cited brief with a recommendation.",
+      "capabilities": { "write": false, "web": true, "shell": false },
+      "tiers": ["default-coding"],
+      "modes": ["research"],
+      "whenToUse": "For external facts, library choices, licence questions or feasibility checks that need primary-source citations."
+    },
+    {
+      "id": "worker",
+      "name": "Worker",
+      "file": "agents/worker.md",
+      "mode": "subagent",
+      "purpose": "Bounded implementation worker that makes scoped edits, runs the named gate and reports the diff and evidence.",
+      "capabilities": { "write": true, "web": false, "shell": true },
+      "tiers": ["fast-or-default-coding"],
+      "modes": ["implementation"],
+      "whenToUse": "For a well-scoped task with explicit owned files and an acceptance check, implemented from a complete plan."
+    }
+  ]
+}

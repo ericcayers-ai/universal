@@ -1,0 +1,157 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import fs from "node:fs";
+import os from "node:os";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
+import { runPublicGate } from "../scripts/public-gate.mjs";
+import { auditDrift } from "../scripts/resync-audit.mjs";
+
+const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
+
+function tempCopy() {
+  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), "universal-gate-"));
+  fs.cpSync(ROOT, tmp, {
+    recursive: true,
+    filter: (src) => {
+      const rel = path.relative(ROOT, src).split(path.sep).join("/");
+      return !(rel === ".git" || rel.startsWith(".git/") || rel === "node_modules" || rel.startsWith("node_modules/"));
+    },
+  });
+  return tmp;
+}
+
+function failedNames(result) {
+  return result.checks.filter((check) => !check.ok).map((check) => check.name);
+}
+
+test("public gate passes on the real repository", () => {
+  const result = runPublicGate({ root: ROOT });
+  const failed = result.checks.filter((check) => !check.ok);
+  assert.deepEqual(failed, [], failed.map((c) => `${c.name}: ${c.detail}`).join("\n"));
+  assert.equal(result.ok, true);
+  assert.ok(result.checks.length >= 20);
+});
+
+test("public gate fails on a planted personal path", () => {
+  const tmp = tempCopy();
+  try {
+    const personal = ["C:", "Users", "alice", "secret-notes.md"].join("/");
+    fs.appendFileSync(path.join(tmp, "docs", "STATUS.md"), `\nSee ${personal}\n`);
+    const result = runPublicGate({ root: tmp });
+    assert.equal(result.ok, false);
+    assert.ok(failedNames(result).includes("no personal absolute paths"));
+  } finally {
+    fs.rmSync(tmp, { recursive: true, force: true });
+  }
+});
+
+test("public gate fails on a planted secret literal", () => {
+  const tmp = tempCopy();
+  try {
+    const fakeKey = ["ghp_", "A".repeat(36)].join("");
+    fs.writeFileSync(path.join(tmp, "notes.txt"), `token ${fakeKey}\n`, "utf8");
+    const result = runPublicGate({ root: tmp });
+    assert.equal(result.ok, false);
+    assert.ok(failedNames(result).includes("no secret-like literals"));
+  } finally {
+    fs.rmSync(tmp, { recursive: true, force: true });
+  }
+});
+
+test("public gate fails on a literal masked-placeholder string", () => {
+  const tmp = tempCopy();
+  try {
+    const placeholder = ["<", "PII"].join("") + " type something";
+    fs.appendFileSync(path.join(tmp, "README.md"), `\n${placeholder}\n`);
+    const result = runPublicGate({ root: tmp });
+    assert.equal(result.ok, false);
+    assert.ok(failedNames(result).includes("no placeholder or template tokens outside blueprints"));
+  } finally {
+    fs.rmSync(tmp, { recursive: true, force: true });
+  }
+});
+
+test("public gate fails on a bundled third-party skill directory", () => {
+  const tmp = tempCopy();
+  try {
+    fs.mkdirSync(path.join(tmp, "skills-pack", "someone-else-skill"), { recursive: true });
+    fs.writeFileSync(path.join(tmp, "skills-pack", "someone-else-skill", "SKILL.md"), "# third party\n");
+    const result = runPublicGate({ root: tmp });
+    assert.equal(result.ok, false);
+    assert.ok(failedNames(result).includes("only the original repo-layout skill is bundled"));
+  } finally {
+    fs.rmSync(tmp, { recursive: true, force: true });
+  }
+});
+
+test("public gate fails on missing required files, oversized files and broken links", () => {
+  const tmp = tempCopy();
+  try {
+    fs.rmSync(path.join(tmp, "SECURITY.md"));
+    const big = path.join(tmp, "docs", "huge.txt");
+    fs.writeFileSync(big, "x".repeat(1_600_000));
+    fs.appendFileSync(path.join(tmp, "README.md"), "\n[missing](docs/NO-SUCH-FILE.md)\n");
+    const result = runPublicGate({ root: tmp });
+    assert.equal(result.ok, false);
+    const failed = failedNames(result);
+    assert.ok(failed.includes("required public files present"));
+    assert.ok(failed.includes("no oversized or unexpected binaries"));
+    assert.ok(failed.includes("local Markdown links resolve"));
+  } finally {
+    fs.rmSync(tmp, { recursive: true, force: true });
+  }
+});
+
+test("public gate fails when roster and docs drift", () => {
+  const tmp = tempCopy();
+  try {
+    const profilePath = path.join(tmp, "profiles", "opencode", "AGENTS.md");
+    const content = fs.readFileSync(profilePath, "utf8").replaceAll("frontend-planner", "frontend-helper");
+    fs.writeFileSync(profilePath, content);
+    const result = runPublicGate({ root: tmp });
+    assert.equal(result.ok, false);
+    assert.ok(failedNames(result).includes("agent roster valid and exposed in docs"));
+  } finally {
+    fs.rmSync(tmp, { recursive: true, force: true });
+  }
+});
+
+test("research briefing has at least 10 dated GitHub citations", () => {
+  const dir = path.join(ROOT, "docs", "research");
+  const files = fs.readdirSync(dir).filter((name) => name.endsWith(".md"));
+  assert.ok(files.length >= 1);
+  const text = files.map((name) => fs.readFileSync(path.join(dir, name), "utf8")).join("\n");
+  const urls = new Set(text.match(/https:\/\/github\.com\/[A-Za-z0-9_.-]+\/[A-Za-z0-9_.-]+/g) ?? []);
+  assert.ok(urls.size >= 10, `only ${urls.size} GitHub citations`);
+});
+
+test("README and root docs carry the copy-paste install prompt and balanced governance", () => {
+  const readme = fs.readFileSync(path.join(ROOT, "README.md"), "utf8");
+  const prompt = fs.readFileSync(path.join(ROOT, "docs", "INSTALL-PROMPT.md"), "utf8");
+  const governance = fs.readFileSync(path.join(ROOT, "docs", "SELF-GOVERNANCE.md"), "utf8");
+  assert.match(readme, /Copy-paste install prompt/);
+  assert.match(readme, /harness connect/);
+  assert.match(prompt, /```text/);
+  assert.match(prompt, /harness connect/);
+  assert.match(prompt, /fallback/);
+  assert.match(governance, /Default: lightweight rules/);
+  assert.match(governance, /Escalate: when a playbook applies/);
+});
+
+test("resync audit is read-only and reports drift", () => {
+  const live = fs.mkdtempSync(path.join(os.tmpdir(), "universal-live-"));
+  try {
+    fs.mkdirSync(path.join(live, "goals"));
+    fs.mkdirSync(path.join(live, "mystery-new-folder"));
+    fs.writeFileSync(path.join(live, "AGENTS.md"), "# live\n");
+    const result = auditDrift({ live });
+    assert.equal(result.liveEntries >= 3, true);
+    assert.ok(result.driftedEntries.some((entry) => entry.name === "mystery-new-folder"));
+    assert.ok(result.liveAgentsSignal.bytes > 0);
+    assert.equal(fs.readFileSync(path.join(live, "AGENTS.md"), "utf8"), "# live\n");
+    assert.throws(() => auditDrift({ live: path.join(live, "does-not-exist") }), /not found/);
+  } finally {
+    fs.rmSync(live, { recursive: true, force: true });
+  }
+});

@@ -1,0 +1,220 @@
+// Pure model-fallback planner shared by the OpenCode plugin and the Universal CLI.
+// No I/O, no clock: callers pass available models, cooldown state and `now`.
+
+const AVAILABILITY_TYPE =
+  /(rate.?limit|too.?many.?requests|quota|usage.?limit|free.?limit|limit_exceeded|provider\.(auth|internal|transport|error|overloaded|unavailable|timeout))/i;
+const AVAILABILITY_TEXT =
+  /(rate.?limit|too many requests|usage limit|quota|limit reached|unavailable|overloaded|failed while generating|timed? ?out|unauthori[sz]ed|invalid 'authorization')/i;
+const RATE_LIMIT_TYPE = /(rate.?limit|too.?many.?requests|quota|usage.?limit|free.?limit|limit_exceeded)/i;
+const RATE_LIMIT_TEXT = /(rate.?limit|too many requests|usage limit|quota|limit reached)/i;
+
+export function validateFallbackConfig(config) {
+  if (!config || typeof config !== "object" || Array.isArray(config)) throw new Error("config must be a JSON object");
+  if (config.schemaVersion !== 1) throw new Error("config.schemaVersion must be 1");
+  const cooldownMs = config.cooldownMs ?? 60000;
+  if (!Number.isInteger(cooldownMs) || cooldownMs < 0 || cooldownMs > 3600000) {
+    throw new Error("config.cooldownMs must be an integer between 0 and 3600000");
+  }
+  if (!Array.isArray(config.routes) || config.routes.length === 0) throw new Error("config.routes must be a non-empty array");
+  const routeIds = new Set();
+  const providerOwners = new Map();
+  const routes = config.routes.map((route, index) => {
+    if (!route || typeof route !== "object") throw new Error(`routes[${index}] must be an object`);
+    if (typeof route.id !== "string" || !route.id.trim()) throw new Error(`routes[${index}].id must be a non-empty string`);
+    if (routeIds.has(route.id)) throw new Error(`duplicate route id: ${route.id}`);
+    routeIds.add(route.id);
+    if (!Array.isArray(route.providers) || route.providers.length < 2) {
+      throw new Error(`routes[${index}].providers must list at least two provider ids`);
+    }
+    const providers = route.providers.map((provider, pIndex) => {
+      if (typeof provider !== "string" || !provider.trim()) throw new Error(`routes[${index}].providers[${pIndex}] must be a non-empty string`);
+      if (providersInclude(route.providers, provider, pIndex)) throw new Error(`route ${route.id} repeats provider: ${provider}`);
+      if (providerOwners.has(provider)) throw new Error(`provider ${provider} is already in route ${providerOwners.get(provider)}`);
+      providerOwners.set(provider, route.id);
+      return provider.trim();
+    });
+    const defaultModels = {};
+    if (route.defaultModels !== undefined) {
+      if (!route.defaultModels || typeof route.defaultModels !== "object" || Array.isArray(route.defaultModels)) {
+        throw new Error(`routes[${index}].defaultModels must be an object`);
+      }
+      for (const [provider, model] of Object.entries(route.defaultModels)) {
+        if (!providers.includes(provider)) throw new Error(`defaultModels references provider not in route ${route.id}: ${provider}`);
+        if (typeof model !== "string" || !model.trim()) throw new Error(`defaultModels.${provider} must be a non-empty string`);
+        defaultModels[provider] = model.trim();
+      }
+    }
+    return { id: route.id.trim(), providers, defaultModels };
+  });
+  const inherit = config.inheritParentModelProviders ?? [];
+  if (!Array.isArray(inherit) || inherit.some((item) => typeof item !== "string" || !item.trim())) {
+    throw new Error("config.inheritParentModelProviders must be an array of provider ids");
+  }
+  const knownProviders = new Set(providerOwners.keys());
+  for (const provider of inherit) {
+    if (!knownProviders.has(provider)) throw new Error(`inheritParentModelProviders references unknown provider: ${provider}`);
+  }
+  return { schemaVersion: 1, cooldownMs, routes, inheritParentModelProviders: [...new Set(inherit)] };
+}
+
+function providersInclude(list, provider, beforeIndex) {
+  for (let i = 0; i < beforeIndex; i += 1) if (list[i] === provider) return true;
+  return false;
+}
+
+function statusOf(error) {
+  return Number(error?.status ?? error?.http?.status ?? error?.response?.status ?? 0);
+}
+
+export function isAvailabilityFailure(error) {
+  if (!error) return false;
+  const status = statusOf(error);
+  if (status === 401 || status === 403 || status === 408 || status === 429 || (status >= 500 && status <= 599)) return true;
+  if (AVAILABILITY_TYPE.test(String(error.type ?? ""))) return true;
+  return AVAILABILITY_TEXT.test(String(error.message ?? ""));
+}
+
+export function isRateLimit(error) {
+  if (!error) return false;
+  if (statusOf(error) === 429) return true;
+  return RATE_LIMIT_TYPE.test(String(error.type ?? "")) || RATE_LIMIT_TEXT.test(String(error.message ?? ""));
+}
+
+export function modelCandidates(modelId) {
+  const raw = String(modelId ?? "").toLowerCase().trim();
+  const out = new Set();
+  if (!raw) return out;
+  out.add(raw);
+  const stripped = raw.replace(/:free$/, "").replace(/-free$/, "");
+  out.add(stripped);
+  const tail = stripped.split("/").pop();
+  if (tail) out.add(tail);
+  return out;
+}
+
+export function modelMatches(model, candidates) {
+  const id = String(model?.id ?? "").toLowerCase();
+  const tail = id.split("/").pop() ?? id;
+  for (const candidate of candidates) {
+    if (id === candidate || id.endsWith(`/${candidate}`) || tail === candidate) return true;
+  }
+  return false;
+}
+
+function variantIds(model) {
+  const variants = Array.isArray(model?.variants) ? model.variants : [];
+  return new Set(variants.map((variant) => (typeof variant === "string" ? variant : variant?.id)).filter(Boolean));
+}
+
+export function modelRef(match, providerID, failedVariant) {
+  const ref = { providerID, id: match.id };
+  const variant = failedVariant === undefined || failedVariant === null ? "" : String(failedVariant);
+  if (variant && !["default", "off", "none"].includes(variant) && variantIds(match).has(variant)) ref.variant = variant;
+  return ref;
+}
+
+export function formatRef(ref) {
+  return `${ref.providerID}/${ref.id}${ref.variant ? `#${ref.variant}` : ""}`;
+}
+
+function isCooling(failures, providerID, now, cooldownMs) {
+  const failedAt = failures[providerID];
+  return failedAt !== undefined && now - failedAt < cooldownMs;
+}
+
+/**
+ * Decide what to do after an availability failure.
+ *
+ * Routes are ordered provider chains. A failure records the current provider's cooldown and
+ * walks the remaining providers in that route, wrapping once. The same model family (by id or
+ * id tail) is preferred; `defaultModels[provider]` is the fallback when no family member exists
+ * on that provider. Providers in cooldown or without an enabled model are skipped.
+ */
+export function planFallback(config, failure, available = [], state = { failures: {} }, now = Date.now()) {
+  const normalized = validateFallbackConfig(config);
+  const failures = { ...(state?.failures ?? {}) };
+  const base = { target: null, routeId: null, reason: "", state: { failures }, retry: false };
+  if (!failure || typeof failure !== "object") return { ...base, action: "stop", reason: "missing-failure" };
+  if (!isAvailabilityFailure(failure.error)) return { ...base, action: "stop", reason: "not-availability" };
+  const failedProvider = String(failure.providerID ?? "").trim();
+  const failedModel = String(failure.modelID ?? failure.model ?? "").trim();
+  if (!failedProvider) return { ...base, action: "stop", reason: "missing-provider" };
+  failures[failedProvider] = now;
+
+  const route = normalized.routes.find((candidate) => candidate.providers.includes(failedProvider));
+  if (!route) return { ...base, action: "stop", reason: "provider-not-in-route" };
+  const start = route.providers.indexOf(failedProvider);
+  const candidates = modelCandidates(failedModel);
+  const list = Array.isArray(available) ? available : [];
+  let skippedCooling = 0;
+  let skippedNoModel = 0;
+
+  for (let offset = 1; offset < route.providers.length; offset += 1) {
+    const provider = route.providers[(start + offset) % route.providers.length];
+    if (isCooling(failures, provider, now, normalized.cooldownMs)) {
+      skippedCooling += 1;
+      continue;
+    }
+    const enabled = list.filter((model) => model?.providerID === provider && model.enabled !== false);
+    if (enabled.length === 0) {
+      skippedNoModel += 1;
+      continue;
+    }
+    let match = enabled.find((model) => modelMatches(model, candidates));
+    if (!match && route.defaultModels[provider]) {
+      const defaults = modelCandidates(route.defaultModels[provider]);
+      match = enabled.find((model) => modelMatches(model, defaults));
+    }
+    if (!match) {
+      skippedNoModel += 1;
+      continue;
+    }
+    const target = modelRef(match, provider, failure.variant);
+    const switchedBack = route.providers.indexOf(provider) < start;
+    return {
+      action: "switch",
+      retry: true,
+      delay: 0,
+      target,
+      routeId: route.id,
+      switchedBack,
+      reason: "availability-failure",
+      state: { failures },
+    };
+  }
+
+  return {
+    ...base,
+    action: "stop",
+    reason: skippedCooling > 0 ? "all-candidates-cooling-or-unavailable" : "no-fallback-model",
+  };
+}
+
+/**
+ * Build the model override for a subagent call that omitted `model`. Only providers in
+ * `inheritParentModelProviders` inherit; other sessions keep their configured agent model.
+ */
+export function resolveSubagentModel(config, { parentModel, inputModel = "", available = [] } = {}) {
+  const normalized = validateFallbackConfig(config);
+  if (typeof inputModel === "string" && inputModel.trim()) return null;
+  const providerID = String(parentModel?.providerID ?? "");
+  const id = String(parentModel?.id ?? "");
+  if (!providerID || !id) return null;
+  if (!normalized.inheritParentModelProviders.includes(providerID)) return null;
+  const info = (Array.isArray(available) ? available : []).find(
+    (model) => model?.providerID === providerID && model.id === id && model.enabled !== false,
+  );
+  if (!info) return null;
+  const ref = modelRef(info, providerID, parentModel.variant);
+  return formatRef(ref);
+}
+
+export function describeConfig(config) {
+  const normalized = validateFallbackConfig(config);
+  return normalized.routes.map((route) => ({
+    id: route.id,
+    chain: route.providers.join(" -> ") + " -> " + route.providers[0],
+    providers: route.providers,
+    defaultModels: route.defaultModels,
+  }));
+}

@@ -1,0 +1,35 @@
+# Dependencies and caches
+node_modules/
+.pnpm-store/
+.venv/
+venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+dist/
+build/
+coverage/
+target/
+
+# Local secrets (examples and templates are safe)
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*credentials*
+!*credentials*.example*
+*.sqlite
+*.sqlite-*
+*.db
+*.log
+
+# Local agent scratch and runtime state
+.handoff/
+.universal/
+.DS_Store
+Thumbs.db
+*.tmp
+*.bak

@@ -1,0 +1,66 @@
+# Live workspace provenance and drift
+
+## Origin
+
+This public repository was authored fresh in its own dedicated directory from a read-only survey
+of the owner's live workspace and the three source handbooks (`AGENTICHARNESS-PATCH.md`,
+`USERFACING-PATCH.md`, `FRONTEND-MASTER.md`). The live workspace was restored to its prior state
+after early exploration and is **not** part of this repository's build, test or release path.
+
+## What was generalized (snapshot 2026-12-25)
+
+| Source area | Taken into this repo as | Generalization |
+|---|---|---|
+| Live workspace directory layout | `layout/universal.manifest.json`, `docs/UNIVERSAL-LAYOUT.md`, `blueprints/workspace/` | Kept durable-state, harness, capability and tooling folders; dropped personal/private/third-party/runtime material with recorded rationale |
+| Live OpenCode preferences (`AGENTS.md`) | `profiles/opencode/AGENTS.md`, `docs/OPENCODE-PROFILE.md` | Kept operating preferences, safety habits, architecture discipline, owner directives; removed personal paths, machine-specific commands, vendor pins and third-party tool references |
+| Live agent definitions and OpenCode config | `profiles/opencode/agents/*.md`, `agents.roster.json`, `opencode.template.json` | Kept the 8 roles as portable subagents with explicit capability flags and frontmatter permission denies; removed model pins and personal paths |
+| Live model-fallback implementation | `profiles/opencode/plugins/model-fallback*.{ts,mjs}`, `model-fallback.json`, `src/universal/fallback.mjs`, tests | Generalized to named provider routes with placeholder provider ids; extracted pure planner shared by plugin/CLI/tests |
+| Repo blueprint and docs system | `blueprints/repo/`, `layout/repo-layout.manifest.json`, `skills-pack/repo-layout/` | Generalized every numbered spec and doc type with generic domain placeholders; no project/trading identifiers |
+| Three source handbooks | `playbooks/` | Preserved full process knowledge; stripped all direct third-party repository, vendor and skill names |
+| High-star AI-agent repositories (public research) | `docs/research/` | Read-only public GitHub API snapshot with citations; no code copied |
+
+## Excluded and never imported
+
+Secrets (`.env`, credentials), archive/backup/export/recovery/scratch state, the upstream harness
+source checkout, unrelated project corpora, generated session/index metadata, third-party skill
+collections, machine-specific plugins/tools, personal docs and personal goal/memory/receipt
+histories. See the `excluded` list in
+[`layout/universal.manifest.json`](../layout/universal.manifest.json).
+
+## Concurrent live drift notice
+
+Another active session has been refining frontend scoping and the planning/implementation model
+handoff (owner directives on the frontend planning gate, whole-file planner reads with a
+section-by-section coverage log, the fresh-context conformance verification loop, the read-only
+`checker` verification-loop boundary, and frontend identity distinctness/creative divergence:
+a cross-project identity ledger, divergent-convergent protocol, identity card/divergence record
+and swap test on at least 4 of 6 axes). The generalized rules for those directives are already
+folded into `profiles/opencode/AGENTS.md`, the role files, `playbooks/EXECUTION-PROTOCOL.md`,
+`playbooks/FRONTEND-OVERHAUL.md`, `playbooks/PRODUCT-UX-OVERHAUL.md`, `blueprints/repo/DESIGN.md`
+and the workspace layout (`identity/`). A 2026-12-24 read-only resync audit of the
+live workspace reported live-only entries `bin/`, `HARNESS.md`, `identity-facets.md`,
+`manifest.json` and `SOUL.md` not classified as shipped or excluded; this confirms the live work
+is still moving. Because that live work may continue changing, **do not copy live files into this
+repo**. Re-check drift with the audit below and deliberate before importing anything.
+
+## Re-sync audit (inspect only, never imports)
+
+```bash
+node scripts/resync-audit.mjs --live <path-to-live-workspace>
+node scripts/resync-audit.mjs --live <path-to-live-workspace> --json
+```
+
+The audit reads the live workspace's top-level entries (and the named generalized sources when
+present) read-only, compares them with the curated layout manifest and the excluded list, and
+prints a drift report: entries present live but not shipped, entries shipped but absent live, and
+timestamp/size signals for generalized source files. It writes nothing, copies nothing and exits
+non-zero only if the supplied path is missing or unreadable. Treat any drift as a prompt to
+inspect the live file manually and decide whether a generalized update is warranted.
+
+## Isolation guarantees
+
+- The public repo has its own `.git` and directory tree; it contains no symlinks or references to
+  the live workspace.
+- `npm test`, `npm run gate` and `npm run verify` never read or write the live workspace.
+- Public gate scans tracked/untracked non-ignored files for personal absolute paths, usernames and
+  secrets.

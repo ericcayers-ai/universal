@@ -1,0 +1,447 @@
+import fs from "node:fs";
+import path from "node:path";
+import process from "node:process";
+import { exists, isDirectory } from "./fs-utils.mjs";
+import { loadLayoutManifest, packageVersion } from "./manifest.mjs";
+import {
+  applyHarnessPlan,
+  createContext,
+  detectHarnesses,
+  findBinary,
+  HARNESS_DEFS,
+  planHarnessConnect,
+  resolveWorkspaceRoot,
+  selectHarnesses,
+} from "./harnesses.mjs";
+import { initWorkspace } from "./workspace.mjs";
+import { scaffoldRepo, todayIso, verifyRepo } from "./repo.mjs";
+import { capabilityLabel, getAgent, listAgents, loadRoster } from "./agents.mjs";
+import {
+  DEFAULT_FALLBACK_CONFIG,
+  explainFallbackPlan,
+  fallbackSummary,
+  loadFallbackConfig,
+  parseAvailable,
+  syntheticAvailable,
+} from "./fallback.mjs";
+
+const BOOLEAN_FLAGS = new Set(["json", "apply", "force", "help", "version"]);
+
+const HELP = `universal ${packageVersion()} - AI-agent workspace and repo toolkit
+
+Usage:
+  universal doctor [--json]
+  universal detect [--json]
+  universal layout [--json]
+  universal agents [list] [--json]
+  universal agents show <id> [--json]
+  universal init [dir] [--profile <name>]
+  universal harness list [--json]
+  universal harness detect [--json]
+  universal harness connect [harness...] [--workspace <dir>] [--apply] [--force] [--json]
+  universal repo init <dir> [--name <name>] [--description <text>] [--owner <name>] [--date YYYY-MM-DD]
+  universal repo verify <dir> [--json]
+  universal fallback validate [file]
+  universal fallback plan --provider <id> --model <id> [--variant <v>] [--status <code>] [--config <file>] [--available <json|file>] [--json]
+
+Commands:
+  doctor       Check runtimes and detected agent harnesses.
+  detect       Alias for "harness detect": show installed harnesses and evidence.
+  layout       Show the curated workspace layout and what is excluded from the public repo.
+  agents       List the available subagent roles with capabilities and when to use them.
+  init         Create the portable workspace layout (dirs, starter files, agents, repo-layout skill).
+  harness      Detect and connect supported harnesses. connect is dry-run unless --apply is passed.
+  repo         Scaffold or verify an agent-managed repository with the full production layout.
+  fallback     Validate and test the model-fallback configuration.
+
+Exit codes: 0 success, 1 failed check/operation, 2 usage error.
+
+Docs: README.md, docs/CLI.md, docs/UNIVERSAL-LAYOUT.md, docs/REPO-LAYOUT.md, docs/HARNESS-ADAPTERS.md,
+      docs/MODEL-ROUTING.md, docs/OPENCODE-PROFILE.md, docs/SELF-GOVERNANCE.md.
+`;
+
+function parseArgs(argv) {
+  const positionals = [];
+  const flags = {};
+  for (let i = 0; i < argv.length; i += 1) {
+    const token = argv[i];
+    if (token === "-h") {
+      flags.help = true;
+      continue;
+    }
+    if (token === "-v") {
+      flags.version = true;
+      continue;
+    }
+    if (!token.startsWith("--")) {
+      positionals.push(token);
+      continue;
+    }
+    const eq = token.indexOf("=");
+    const name = (eq === -1 ? token.slice(2) : token.slice(2, eq)).replace(/-/g, "_");
+    if (eq !== -1) {
+      flags[name] = token.slice(eq + 1);
+      continue;
+    }
+    if (BOOLEAN_FLAGS.has(name)) {
+      flags[name] = true;
+      continue;
+    }
+    const next = argv[i + 1];
+    if (next === undefined || next.startsWith("--")) {
+      flags[name] = true;
+    } else {
+      flags[name] = next;
+      i += 1;
+    }
+  }
+  return { positionals, flags };
+}
+
+function bool(flags, name) {
+  return flags[name] === true || flags[name] === "true";
+}
+
+function printJson(value) {
+  process.stdout.write(`${JSON.stringify(value, null, 2)}\n`);
+}
+
+function table(rows, headers) {
+  const widths = headers.map((header, column) => Math.max(header.length, ...rows.map((row) => String(row[column] ?? "").length)));
+  const line = (cells) => cells.map((cell, column) => String(cell ?? "").padEnd(widths[column])).join("  ").trimEnd();
+  return [line(headers), line(widths.map((w) => "-".repeat(w))), ...rows.map(line)].join("\n");
+}
+
+function cmdDetect(flags) {
+  const detected = detectHarnesses();
+  const installed = detected.filter((item) => item.detected);
+  if (flags.json) {
+    printJson(installed);
+    return 0;
+  }
+  if (!installed.length) {
+    console.log("No supported harness detected. Supported:", HARNESS_DEFS.map((def) => def.id).join(", "));
+    return 0;
+  }
+  console.log(table(installed.map((item) => [item.id, item.name, item.support, item.configDir, item.evidence.map((entry) => entry.type).join("+")]), ["ID", "HARNESS", "SUPPORT", "CONFIG DIR", "EVIDENCE"]));
+  return 0;
+}
+
+function cmdDoctor(flags) {
+  const detected = detectHarnesses();
+  const nodeMajor = Number(process.versions.node.split(".")[0]);
+  const runtimes = [
+    { name: "node", version: process.version, ok: nodeMajor >= 20, required: true },
+    { name: "git", path: findBinary("git"), ok: Boolean(findBinary("git")), required: false },
+    { name: "python", path: findBinary("python") ?? findBinary("python3"), ok: Boolean(findBinary("python") ?? findBinary("python3")), required: false },
+    { name: "gh", path: findBinary("gh"), ok: Boolean(findBinary("gh")), required: false },
+    { name: "npm", path: findBinary("npm"), ok: Boolean(findBinary("npm")), required: false },
+  ];
+  const ok = runtimes.filter((item) => item.required).every((item) => item.ok);
+  if (flags.json) {
+    printJson({ ok, version: packageVersion(), node: process.version, runtimes, harnesses: detected, agents: loadRoster().roles.map((role) => ({ id: role.id, capabilities: role.capabilities, whenToUse: role.whenToUse })) });
+    return ok ? 0 : 1;
+  }
+  console.log(`universal ${packageVersion()} doctor`);
+  console.log("");
+  for (const item of runtimes) {
+    const detail = item.version ?? item.path ?? "not found";
+    console.log(`${item.ok ? "PASS" : item.required ? "FAIL" : "WARN"}  ${item.name.padEnd(8)} ${detail}`);
+  }
+  console.log("");
+  console.log("Harnesses:");
+  for (const item of detected) {
+    console.log(`  ${item.detected ? "detected" : "not found"}  ${item.id.padEnd(9)} ${item.configDir}${item.detected ? `  [${item.evidence.map((entry) => entry.type).join(", ")}]` : ""}`);
+  }
+  console.log("");
+  console.log(`Workspace root: ${resolveWorkspaceRoot(createContext())}`);
+  const roster = loadRoster();
+  console.log(`Subagent roles (${roster.roles.length}): ${roster.roles.map((role) => role.id).join(", ")}`);
+  console.log("Run \"universal agents\" for capabilities and when to use each role.");
+  return ok ? 0 : 1;
+}
+
+function cmdAgents(positionals, flags) {
+  const sub = positionals[0] ?? "list";
+  if (sub === "show") {
+    const id = positionals[1];
+    if (!id) {
+      console.error("Usage: universal agents show <id>");
+      return 2;
+    }
+    try {
+      const role = getAgent(id);
+      if (flags.json) {
+        printJson(role);
+        return 0;
+      }
+      console.log(`${role.id} - ${role.name}`);
+      console.log(`Purpose: ${role.purpose}`);
+      console.log(`Capabilities: ${capabilityLabel(role)}`);
+      console.log(`Modes: ${role.modes.join(", ")}`);
+      console.log(`Suggested tier: ${role.tiers.join(", ")}`);
+      console.log(`When to use: ${role.whenToUse}`);
+      console.log(`Definition: profiles/opencode/${role.file}`);
+      return 0;
+    } catch (error) {
+      console.error(error.message);
+      return 2;
+    }
+  }
+  if (sub !== "list") {
+    console.error(`Unknown agents subcommand: ${sub}`);
+    return 2;
+  }
+  const roster = loadRoster();
+  if (flags.json) {
+    printJson(roster);
+    return 0;
+  }
+  console.log(`Subagent roster (${roster.profile}, ${roster.roles.length} roles)`);
+  console.log(
+    table(
+      roster.roles.map((role) => [role.id, capabilityLabel(role), role.modes.join(","), role.whenToUse]),
+      ["ID", "CAPABILITIES", "MODES", "WHEN TO USE"],
+    ),
+  );
+  console.log("\nUse \"universal agents show <id>\" for the purpose, suggested tier and definition path.");
+  return 0;
+}
+
+function cmdLayout(flags) {
+  const manifest = loadLayoutManifest();
+  if (flags.json) {
+    printJson(manifest);
+    return 0;
+  }
+  console.log(`${manifest.name} layout (schema v${manifest.schemaVersion})`);
+  console.log(manifest.description);
+  console.log("");
+  for (const group of manifest.groups) {
+    console.log(`${group.title} - ${group.purpose}`);
+    const entries = manifest.entries.filter((entry) => entry.group === group.id);
+    for (const entry of entries) {
+      console.log(`  ${entry.kind === "dir" ? "/" : " "}${entry.path.padEnd(28)} ${entry.scope.join(",").padEnd(18)} ${entry.purpose}`);
+    }
+    console.log("");
+  }
+  if (manifest.excluded?.length) {
+    console.log("Not shipped from the live workspace (see docs/UNIVERSAL-LAYOUT.md):");
+    for (const item of manifest.excluded) console.log(`  ${item.path.padEnd(24)} ${item.reason}`);
+  }
+  return 0;
+}
+
+function cmdInit(positionals, flags) {
+  const target = positionals[0] ?? process.cwd();
+  const profile = typeof flags.profile === "string" ? flags.profile : "default";
+  const result = initWorkspace({ target, profile });
+  if (flags.json) {
+    printJson(result);
+    return 0;
+  }
+  console.log(`Workspace ready: ${result.target}`);
+  console.log(`Created ${result.createdDirs.length} directories and ${result.files.length} files${result.skipped.length ? `; kept ${result.skipped.length} existing paths` : ""}.`);
+  if (result.createdDirs.length) console.log(`New directories: ${result.createdDirs.join(", ")}`);
+  console.log("Next: run \"universal harness connect\" to see how detected harnesses can be wired.");
+  return 0;
+}
+
+function cmdHarness(positionals, flags) {
+  const sub = positionals[0] ?? "list";
+  const rest = positionals.slice(1);
+  if (sub === "detect") return cmdDetect(flags);
+  if (sub === "list") {
+    const detected = detectHarnesses();
+    if (flags.json) {
+      printJson(detected);
+      return 0;
+    }
+    console.log(table(detected.map((item) => [item.id, item.name, item.support, item.detected ? "yes" : "no", item.configDir]), ["ID", "HARNESS", "SUPPORT", "DETECTED", "CONFIG DIR"]));
+    return 0;
+  }
+  if (sub !== "connect") {
+    console.error(`Unknown harness subcommand: ${sub}`);
+    return 2;
+  }
+  const detected = detectHarnesses();
+  let selected;
+  try {
+    selected = selectHarnesses(detected, rest);
+  } catch (error) {
+    console.error(error.message);
+    return 2;
+  }
+  const workspaceRoot = resolveWorkspaceRoot(createContext(), typeof flags.workspace === "string" ? flags.workspace : undefined);
+  if (!selected.length) {
+    console.log("No harness selected or detected. Pass harness ids explicitly, for example: universal harness connect opencode");
+    return 0;
+  }
+  const apply = bool(flags, "apply");
+  const force = bool(flags, "force");
+  let failures = 0;
+  const report = [];
+  for (const harness of selected) {
+    if (!harness.detected && !rest.length) continue;
+    const plan = planHarnessConnect(harness, { workspaceRoot });
+    const output = apply ? applyHarnessPlan(plan, { force }) : { harness: plan.harness, name: plan.name, configDir: plan.configDir, roster: plan.roster, changed: 0, conflicts: plan.operations.filter((op) => op.status === "conflict").length, errors: 0, operations: plan.operations.map((op) => ({ op: op.op, target: op.target, source: op.source, result: op.status })) };
+    report.push(output);
+    if (output.errors) failures += output.errors;
+  }
+  if (flags.json) {
+    printJson({ applied: apply, force, workspaceRoot, results: report });
+    return failures ? 1 : 0;
+  }
+  if (!apply) console.log("Dry run - no files written. Re-run with --apply to create missing links/files.\n");
+  for (const item of report) {
+    console.log(`${item.name} (${item.harness}) -> ${item.configDir}`);
+    if (item.roster) console.log(`  subagent roster: ${item.roster.count} roles (${item.roster.ids.join(", ")})`);
+    for (const operation of item.operations) {
+      console.log(`  ${operation.result.padEnd(18)} ${operation.target}${operation.op === "link-dir" ? ` -> ${operation.source}` : ""}`);
+    }
+  }
+  const conflicts = report.reduce((sum, item) => sum + item.conflicts, 0);
+  if (!apply) {
+    console.log(`\nPlanned ${report.reduce((sum, item) => sum + item.operations.length, 0)} operations; ${conflicts} conflict(s) will be left untouched.`);
+    console.log("Existing files are never overwritten in dry run; --apply creates missing entries and leaves conflicts unless --force applies to regular files.");
+  } else {
+    console.log(`\nApplied: ${report.reduce((sum, item) => sum + item.changed, 0)} changed, ${conflicts} conflict(s) skipped.`);
+  }
+  return failures ? 1 : 0;
+}
+
+function cmdRepo(positionals, flags) {
+  const sub = positionals[0];
+  if (sub === "init") {
+    const target = positionals[1];
+    if (!target) {
+      console.error("Usage: universal repo init <dir> --name <project-name>");
+      return 2;
+    }
+    try {
+      const result = scaffoldRepo({
+        target,
+        name: typeof flags.name === "string" ? flags.name : path.basename(path.resolve(target)),
+        description: typeof flags.description === "string" ? flags.description : "",
+        owner: typeof flags.owner === "string" ? flags.owner : "",
+        date: typeof flags.date === "string" ? flags.date : todayIso(),
+      });
+      if (flags.json) {
+        printJson({ target: result.target, files: result.files.length, extraDirs: result.extraDirs, skillFiles: result.skillFiles, tokens: result.tokens });
+        return 0;
+      }
+      console.log(`Scaffolded ${result.target}`);
+      console.log(`${result.files.length} blueprint files, ${result.extraDirs.length} extra directories and ${result.skillFiles} layout-skill files written.`);
+      console.log(`Next: cd "${result.target}" && node scripts/gate.mjs && git init`);
+      return 0;
+    } catch (error) {
+      console.error(`repo init failed: ${error.message}`);
+      return 1;
+    }
+  }
+  if (sub === "verify") {
+    const target = positionals[1] ?? ".";
+    const result = verifyRepo(target);
+    if (flags.json) {
+      printJson(result);
+      return result.ok ? 0 : 1;
+    }
+    console.log(`Repository gate: ${result.target}`);
+    for (const check of result.checks) {
+      console.log(`${check.ok ? "PASS" : "FAIL"}  ${check.name}${check.detail ? ` - ${check.detail}` : ""}`);
+    }
+    console.log(result.ok ? "\nPASS" : "\nFAIL");
+    return result.ok ? 0 : 1;
+  }
+  console.error("Usage: universal repo <init|verify> ...");
+  return 2;
+}
+
+function cmdFallback(positionals, flags) {
+  const sub = positionals[0];
+  if (sub === "validate") {
+    const file = restFile(positionals, 1, flags);
+    try {
+      const { file: absolute, config } = loadFallbackConfig(file);
+      const routes = fallbackSummary(config);
+      if (flags.json) {
+        printJson({ ok: true, file: absolute, config, routes });
+        return 0;
+      }
+      console.log(`PASS  ${absolute}`);
+      for (const route of routes) console.log(`  route ${route.id}: ${route.chain}${Object.keys(route.defaultModels).length ? ` (defaults: ${JSON.stringify(route.defaultModels)})` : ""}`);
+      return 0;
+    } catch (error) {
+      console.error(`FAIL  ${error.message}`);
+      return 1;
+    }
+  }
+  if (sub === "plan") {
+    const provider = flags.provider;
+    const model = flags.model;
+    if (typeof provider !== "string" || typeof model !== "string") {
+      console.error("Usage: universal fallback plan --provider <id> --model <id> [--variant <v>] [--status <code>] [--available <json|file>]");
+      return 2;
+    }
+    try {
+      const configFile = typeof flags.config === "string" ? flags.config : DEFAULT_FALLBACK_CONFIG;
+      const { config } = loadFallbackConfig(configFile);
+      const available = parseAvailable(flags.available) ?? syntheticAvailable(config, model);
+      const status = typeof flags.status === "string" ? Number(flags.status) : 429;
+      const error = {
+        status: Number.isFinite(status) ? status : 429,
+        type: typeof flags.type === "string" ? flags.type : undefined,
+        message: typeof flags.message === "string" ? flags.message : "rate limit exceeded",
+      };
+      const now = typeof flags.now === "string" ? Number(flags.now) : Date.now();
+      const result = explainFallbackPlan(config, { providerID: provider, modelID: model, variant: flags.variant, error }, available, { failures: {} }, Number.isFinite(now) ? now : Date.now());
+      if (flags.json) {
+        printJson(result);
+        return 0;
+      }
+      console.log(`action: ${result.action}${result.targetRef ? ` -> ${result.targetRef}` : ""}`);
+      console.log(`reason: ${result.reason}${result.routeId ? ` (route ${result.routeId})` : ""}`);
+      return 0;
+    } catch (error) {
+      console.error(`fallback plan failed: ${error.message}`);
+      return 1;
+    }
+  }
+  console.error("Usage: universal fallback <validate|plan> ...");
+  return 2;
+}
+
+function restFile(positionals, index, flags) {
+  if (typeof flags.config === "string") return flags.config;
+  return positionals[index] ?? DEFAULT_FALLBACK_CONFIG;
+}
+
+export async function runCli(argv) {
+  const { positionals, flags } = parseArgs(argv);
+  if (flags.version || (positionals[0] === "version" && positionals.length === 1)) {
+    console.log(packageVersion());
+    return 0;
+  }
+  if (flags.help || positionals.length === 0 || positionals[0] === "help") {
+    console.log(HELP);
+    return 0;
+  }
+  const command = positionals[0];
+  const rest = positionals.slice(1);
+  try {
+    if (command === "doctor") return cmdDoctor(flags);
+    if (command === "detect") return cmdDetect(flags);
+    if (command === "layout") return cmdLayout(flags);
+    if (command === "agents") return cmdAgents(rest, flags);
+    if (command === "init") return cmdInit(rest, flags);
+    if (command === "harness") return cmdHarness(rest, flags);
+    if (command === "repo") return cmdRepo(rest, flags);
+    if (command === "fallback") return cmdFallback(rest, flags);
+    console.error(`Unknown command: ${command}\n`);
+    console.log(HELP);
+    return 2;
+  } catch (error) {
+    console.error(`${command} failed: ${error.message}`);
+    return 1;
+  }
+}

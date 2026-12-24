@@ -1,0 +1,44 @@
+{
+  "$schema": "https://opencode.ai/config.json",
+  "default_agent": "build",
+  "update": "notify",
+  "experimental": {
+    "subagent_depth": 2
+  },
+  "compaction": {
+    "auto": true,
+    "background": true,
+    "prune": true
+  },
+  "permissions": [
+    { "action": "external_directory", "resource": "*", "effect": "ask" },
+    { "action": "shell", "resource": "*", "effect": "allow" },
+    { "action": "shell", "resource": "rm -rf*", "effect": "ask" },
+    { "action": "shell", "resource": "rmdir /s*", "effect": "ask" },
+    { "action": "shell", "resource": "Remove-Item -Recurse*", "effect": "ask" },
+    { "action": "shell", "resource": "git push*", "effect": "ask" },
+    { "action": "shell", "resource": "git reset --hard*", "effect": "ask" },
+    { "action": "shell", "resource": "git clean*", "effect": "ask" },
+    { "action": "shell", "resource": "gh pr merge*", "effect": "ask" },
+    { "action": "shell", "resource": "gh pr review*--approve*", "effect": "ask" },
+    { "action": "shell", "resource": "gh pr close*", "effect": "ask" },
+    { "action": "shell", "resource": "gh issue close*", "effect": "ask" },
+    { "action": "shell", "resource": "shutdown*", "effect": "ask" },
+    { "action": "shell", "resource": "shutdown /a*", "effect": "allow" },
+    { "action": "shell", "resource": "shutdown -a*", "effect": "allow" },
+    { "action": "shell", "resource": "Restart-Computer*", "effect": "ask" },
+    { "action": "shell", "resource": "Stop-Computer*", "effect": "ask" },
+    { "action": "read", "resource": "*.env", "effect": "deny" },
+    { "action": "read", "resource": "*.env.*", "effect": "deny" },
+    { "action": "read", "resource": "*auth.json", "effect": "deny" },
+    { "action": "read", "resource": "*.pem", "effect": "deny" },
+    { "action": "read", "resource": "*.key", "effect": "deny" },
+    { "action": "read", "resource": "*/.ssh/*", "effect": "deny" },
+    { "action": "read", "resource": "*id_rsa*", "effect": "deny" },
+    { "action": "read", "resource": "*id_ed25519*", "effect": "deny" },
+    { "action": "read", "resource": "*.env.example", "effect": "allow" }
+  ],
+  "policies": [
+    { "action": "tool.use", "resource": "shell:rm -rf *", "effect": "deny" }
+  ]
+}

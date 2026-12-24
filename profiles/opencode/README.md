@@ -1,0 +1,89 @@
+# OpenCode profile
+
+A portable set of OpenCode preferences, agent roles and a model-fallback plugin. Nothing here
+depends on a specific model vendor, personal path or third-party skill pack.
+
+## Contents
+
+| Path | Purpose |
+|---|---|
+| `AGENTS.md` | Generalized global preferences; copied to the harness config directory when missing. |
+| `opencode.template.json` | Safe default config: permissions, secret-file denies, compaction, subagent depth. No model pins. |
+| `agents/` | Eight role definitions: `architect`, `checker`, `code-reviewer`, `evidence-auditor`, `frontend-planner`, `oracle`, `researcher`, `worker`. |
+| `plugins/model-fallback.ts` | OpenCode plugin hook: provider fallback on availability failures and subagent model inheritance. |
+| `plugins/model-fallback-core.mjs` | Pure planner shared with the CLI and tests. |
+| `model-fallback.json` | Starter route configuration; replace provider ids with the provider ids in your OpenCode config. |
+
+## Agent roster
+
+All roles are `subagent` mode. Models are intentionally not pinned in the role files so each user
+can map tiers to their own providers. Recommended tiers:
+
+| Role | Writes? | Web? | Best for | Suggested tier |
+|---|---|---|---|---|
+| `architect` | No | No | System design, module boundaries, trade-offs before a large change | Strong reasoning |
+| `checker` | No | No | Cold adversarial verification; runs real gates and returns PASS/FAIL | Strong reasoning |
+| `code-reviewer` | No | No | Reviewing a diff for correctness, security and maintainability | Default coding |
+| `evidence-auditor` | No | Yes | Checking load-bearing claims against primary sources | Default or strong |
+| `frontend-planner` | No | No | Read-only, zero-discretion frontend implementation plans | Strong reasoning |
+| `oracle` | No | No | One recommendation for a risky or ambiguous decision | Strong reasoning |
+| `researcher` | No | Yes | Primary-source research, licences, versions, feasibility | Default coding |
+| `worker` | Yes | No | Bounded implementation inside assigned files, running the named gate | Fast/default coding |
+
+Read-only roles cannot edit files. `checker` and `code-reviewer` may run shell commands to inspect
+diffs and run gates; `researcher` and `evidence-auditor` may fetch web sources; `frontend-planner`
+and `oracle` are completely read-only and do not fetch. Secret-file read denies are included in
+every role that can read files.
+
+## Install
+
+The easiest path is the connector:
+
+```bash
+node bin/universal.mjs harness connect opencode --apply
+```
+
+It creates missing files only and never replaces an existing `opencode.json`, `AGENTS.md`, agent
+directory or plugin without `--force` for regular files. Review the plan first with
+`node bin/universal.mjs harness connect opencode`.
+
+Manual install: copy `AGENTS.md`, `agents/`, `plugins/`, `model-fallback.json` and (for a fresh
+config) `opencode.template.json` as `opencode.json` into your OpenCode config directory
+(`~/.config/opencode` or the path in `$OPENCODE_CONFIG_DIR`).
+
+The template omits model fields. Set your default model and optional per-agent models in
+`opencode.json` or via your provider selection. If you already have an `opencode.json`, keep it and
+merge only the permissions you want; the connector will report it as a conflict instead of
+overwriting it.
+
+## Model fallback
+
+Edit `model-fallback.json` so each provider id matches a provider in your OpenCode config:
+
+```json
+{
+  "schemaVersion": 1,
+  "cooldownMs": 60000,
+  "routes": [
+    {
+      "id": "default",
+      "providers": ["primary", "secondary", "emergency"],
+      "defaultModels": {
+        "secondary": "vendor/model-a",
+        "emergency": "vendor/model-b"
+      }
+    }
+  ],
+  "inheritParentModelProviders": ["emergency"]
+}
+```
+
+On a rate limit, quota, auth, timeout or 5xx failure, the plugin records the failed provider's
+cooldown and walks the route to the next provider that has an enabled model. It prefers the same
+model family (matching id or id tail, with `-free`/`:free` suffixes stripped); if that family is not
+available there, it uses `defaultModels[provider]`. Variants are preserved only when the target
+supports them. When all other providers are cooling or unavailable, retrying stops and the original
+error surfaces.
+
+If a yet-unconfigured starter file is present, the plugin logs a warning and disables itself; it
+never crashes the harness. See [../../docs/MODEL-ROUTING.md](../../docs/MODEL-ROUTING.md).

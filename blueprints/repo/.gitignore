@@ -1,0 +1,33 @@
+# local secrets and models
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*credentials*
+!*credentials*.example*
+*.sqlite
+*.sqlite-*
+*.db
+
+# dependencies and build output
+node_modules/
+.venv/
+venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+dist/
+build/
+coverage/
+target/
+
+# agent scratch and local runtime state
+.handoff/
+.DS_Store
+Thumbs.db
+*.log
+*.tmp
+*.bak

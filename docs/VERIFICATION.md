@@ -1,0 +1,44 @@
+# Verification
+
+## Commands
+
+```bash
+npm test          # node --test tests/*.test.mjs (unit, integration, gate tests)
+npm run gate      # node scripts/public-gate.mjs (hygiene, licence, secrets, consistency)
+npm run verify    # node scripts/verify.mjs (tests + gate + CLI/scaffold smoke)
+```
+
+Run all three after any change. `npm run verify` is the single command CI and reviewers use.
+
+## What each layer proves
+
+| Layer | Script / suite | Proves |
+|---|---|---|
+| Public gate | `scripts/public-gate.mjs` | Required files exist; no secrets, personal paths, PII placeholders, third-party skills, vendor pins in profiles, WIC/trading identifiers in skill/blueprints, oversized binaries; roster and manifests match disk; research has >= 10 cited sources; links and heredoc rules hold |
+| Unit/integration tests | `tests/*.test.mjs` | Fallback planner decisions, harness detection/plan/apply safety, workspace init non-destructive behavior, repo scaffold + generated gate, roster parity, CLI exit codes, public-gate failure on planted defects |
+| Generated scaffold check | `server --test` repo test + `scripts/verify.mjs` | `universal repo init` in a temp directory yields a repository whose own `scripts/gate.mjs` and `scripts/docs_gate.mjs` pass and whose docs links resolve |
+| CLI smoke | `scripts/verify.mjs` | `doctor`, `agents`, `layout`, `fallback validate/plan`, `harness connect` dry-run, `repo verify` on a fresh scaffold |
+| Security scan | `cybersafe_scan.py` or equivalent on changed surface | No injected secrets, unsafe SQL, path or archive issues (run at release and when touching file/network handling) |
+
+## Gate failure is expected on defects
+
+Tests include planted-defect cases proving the public gate fails on personal paths, secrets,
+literal placeholder strings, oversized files, missing required files and invalid rosters. A gate
+that cannot fail is not evidence.
+
+## Release verification
+
+Before any push or publication:
+
+1. `npm test`, `npm run gate`, `npm run verify` pass on the clean checkout.
+2. No untracked build artifacts, `.handoff/` or temporary files; `git status` is clean.
+3. Review receipts in [evidence/](evidence/README.md) and the pre-ship template in
+   [templates/pre-ship-review.md](templates/pre-ship-review.md).
+4. Independent finish check by a fresh-context reviewer against the repository and task
+   requirements.
+5. Explicit owner approval recorded for push/publication.
+
+## Blocked checks
+
+Record hardware-, licence- or environment-blocked checks under Blocked with the exact reason and
+the exact local command to verify later. Never report a blocked or unrun check as passing.
