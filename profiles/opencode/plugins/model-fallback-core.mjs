@@ -209,6 +209,34 @@ export function resolveSubagentModel(config, { parentModel, inputModel = "", ava
   return formatRef(ref);
 }
 
+const STARTER_PROVIDERS = new Set(["primary", "secondary", "emergency"]);
+
+/**
+ * True when the config is still the shipped starter: every provider is a placeholder
+ * (`primary`/`secondary`/`emergency`) and every default model uses the `example/` namespace.
+ */
+export function isStarterConfig(config) {
+  const normalized = validateFallbackConfig(config);
+  const providers = normalized.routes.flatMap((route) => route.providers);
+  const defaults = normalized.routes.flatMap((route) => Object.values(route.defaultModels));
+  return (
+    providers.length > 0 &&
+    providers.every((provider) => STARTER_PROVIDERS.has(provider)) &&
+    defaults.every((model) => /^example\//i.test(model))
+  );
+}
+
+/**
+ * Whether the plugin should turn a native rate-limit retry into `retry: false`. It suppresses
+ * retries only for the provider's configured route when no candidate remains, never when the
+ * provider is unmanaged (not in any route) or when listing models failed.
+ */
+export function shouldSuppressRateLimitRetry(plan, { modelListFailed = false } = {}) {
+  if (modelListFailed) return false;
+  if (!plan || plan.action !== "stop") return false;
+  return plan.reason === "all-candidates-cooling-or-unavailable" || plan.reason === "no-fallback-model";
+}
+
 export function describeConfig(config) {
   const normalized = validateFallbackConfig(config);
   return normalized.routes.map((route) => ({

@@ -14,9 +14,9 @@ Run all three after any change. `npm run verify` is the single command CI and re
 
 | Layer | Script / suite | Proves |
 |---|---|---|
-| Public gate | `scripts/public-gate.mjs` | Required files exist; no secrets, personal paths, PII placeholders, third-party skills, vendor pins in profiles, WIC/trading identifiers in skill/blueprints, oversized binaries; roster and manifests match disk; research has >= 10 cited sources; links and heredoc rules hold |
-| Unit/integration tests | `tests/*.test.mjs` | Fallback planner decisions, harness detection/plan/apply safety, workspace init non-destructive behavior, repo scaffold + generated gate, roster parity, CLI exit codes, public-gate failure on planted defects |
-| Generated scaffold check | `server --test` repo test + `scripts/verify.mjs` | `universal repo init` in a temp directory yields a repository whose own `scripts/gate.mjs` and `scripts/docs_gate.mjs` pass and whose docs links resolve |
+| Public gate | `scripts/public-gate.mjs` | Required files exist; no secrets, personal paths, PII placeholders, third-party skills, vendor pins in profiles, project-specific identifiers in playbooks/skills/profiles/blueprints, oversized binaries; roster and directives match disk; research has >= 10 cited sources; local Markdown links resolve; layout exclusions recorded; blueprint matches required-file manifest |
+| Unit/integration tests | `tests/*.test.mjs` | Fallback planner decisions and starter-config detection, harness detection/plan/apply safety, workspace init non-destructive behavior, repo scaffold + generated gates (including spaced/non-ASCII paths), roster parity/secret denies, CLI exit codes, public-gate failure on planted defects, resync audit |
+| Generated scaffold check | `tests/repo.test.mjs` + `scripts/verify.mjs` | `universal repo init` in a temp directory yields a repository whose own `scripts/gate.mjs` and `scripts/docs_gate.mjs` pass, whose docs links resolve, and whose starter eval references exist |
 | CLI smoke | `scripts/verify.mjs` | `doctor`, `agents`, `layout`, `fallback validate/plan`, `harness connect` dry-run, `repo verify` on a fresh scaffold |
 | Security scan | `cybersafe_scan.py` or equivalent on changed surface | No injected secrets, unsafe SQL, path or archive issues (run at release and when touching file/network handling) |
 

@@ -22,7 +22,9 @@ or publishing to npm remains gated on explicit owner approval.**
 - [x] Live-workspace isolation and provenance recorded in
       [WORKSPACE-PROVENANCE.md](WORKSPACE-PROVENANCE.md); resync audit available via
       `node scripts/resync-audit.mjs --live <dir>`.
-- [x] Independent adversarial review by a fresh-context checker; no open findings.
+- [ ] Independent adversarial review by a fresh-context checker: pending on this release-candidate
+      commit; the verdict and receipt are recorded under `docs/evidence/` before any push or
+      publication.
 
 ## Owner approval gate
 

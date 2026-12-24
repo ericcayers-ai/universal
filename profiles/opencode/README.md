@@ -85,5 +85,11 @@ available there, it uses `defaultModels[provider]`. Variants are preserved only 
 supports them. When all other providers are cooling or unavailable, retrying stops and the original
 error surfaces.
 
-If a yet-unconfigured starter file is present, the plugin logs a warning and disables itself; it
-never crashes the harness. See [../../docs/MODEL-ROUTING.md](../../docs/MODEL-ROUTING.md).
+The plugin validates config at load and logs one warning then disables itself (without crashing
+the harness) when the file is missing, invalid, or still the unconfigured starter: every provider
+is a placeholder (`primary`/`secondary`/`emergency`) and every default model uses the `example/`
+namespace. Replace the provider ids (and default models) to activate it. Providers that are not
+in any configured route keep the harness's native retry handling; rate-limit retries are
+suppressed only when the provider's route is exhausted (all candidates cooling/unavailable or no
+usable model) and model listing succeeded. See
+[../../docs/MODEL-ROUTING.md](../../docs/MODEL-ROUTING.md).

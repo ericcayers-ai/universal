@@ -59,6 +59,9 @@ auxiliary references.
   overwrite or discard them. After each stage passes every exit gate, create a clean checkpoint
   commit or a diff checkpoint. Never push, open pull requests, force-reset, stash, clean or switch
   branches over a dirty tree without approval.
+- **Human approval gate (optional).** If the owner requests a review checkpoint after Stage 1, stop
+  after Stage 1 and wait for approval of the plan before launching Stage 2. Otherwise proceed
+  autonomously through all stages.
 - **Large-repo micro-batching.** Track every inventoried module, tool, prompt, adapter, hook, schema,
   route, view or contract in the manifest with status `pending | in_progress | verified |
   approved_removed`. If a stage exceeds roughly 15-20 files or 60% of the remaining context budget,

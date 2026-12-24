@@ -215,6 +215,7 @@ export function runPublicGate({ root = DEFAULT_ROOT } = {}) {
     ["checker verification/plan-conformance", /verification-loop/i.test(checkerText) && /plan-conformance/i.test(checkerText) && /Identity\/anti-convergence/i.test(checkerText)],
     ["planner whole-file read + coverage log", /end to end/i.test(plannerText) && /coverage log/i.test(plannerText) && /Identity and creative divergence/i.test(plannerText)],
     ["preferences boundaries + identity", /shell denied/i.test(profileText) && /no two projects/i.test(profileText)],
+    ["goal routing + token/tool discipline", /Every top-level session owns one goal/.test(profileText) && /pause the goal before ending/.test(profileText) && /never poll/i.test(profileText) && /Token discipline|token budget/i.test(profileText) && /never re-read unchanged files/i.test(profileText) && /Search before reading/.test(profileText)],
   ];
   for (const [name, ok] of directiveChecks) add(`directive present: ${name}`, ok);
 

@@ -18,6 +18,10 @@ across projects. Check exclusive repository ownership before each stage.
 component, stylesheet, utility or client module is exempt. Leave no TODOs, stubs, partial
 migrations, parallel legacy files or unverified claims.
 
+**Human approval gate (optional).** If the owner requests a review checkpoint after Stage 1, stop
+after Stage 1 and wait for approval of the plan before launching Stage 2. Otherwise proceed
+autonomously through all stages.
+
 ## Non-negotiable laws
 
 ### 1. Strict MVC, separation of concerns and explicit composition root
@@ -71,18 +75,6 @@ No lint/type/boundary suppressions or unsafe type escapes. No deleted, skipped o
 assertions. Delete orphaned components, stylesheets, helpers and exports once replaced. Build,
 typecheck and existing tests pass at every stage, never deferred to Stage 5.
 
-7. **Identity distinctness and creative divergence.** No project may look or feel interchangeable
-   with another. Before locking a direction, strip generic/AI-slop defaults from first principles;
-   generate 5-10 genuinely different candidate directions (at least one cross-domain analogy or
-   bisociation, one inversion of the worst-UX, one constraint-driven option and one hybrid);
-   score them on subject truth, distinctness, anti-slop distance, usability/accessibility and
-   buildability; adversarially critique the winner; record an identity card, a compact divergence
-   record and a swap-test against every locked entry in the cross-project identity ledger. The
-   committed direction differs on at least 4 of 6 axes (palette, typography, layout archetype,
-   signature motif, motion, copy voice) with zero shared signature or formula. AI-sloppy defaults
-   and another project's identity are blocking defects; the fresh-context verifier checks identity
-   fidelity, anti-slop and collisions.
-
 ### 7. Identity distinctness and creative divergence
 
 No two projects may look or feel interchangeable. Before locking a direction, strip
@@ -96,11 +88,33 @@ typography, layout archetype, signature motif, motion, copy voice) with zero sha
 formula. AI-sloppy defaults and another project's identity are blocking defects; the fresh-context
 verifier checks identity fidelity, anti-slop and collisions.
 
+## Capability slots (generalized)
+
+Slots resolve only locally installed, approved capabilities; install nothing without explicit
+approval. A hub or router capability gives routing context only and never satisfies a stage slot.
+Record the resolved slot-to-capability map (id, source/path, exact commands and results) in the
+stage report before Stage 1. Precedence on conflict: these non-negotiable laws, then the locked
+`DESIGN.md` / `ASSETS_MANIFEST.md` and SSOT tokens, then the stage slot rules, then auxiliary
+references. Cardinality rules: **pick exactly 1** means one primary; **at most 1** means zero or
+one; **conditional** loads only when its trigger matches; **CLI-only** is a bounded scanner whose
+raw output spills to a log file with a compact summary in the report. If a slot has no installed
+match, apply the embedded stage rules directly and record the fallback explicitly. Never load
+future-stage capabilities or bulk-load competing peers.
+
 ## Stage 1 - Characterization, architecture audit and SSOT foundation
 
 **Mission.** Lock behavior, wire contracts and DOM wiring; audit architecture/DRY/slop; build
 canonical machine-readable SSOT + deterministic codegen + CI staleness gate + locked `DESIGN.md`
 and `ASSETS_MANIFEST.md`. Read-only on visual styling.
+
+**Capability slots (load only resolved Stage 1 matches).**
+
+- Architecture audit (primary; conditional monorepo slot only when the repository is a monorepo).
+- Design memory and `DESIGN.md`/`PRODUCT.md` extraction (primary plus references only; read-only
+  design audit, never a redesign capability).
+- Conditional design-tool integration only when design-file sources are present.
+- Baseline scanners (CLI-only): anti-slop baseline and route/DOM wiring snapshot.
+- **Disallowed:** any visual redesign or generation, animation or copy rewrite capability.
 
 **Tasks**
 
@@ -138,6 +152,14 @@ unmodified; baseline wiring snapshot saved; SSOT + codegen + drift gate pass; `D
 **Mission.** Refactor all code into the layers from Law 1 with automated boundary enforcement, single
 shared utilities and mechanical DRY. Keep goldens green with zero visual restyling.
 
+**Capability slots (load only resolved Stage 2 matches).**
+
+- Core component architecture (primary).
+- Conditional stack slot: load only the one matching the repository stack (component-primitive
+  library, mobile/native stack, or alternative web framework).
+- Code simplification (one primary; embedded fallback if none installed).
+- **Disallowed:** all visual aesthetic, palette/theme, animation and prose/copy capabilities.
+
 **Tasks**
 
 1. **Layered refactor** in micro-batches through the manifest until 100% verified, using Law 1.
@@ -159,10 +181,21 @@ utilities, copy-pasted clusters or orphaned legacy files; SSOT drift gate passes
 ## Stage 3 - Zero-exemption visual overhaul, anti-slop rebuild and copy humanization
 
 **Mission.** Rebuild the visual layer and UI copy across every screen, modal, drawer and state
-inside Stage-2 views and Stage-1 tokens + asset allowlist. Load one primary visual direction and at
-most one aligned de-slop pass plus one copy pass from locally installed capabilities; optional
-design-to-code or bespoke-media capability only when needed. Locked `DESIGN.md` and SSOT tokens
+inside Stage-2 views and Stage-1 tokens + asset allowlist. Locked `DESIGN.md` and SSOT tokens
 override tool defaults. If a slot has no installed capability, apply these rules directly.
+
+**Capability slots (strictly obey slot precedence and cardinality).**
+
+- **Slot A - Primary Visual Authority** (pick exactly 1 highest-ranked installed capability;
+  locked `DESIGN.md` + SSOT tokens override all theme defaults).
+- **Slot B - Surgical UI Deslopper** (pick at most 1 aligned to locked `DESIGN.md`; surgical
+  non-destructive correction of generic or sloppy UI).
+- **Slot C - Conditional Design-to-Code & Bespoke Media** (load only if needed: design-file to
+  code, iterative design loop, or bespoke generative/editorial hero graphics - never generic
+  gradient blobs; only approved asset primitives from `ASSETS_MANIFEST.md`).
+- **Slot D - UI Copy & Microcopy Humanization** (pick 1 primary).
+- **Disallowed:** micro-motion tuning capabilities (Stage 4) and browser QA harness capabilities
+  (Stage 5).
 
 **Tasks**
 
@@ -187,7 +220,7 @@ override tool defaults. If a slot has no installed capability, apply these rules
    uses an accessible alert dialog.
 4. **Eight-state and real-data edge discipline.** Every interactive control and async view renders
    default, hover, focus-visible, active, disabled, loading (structural skeleton), inline error
-   beside the action, success and empty (one clear next action). Handle long unbroken strings with
+   beside the action, and success/empty (one clear next action). Handle long unbroken strings with
    graceful wrap/truncation, 0/1/1,000+ item collections with pagination/virtualization, missing or
    broken media fallbacks, and offline/timeout recovery.
 5. **Humanize all UI copy.** Purge AI-slop SaaS prose (revolutionize, seamless, elevate, tapestry,
@@ -198,7 +231,8 @@ override tool defaults. If a slot has no installed capability, apply these rules
    zero unintended dropped routes, links, fields, handlers or headings.
 
 **Exit gates:** all views/components verified; zero hardcoded color/font literals outside token
-sources and zero orphaned legacy CSS; all eight states and stress cases wired through controllers
+sources and zero orphaned legacy CSS; all interaction states (default, hover, focus-visible,
+active, disabled, loading, error and success/empty) and stress cases wired through controllers
 with zero MVC leaks; wiring parity + boundary + SSOT + goldens + build/typecheck pass; report +
 checkpoint (note any documented exceptions; floor has zero waivers).
 
@@ -207,6 +241,18 @@ checkpoint (note any documented exceptions; floor has zero waivers).
 **Mission.** Layer tactile optical craft, compositor-only motion, WCAG 2.1 AA+ accessibility and
 complete metadata across every view without rewriting layout/theme or violating MVC/SSOT. Product
 stills or programmatic video assets load only when marketing pages or videos already exist.
+
+**Capability slots (load only resolved Stage 4 matches).**
+
+- **Slot A - Motion & Optical Craft** (interaction motion review and tuning; interface polish and
+  optical-craft disciplines such as concentric radii, optical icon alignment, 40-44px hit areas,
+  balanced text wrapping, tabular numerals, subtle inset outlines and tactile press scale;
+  conditional view-transition or design-tool motion integration only when relevant).
+- **Slot B - Conditional Product Stills & Programmatic Motion Assets** (load only when marketing
+  pages or programmatic video assets already exist; otherwise N/A).
+- **Slot C - Accessibility, Motion Performance & Metadata Gates** (accessibility audit, motion
+  performance, web design guidelines and metadata checks).
+- **Disallowed:** layout or palette redesign capabilities (Stage 3).
 
 **Tasks**
 
@@ -241,6 +287,17 @@ report + checkpoint.
 **Mission.** From fresh context with zero author bias, attack and verify the entire application with
 real browser interaction, visual captures, security probes and fuzzing. Fix root causes and re-run the
 full matrix.
+
+**Capability slots (fresh-context QA and CLI-only scanners).**
+
+- **Slot A - Visual, Wiring & Slop Gates** (fresh-context visual/anti-slop review, wiring parity
+  and slop-blocklist scans; CLI-only scanners where available).
+- **Slot B - Headless Browser, Exploratory QA & Interaction Probes** (headless browser capture,
+  exploratory QA, interaction probes for press/hover/focus/keyboard/error recovery; visual-loop
+  tooling only when locally available).
+- **Slot C - Prose / UI Copy Verification** (one primary copy-review capability when installed).
+- No redesign or feature capabilities in this stage: the verifier reports defects and the
+  orchestrator routes fixes back to the owning stage.
 
 **Tasks**
 

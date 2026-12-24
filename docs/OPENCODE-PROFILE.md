@@ -23,10 +23,19 @@ personal paths, model-vendor pins or third-party skill content.
 - Non-negotiables: never fabricate; result first; autonomy matched to blast radius; deliver exactly
   what was asked; reproduce before fixing; verify independently; protect secrets; durable state in
   files; bound every sweep; leave no processes behind; refuse severe harm.
-- Execution discipline: concise plans, batched reads, single-threaded writes per repo, one retry
-  then change approach.
-- Context and compaction: one goal per top-level session, `STATE.md`/`HANDOFF.md` checkpoints,
-  stable static prefix, never poll when waiting.
+- Execution discipline, goal routing and token budget: plans at most three bullets; one
+  outcome-focused session goal with acceptance criteria (set/update/pause/resume/clear), no
+  monitor-only goals, never poll while waiting (pause before ending or one blocking wait), paused
+  goals resume only on a real user request or qualifying completion, token discipline (read only
+  task-relevant ranges, batch reads, never re-read unchanged files/logs, stop gates once passing,
+  change approach after two identical failures, concise briefs/reports, record start hash once).
+- Context and compaction: checkpoint `STATE.md`/`HANDOFF.md`/worklist state with objective,
+  verified diffs, blockers and next step; read latest state on resume; keep static prefix stable.
+- Tool and shell routing: search-first discovery and structured read before editing; edit only
+  text read this turn with minimal targeted edits; one writer per file; worktree/branch for
+  parallel mutation; background long work with bounded timeout and no polling loops; never poll
+  background artifacts; bounded output; disk-space checks; process cleanup; no unexpected kills;
+  real CLI verification with quoted commands and exit codes after edits.
 - Architecture and change discipline: strict separation (pure models, orchestrating controllers,
   narrow adapters, views dispatch intents), acyclic test-enforced boundaries, mechanical DRY,
   SSOT with deterministic codegen and staleness checks, proof before and after, no suppressions or

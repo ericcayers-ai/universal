@@ -19,14 +19,19 @@ function tempDir(prefix) {
 }
 
 test("harness definitions cover seven adapters with OpenCode full support", () => {
-  const detected = detectHarnesses({ home: tempDir("universal-home-"), env: { PATH: "" }, platform: "linux" });
-  assert.equal(detected.length, 7);
-  assert.deepEqual(
-    detected.map((item) => item.id),
-    ["opencode", "claude", "codex", "cursor", "gemini", "continue", "windsurf"],
-  );
-  assert.equal(getHarnessDef("opencode").support, "full");
-  assert.equal(getHarnessDef("claude").support, "instructions");
+  const home = tempDir("universal-home-");
+  try {
+    const detected = detectHarnesses({ home, env: { PATH: "" }, platform: "linux" });
+    assert.equal(detected.length, 7);
+    assert.deepEqual(
+      detected.map((item) => item.id),
+      ["opencode", "claude", "codex", "cursor", "gemini", "continue", "windsurf"],
+    );
+    assert.equal(getHarnessDef("opencode").support, "full");
+    assert.equal(getHarnessDef("claude").support, "instructions");
+  } finally {
+    fs.rmSync(home, { recursive: true, force: true });
+  }
 });
 
 test("detection is read-only and uses env config dirs, dirs and binaries", () => {

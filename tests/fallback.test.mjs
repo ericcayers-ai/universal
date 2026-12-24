@@ -1,13 +1,20 @@
 import test from "node:test";
 import assert from "node:assert/strict";
+import fs from "node:fs";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
 import {
   isAvailabilityFailure,
   isRateLimit,
+  isStarterConfig,
   modelCandidates,
   planFallback,
   resolveSubagentModel,
+  shouldSuppressRateLimitRetry,
   validateFallbackConfig,
 } from "../profiles/opencode/plugins/model-fallback-core.mjs";
+
+const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 
 const baseConfig = {
   schemaVersion: 1,
@@ -212,4 +219,63 @@ test("resolveSubagentModel inherits only for listed providers and only without e
     available: [{ providerID: "secondary", id: "vendor/model-b", enabled: false }],
   });
   assert.equal(disabled, null);
+});
+
+test("starter config is detected as unconfigured while edited provider configs are active", () => {
+  const starter = JSON.parse(fs.readFileSync(path.join(ROOT, "profiles", "opencode", "model-fallback.json"), "utf8"));
+  assert.equal(isStarterConfig(starter), true);
+  const edited = {
+    schemaVersion: 1,
+    cooldownMs: 60000,
+    routes: [{ id: "default", providers: ["my-primary", "my-backup"], defaultModels: { "my-backup": "acme/model-b" } }],
+  };
+  assert.equal(isStarterConfig(edited), false);
+  const partial = {
+    schemaVersion: 1,
+    routes: [{ id: "default", providers: ["primary", "my-backup"] }],
+  };
+  assert.equal(isStarterConfig(partial), false);
+});
+
+test("rate-limit retry suppression applies only to exhausted configured routes", () => {
+  const exhausted = planFallback(
+    baseConfig,
+    { providerID: "primary", modelID: "vendor/model-a", error: { status: 429 } },
+    models,
+    { failures: { secondary: 999, emergency: 999 } },
+    1000,
+  );
+  assert.equal(exhausted.reason, "all-candidates-cooling-or-unavailable");
+  assert.equal(shouldSuppressRateLimitRetry(exhausted), true);
+  assert.equal(shouldSuppressRateLimitRetry(exhausted, { modelListFailed: true }), false);
+
+  const noModel = planFallback(
+    baseConfig,
+    { providerID: "primary", modelID: "vendor/model-a", error: { status: 429 } },
+    [],
+    { failures: {} },
+    1000,
+  );
+  assert.equal(noModel.reason, "no-fallback-model");
+  assert.equal(shouldSuppressRateLimitRetry(noModel), true);
+
+  const unmanaged = planFallback(
+    baseConfig,
+    { providerID: "real-provider", modelID: "vendor/model-a", error: { status: 429 } },
+    models,
+    { failures: {} },
+    1000,
+  );
+  assert.equal(unmanaged.reason, "provider-not-in-route");
+  assert.equal(shouldSuppressRateLimitRetry(unmanaged), false);
+
+  const switched = planFallback(
+    baseConfig,
+    { providerID: "primary", modelID: "vendor/model-a", error: { status: 429 } },
+    models,
+    { failures: {} },
+    1000,
+  );
+  assert.equal(switched.action, "switch");
+  assert.equal(shouldSuppressRateLimitRetry(switched), false);
 });

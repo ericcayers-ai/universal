@@ -72,6 +72,8 @@ command that has not been run.
 - Check for another active session before writing shared files.
 - Shared state lives in this file, the spec index, the worklist, ADRs and the gate.
 - No harness-specific hidden state.
+- One outcome-focused goal with acceptance checks per session, checkpointed in `tasks/NOW.md`;
+  never poll background work; route search -> read -> edit, run the real gate and quote exit codes.
 
 ## Editing rules
 

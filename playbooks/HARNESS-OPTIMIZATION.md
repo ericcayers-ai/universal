@@ -420,17 +420,6 @@ out-of-band provenance, dual-wall fail-closed sandbox, secret scrubbing, externa
 governance-file protection verified; traces verified with zero secret leakage; boundary + SSOT +
 goldens + build/typecheck pass; report + checkpoint.
 
-## Using this playbook at balanced scale on the toolkit itself
-
-This playbook and the rest of `playbooks/` can also govern the Universal repository itself when a
-change reaches harness, tool-routing, context, verification or runtime scale. It is a scalpel, not
-a standing tax: ordinary docs, CLI fixes, template and test changes follow the lightweight rules in
-[../AGENTS.md](../AGENTS.md) and `docs/SELF-GOVERNANCE.md`. Invoke a staged playbook only when the
-change genuinely spans several subsystems or needs measured before/after evidence; then scope the
-stages to the affected surfaces, record the manifest under `.handoff/`, and skip stages that have
-no matching surface (record the N/A reason) instead of running ceremonial stages. Never duplicate
-the full repository blueprint inside this repository.
-
 ## Stage 6 - Fresh-context QA, benchmark verification, chaos/security red-teaming and final proof
 
 **Mission.** With zero author bias, attack and verify the complete system on real workloads and
@@ -473,6 +462,17 @@ adversarial suites. Fix root causes and re-run the full matrix.
    3. Interface, context engineering, orchestration, security and observability summary.
    4. Verified benchmark and test matrix: exact commands, categories, counts and pass/fail.
    5. Hardware-, provider- or environment-blocked items with exact local verification commands.
+
+## Self-governance at balanced scale
+
+This playbook and the rest of `playbooks/` can also govern the Universal repository itself when a
+change reaches harness, tool-routing, context, verification or runtime scale. It is a scalpel, not
+a standing tax: ordinary docs, CLI fixes, template and test changes follow the lightweight rules in
+[../AGENTS.md](../AGENTS.md) and `docs/SELF-GOVERNANCE.md`. Invoke a staged playbook only when the
+change genuinely spans several subsystems or needs measured before/after evidence; then scope the
+stages to the affected surfaces, record the manifest under `.handoff/`, and skip stages that have
+no matching surface (record the N/A reason) instead of running ceremonial stages. Never duplicate
+the full repository blueprint inside this repository.
 
 ## Reference: optional tool categories and isolation ladder
 

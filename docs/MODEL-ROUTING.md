@@ -62,10 +62,22 @@ return `<providerID>/<id>` (with parent variant when supported) as the subagent 
 The plugin reads `$UNIVERSAL_MODEL_FALLBACK_CONFIG`, else `$OPENCODE_CONFIG_DIR/model-fallback.json`,
 else `$XDG_CONFIG_HOME/opencode/model-fallback.json`, else `~/.config/opencode/model-fallback.json`.
 Missing or invalid config logs one warning and disables the plugin without crashing the harness.
-On a `retry` event it switches sessions via `ctx.session.switchModel` when the planner says
-`switch`; otherwise it stops and (for rate limits) sets `retry: false`. A `tool.execute.before`
-hook applies parent-model inheritance to `subagent` calls without a model. The starter config
-uses placeholder provider ids (`primary`, `secondary`, `emergency`) - replace them with your own.
+A config that is still the shipped starter - every provider is a placeholder
+(`primary`/`secondary`/`emergency`) and every default model uses the `example/` namespace - also
+disables the plugin with one warning; `isStarterConfig` owns that check. The CLI `validate`
+command still validates the starter schema; replace the placeholder providers and default models
+to activate the plugin.
+
+On a `retry` event the plugin asks the planner for a decision. If model listing fails it leaves
+the harness's native retry handling unchanged. If the planner returns `switch`, it calls
+`ctx.session.switchModel` and sets `retry: true` with the plan delay; a switch failure logs the
+error and suppresses a rate-limit retry to avoid a loop. If the planner stops, a rate-limit retry
+is suppressed (`retry: false`) only when the failed provider is in a configured route and the
+route is exhausted (`all-candidates-cooling-or-unavailable` or `no-fallback-model`, decided by
+`shouldSuppressRateLimitRetry`); providers not in any route are left to the harness. A
+`tool.execute.before` hook applies parent-model inheritance to `subagent` calls without a model.
+The starter config uses placeholder provider ids (`primary`, `secondary`, `emergency`) - replace
+them with your own.
 
 ## CLI
 

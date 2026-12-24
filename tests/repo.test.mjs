@@ -60,6 +60,13 @@ test("scaffoldRepo renders all blueprint files, tokens, extra dirs and the layou
       const content = fs.readFileSync(path.join(target, file), "utf8");
       assert.equal(/\{\{\s*\w+\s*\}\}/.test(content), false, `unresolved token in ${file}`);
     }
+    const evalConfig = fs.readFileSync(path.join(target, "promptfoo", "promptfooconfig.yaml"), "utf8");
+    const promptsBlock = evalConfig.split(/^providers:/m)[0];
+    const promptRefs = [...promptsBlock.matchAll(/^\s*-\s+"([^"]+)"/gm)].map((match) => match[1]);
+    assert.ok(promptRefs.length > 0, "no prompt refs parsed from starter eval config");
+    for (const ref of promptRefs) {
+      assert.equal(fs.existsSync(path.join(target, ref)), true, `starter eval references missing file ${ref}`);
+    }
     const verified = verifyRepo(target);
     assert.equal(verified.ok, true, JSON.stringify(verified.checks.filter((c) => !c.ok)));
   } finally {
@@ -91,6 +98,22 @@ test("generated repository gates pass immediately and fail on a planted doc defe
     const broken = spawnSync(process.execPath, ["scripts/docs_gate.mjs"], { cwd: target, encoding: "utf8" });
     assert.notEqual(broken.status, 0);
     assert.match(broken.stdout, /local Markdown links resolve/);
+  } finally {
+    fs.rmSync(tmp, { recursive: true, force: true });
+  }
+});
+
+test("generated gates work in a path containing spaces and non-ASCII characters", () => {
+  const tmp = tempDir("universal-repo-space-");
+  try {
+    const target = path.join(tmp, "my project café");
+    const result = scaffoldRepo({ target, name: "Space Project", description: "Path check.", date: "2026-03-04" });
+    assert.equal(result.tokens.project_name, "Space Project");
+    const docs = spawnSync(process.execPath, ["scripts/docs_gate.mjs"], { cwd: target, encoding: "utf8" });
+    assert.equal(docs.status, 0, `${docs.stdout}\n${docs.stderr}`);
+    const gate = spawnSync(process.execPath, ["scripts/gate.mjs"], { cwd: target, encoding: "utf8" });
+    assert.equal(gate.status, 0, `${gate.stdout}\n${gate.stderr}`);
+    assert.match(gate.stdout, /PASS: repository gate/);
   } finally {
     fs.rmSync(tmp, { recursive: true, force: true });
   }

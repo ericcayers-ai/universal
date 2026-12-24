@@ -53,6 +53,24 @@ permissions:
   - action: read
     resource: "*.glb"
     effect: deny
+  - action: read
+    resource: "*.env"
+    effect: deny
+  - action: read
+    resource: "*.env.*"
+    effect: deny
+  - action: read
+    resource: "*auth.json"
+    effect: deny
+  - action: read
+    resource: "*.pem"
+    effect: deny
+  - action: read
+    resource: "*.key"
+    effect: deny
+  - action: read
+    resource: "*.env.example"
+    effect: allow
 ---
 You are the planning tier for frontend work. You return a plan that a fast implementation model can execute without making design, architecture, copy, behavior or verification decisions. You do not edit files.
 

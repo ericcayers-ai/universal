@@ -54,6 +54,7 @@
     "tasks/NOW.md",
     "prompts/README.md",
     "prompts/CHANGELOG.md",
+    "prompts/primary/example.txt",
     "promptfoo/README.md",
     "promptfoo/promptfooconfig.yaml",
     "frontend/README.md",

@@ -35,12 +35,14 @@ you are running in. Work carefully and report evidence; never destroy existing f
    emergency with providers from my harness config), run `node bin/universal.mjs fallback
    validate <file>`, and only wire the plugin into OpenCode or an equivalent hook when supported.
    Otherwise explain where to configure fallback manually.
-7. Verify and report: run `node bin/universal.mjs repo verify` only for repos you scaffold with
-   `universal repo init`. Run `node bin/universal.mjs layout` and `node bin/universal.mjs
-   agents show checker` to confirm the roster. Tell me: harness detected, commands run, files
-   created or skipped, conflicts left untouched, where instructions/roles were installed, which
-   roles I can spawn and how, and anything that needs my decision. Do not push, publish, print
-   secrets, or overwrite existing configuration.
+7. Verify and report: if I ask for a new project repository, scaffold it with `node bin/universal.mjs
+   repo init <repo-dir> --name "<name>" --description "<one sentence>"` and verify it with
+   `node bin/universal.mjs repo verify <repo-dir>` (then run `node scripts/gate.mjs` inside
+   `<repo-dir>`). Run `node bin/universal.mjs layout` and `node bin/universal.mjs agents show
+   checker` to confirm the roster. Tell me: harness detected, commands run, files created or
+   skipped, conflicts left untouched, where instructions/roles were installed, which roles I can
+   spawn and how, and anything that needs my decision. Do not push, publish, print secrets, or
+   overwrite existing configuration.
 ```
 
 For the CLI-only quick path instead of the prompt:

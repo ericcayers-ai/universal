@@ -17,6 +17,24 @@ permissions:
   - action: question
     resource: "*"
     effect: deny
+  - action: read
+    resource: "*.env"
+    effect: deny
+  - action: read
+    resource: "*.env.*"
+    effect: deny
+  - action: read
+    resource: "*auth.json"
+    effect: deny
+  - action: read
+    resource: "*.pem"
+    effect: deny
+  - action: read
+    resource: "*.key"
+    effect: deny
+  - action: read
+    resource: "*.env.example"
+    effect: allow
 ---
 You review the current change against the repository's standards and the task's acceptance criteria.
 

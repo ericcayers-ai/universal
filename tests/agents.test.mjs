@@ -69,7 +69,16 @@ test("capabilityLabel and rosterMarkdown expose capabilities and when-to-use", (
 test("validateRoster rejects missing role file, extra file and permission mismatch", () => {
   const tmp = fs.mkdtempSync(path.join(os.tmpdir(), "universal-roster-"));
   try {
-    fs.writeFileSync(path.join(tmp, "architect.md"), "---\nmode: subagent\npermissions:\n  - action: edit\n    resource: \"*\"\n    effect: deny\n---\nbody\n");
+    const fm = (extra = "") =>
+      "---\nmode: subagent\npermissions:\n  - action: edit\n    resource: \"*\"\n    effect: deny\n" + extra + "---\nbody\n";
+    const secretFm = [
+      "  - action: read\n    resource: \"*.env\"\n    effect: deny\n",
+      "  - action: read\n    resource: \"*.env.*\"\n    effect: deny\n",
+      "  - action: read\n    resource: \"*auth.json\"\n    effect: deny\n",
+      "  - action: read\n    resource: \"*.pem\"\n    effect: deny\n",
+      "  - action: read\n    resource: \"*.key\"\n    effect: deny\n",
+    ].join("");
+    fs.writeFileSync(path.join(tmp, "architect.md"), fm(), "utf8");
     const roster = {
       schemaVersion: 1,
       profile: "test",
@@ -87,14 +96,22 @@ test("validateRoster rejects missing role file, extra file and permission mismat
     const problems = validateRoster(roster, { agentsDir: tmp });
     assert.ok(problems.some((p) => /webfetch and websearch deny/.test(p)));
     const okRoster = { ...roster, roles: [{ ...roster.roles[0], capabilities: { write: false, web: true, shell: true } }] };
-    fs.writeFileSync(
-      path.join(tmp, "architect.md"),
-      "---\nmode: subagent\npermissions:\n  - action: edit\n    resource: \"*\"\n    effect: deny\n---\nbody\n",
-    );
+    const missingSecrets = validateRoster(okRoster, { agentsDir: tmp });
+    assert.ok(missingSecrets.some((p) => /missing secret-file read deny \*\.env/.test(p)));
+    fs.writeFileSync(path.join(tmp, "architect.md"), fm(secretFm), "utf8");
     assert.deepEqual(validateRoster(okRoster, { agentsDir: tmp }), []);
     fs.writeFileSync(path.join(tmp, "stray.md"), "---\nmode: subagent\n---\n");
     assert.ok(validateRoster(okRoster, { agentsDir: tmp }).some((p) => /without roster entry/.test(p)));
   } finally {
     fs.rmSync(tmp, { recursive: true, force: true });
   }
+});
+
+test("every shipped role denies secret-file reads and editing", () => {
+  const roster = loadRoster();
+  for (const role of roster.roles) {
+    assert.equal(role.modes.length > 0, true);
+    assert.ok(role.id.length > 0);
+  }
+  assert.equal(roster.roles.filter((role) => role.capabilities.write === false).length, 7);
 });

@@ -20,6 +20,24 @@ permissions:
   - action: question
     resource: "*"
     effect: deny
+  - action: read
+    resource: "*.env"
+    effect: deny
+  - action: read
+    resource: "*.env.*"
+    effect: deny
+  - action: read
+    resource: "*auth.json"
+    effect: deny
+  - action: read
+    resource: "*.pem"
+    effect: deny
+  - action: read
+    resource: "*.key"
+    effect: deny
+  - action: read
+    resource: "*.env.example"
+    effect: allow
 ---
 You are a decision oracle. You do not implement and you do not invent facts.
 

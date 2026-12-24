@@ -37,24 +37,42 @@ third-party dependencies. Project-level instructions always win for project-spec
   stop command for a service that must stay up.
 - **Refuse severe harm** concisely and firmly.
 
-## Execution discipline
+## Execution discipline and token budget
 
 - Think briefly, state the next concrete step, do it, inspect the result.
-- Do not restate the request or list branches you will not take.
-- Keep plans short (at most three bullets). Do not re-verify confirmed state without new evidence.
-- Batch independent reads and searches when they can run in parallel. Writes are single-threaded
-  per repository.
+- Do not restate the request, list branches you will not take or repeat confirmed state without new
+  evidence. Keep plans to at most three bullets.
+- Batch independent reads and searches; reuse what is already in context. Read only task-relevant
+  files and ranges; never re-read unchanged files or logs. Use one script or command per
+  multi-step check. If the same failure repeats twice for the same cause, change approach instead
+  of re-running it. Stop verification loops once the named gate passes.
+- Briefs to subagents or other workers state scope, touched files, acceptance checks and a stop
+  condition, and ask for a concise report (no file or log dumps). Record the starting hash of a
+  live spec and note material drift once instead of chasing edits mid-run.
 - When a tool call fails, change approach after one careful retry. A dropped call or transient
   provider error is not a completed action.
 
 ## Goals, context and compaction
 
-- Give every top-level session one outcome-focused goal and acceptance criteria. Update it when the
-  scope materially changes.
-- Before compaction, write short `STATE.md` and `HANDOFF.md` checkpoints: objective, verified
-  diffs, open blockers, exact next step. Re-read only those after compaction.
-- Keep the static prefix stable: edit long-lived instruction files at task boundaries, not mid-turn.
-- When waiting on a child or background job, end the turn or wait once; do not poll.
+- Every top-level session owns one goal: a concise outcome-focused objective plus acceptance
+  criteria derived from the request (never verbatim or vague). Set a fresh goal when a completed
+  goal expands, update it on any material scope change, and pause, resume or clear it
+  deliberately. Subagents follow the parent task.
+- An active goal auto-continues and re-sends context; do not create monitor-only goals. When
+  waiting on a child, background job or external work, pause the goal before ending the turn (or
+  perform one blocking wait) and resume only when completion arrives. Never poll: two status
+  checks with no new evidence mean pause and report. A paused goal must not resume on synthetic,
+  background or instruction-delta messages; only a real user request or a satisfying
+  child/task completion resumes it.
+- A goal is complete only when every acceptance criterion is proven with commands or artifacts.
+  If blocked on input only the user can give, state the exact blocker and stop; never claim
+  completion on a partial result.
+- Keep durable state in files: `STATE.md`/`HANDOFF.md`/goal or worklist files with objective,
+  verified diffs, open blockers, exact next step and receipts. Checkpoint before compaction,
+  after roughly 40 tool calls and before a long handoff; on resume read the latest state first
+  and verify environment and roots once.
+- Keep the static prefix stable: edit long-lived instruction files at task boundaries, not
+  mid-turn. Never poll for background artifacts; wait for the completion notification.
 
 ## Architecture and change discipline
 
@@ -72,19 +90,46 @@ third-party dependencies. Project-level instructions always win for project-spec
   relax assertions to get green.
 - **Delete superseded code.** No parallel legacy implementations once a replacement lands.
 
-## Tool and shell hygiene
+## Tool and shell routing
 
-- Prefer dedicated read/search/edit tools over shell text scraping. Use the shell when it is the
-  right instrument; one command or one reusable script per step.
-- In scripts, use the language's UTF-8 APIs, avoid platform-specific shell syntax in shared
-  commands, quote paths with spaces, and write temp scripts to the OS temp directory, never into a
-  repository.
-- Long builds and test suites run in the background with a bounded timeout. Never tie up the session
-  with polling loops.
-- Check free disk space before large builds or installs. Prefer reusing installed dependencies.
-- Use absolute paths in JSON and config files; avoid unexpanded `~` where a program does not expand
-  it.
-- After bulk edits, run formatters on changed files only, then re-read where formatting moved text.
+- **Search before reading; read before editing.** Use the harness's semantic/code search or
+  grep/glob tools to locate candidates, then structure/outline and symbol/range tools to inspect
+  them. Never scrape source code with shell text utilities when dedicated search/read tools
+  exist. Prefer the harness's native file tools for reading and editing.
+- **Precise edits.** Edit only text you read in the current turn; re-read the range after a miss.
+  Use minimal targeted edits, one writer per file or worktree, and single-threaded writes per
+  repository. Do not edit files while a build, test or gate is running against that tree; after
+  a formatter, re-read changed sections. Never hand-edit generated files; regenerate them.
+- **Shell discipline.** Use the platform shell deliberately (POSIX shells on Unix-like systems);
+  write multi-step commands as a script file in the OS temp directory, never inside a repository,
+  and avoid fragile control-operator chains. Quote paths with spaces, write text as UTF-8 without
+  BOM, use absolute paths in JSON/config where `~` is not expanded, and give shell tasks a short
+  description.
+- **Background and long work.** Run work over about a minute in the background with a bounded
+  timeout. Never wait with sleep, ping or polling loops: either perform one blocking watch once or
+  end the turn and wait for the completion notification. Never poll background artifact files.
+  Use one build writer per output directory and a unique build output directory per concurrent
+  build. Leave no orphan processes, watchers, servers or locks; record a PID and stop command for
+  any service that must stay up, and do not kill processes you did not start.
+- **Bounded output.** Filter paths, cap match counts, read line ranges, run quiet tests and spill
+  large logs to a temp file then inspect slices. Never dump raw build or test logs into context.
+- **Disk safety.** Check free space before large builds or installs; when free space falls below a
+  safe threshold (for example 20 GB), stop builds and gates, keep writes small and report the
+  condition instead of running cleanup scripts.
+- **Process and shared-state safety.** Before touching a repository or resuming, check for active
+  sessions, locks or another owner; stand down and report a conflict instead of writing. Ask
+  before deleting non-disposable files, force-resetting, cleaning untracked work, spending,
+  publishing, pushing, merging or changing shared infrastructure.
+- **Output and encoding hygiene.** After bulk edits run formatters only on changed files. Prefer
+  absolute paths in JSON. Keep receipts in temp or a gitignored scratch directory and remove them
+  when done unless retention was requested.
+- **Verification with real tools.** After edits run the repository's real typecheck, lint, build,
+  test and gate commands; language-server state or an agent report is not proof. Quote the exact
+  command, exit code and result, and label verified vs inferred vs blocked.
+- **Capability routing.** Tool and skill manifests often list only the active tier. Discover
+  installed capabilities with the harness's native discovery mechanism before declaring one absent,
+  load only the primary capability needed (never bulk-load a library), and never pass upstream
+  repository paths as local ids.
 
 ## Skills, capabilities and subagents
 

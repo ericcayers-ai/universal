@@ -10,8 +10,10 @@ import {
   formatRef,
   isAvailabilityFailure,
   isRateLimit,
+  isStarterConfig,
   planFallback,
   resolveSubagentModel,
+  shouldSuppressRateLimitRetry,
   validateFallbackConfig,
 } from "./model-fallback-core.mjs";
 
@@ -43,16 +45,22 @@ export default {
     if (!ctx?.session?.hook) return;
     const config = loadConfig();
     if (!config) return;
+    if (isStarterConfig(config)) {
+      console.error(`${LOG_PREFIX} starter config still uses placeholder providers (primary/secondary/emergency); disabled until configured`);
+      return;
+    }
     const state = { failures: {} as Record<string, number> };
 
     await ctx.session.hook("retry", async (event: any) => {
       if (!isAvailabilityFailure(event?.error)) return;
       const failed = event?.model ?? {};
       let available: any[] = [];
+      let modelListFailed = false;
       try {
         available = (await ctx.model.list())?.data ?? [];
       } catch {
         available = [];
+        modelListFailed = true;
       }
       const plan = planFallback(
         config,
@@ -67,8 +75,12 @@ export default {
         Date.now(),
       );
       state.failures = plan.state.failures;
+      if (modelListFailed) {
+        console.error(`${LOG_PREFIX} ${formatRef(failed)} unavailable; could not list models; leaving retry handling unchanged`);
+        return;
+      }
       if (plan.action !== "switch" || !plan.target) {
-        if (isRateLimit(event?.error)) event.decision = { retry: false };
+        if (isRateLimit(event?.error) && shouldSuppressRateLimitRetry(plan)) event.decision = { retry: false };
         console.error(`${LOG_PREFIX} ${formatRef(failed)} unavailable; stopping (${plan.reason})`);
         return;
       }
