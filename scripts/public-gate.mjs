@@ -42,6 +42,7 @@ const REQUIRED_FILES = [
   "docs/REPO-LAYOUT.md",
   "docs/HARNESS-ADAPTERS.md",
   "docs/AGENT-ROSTER.md",
+  "docs/EXTENSIONS.md",
   "docs/MODEL-ROUTING.md",
   "docs/PLAYBOOKS.md",
   "docs/PUBLIC-RELEASE.md",
@@ -163,7 +164,7 @@ export function runPublicGate({ root = DEFAULT_ROOT } = {}) {
     if (!isTemplate && !relative.startsWith("tests/") && /\{\{\s*[a-zA-Z0-9_]+\s*\}\}/.test(proseForTokens)) {
       issues.placeholder.push(`${relative}: unresolved template token`);
     }
-    if (/^(blueprints|skills-pack)\//.test(relative) && BANNED_PROJECT_IDS.test(content)) issues.banned.push(`${relative}: project-specific identifier`);
+    if (/^(blueprints|playbooks|profiles|skills-pack)\//.test(relative) && BANNED_PROJECT_IDS.test(content)) issues.banned.push(`${relative}: project-specific identifier`);
     if (/^(playbooks|skills-pack|profiles|blueprints)\//.test(relative) && THIRD_PARTY_SKILL_IDS.test(content)) issues.banned.push(`${relative}: third-party skill name`);
   }
 
@@ -189,8 +190,8 @@ export function runPublicGate({ root = DEFAULT_ROOT } = {}) {
     const ids = roster.roles.map((role) => role.id);
     const profileAgents = fs.readFileSync(path.join(repoRoot, "profiles/opencode/AGENTS.md"), "utf8");
     const rosterDoc = fs.readFileSync(path.join(repoRoot, "docs/AGENT-ROSTER.md"), "utf8");
-    const missingInProfile = ids.filter((id) => !profileAgents.includes(`\`${id}\``));
-    const missingInDoc = ids.filter((id) => !rosterDoc.includes(`\`${id}\``));
+    const missingInProfile = ids.filter((id) => !profileAgents.includes(`| \`${id}\` |`));
+    const missingInDoc = ids.filter((id) => !rosterDoc.includes(`| \`${id}\` |`));
     const expected = ["architect", "checker", "code-reviewer", "evidence-auditor", "frontend-planner", "oracle", "researcher", "worker"];
     const missingRoles = expected.filter((id) => !ids.includes(id));
     rosterOk = problems.length === 0 && missingInProfile.length === 0 && missingInDoc.length === 0 && missingRoles.length === 0;
@@ -212,10 +213,11 @@ export function runPublicGate({ root = DEFAULT_ROOT } = {}) {
     ["plan-conformance loop", /plan-conformance/i.test(playbooksText) && /remediation cycles per failure class/i.test(playbooksText)],
     ["identity divergence", /identity/i.test(playbooksText) && /at least 4 of 6 axes/i.test(playbooksText) && /identity/i.test(frontendText) && /identity/i.test(uxText)],
     ["balanced self-governance", /balanced scale/i.test(harnessText)],
-    ["checker verification/plan-conformance", /verification-loop/i.test(checkerText) && /plan-conformance/i.test(checkerText) && /Identity\/anti-convergence/i.test(checkerText)],
+    ["checker verification/plan-conformance", /verification-loop/i.test(checkerText) && /plan-conformance/i.test(checkerText) && /Identity \/ anti-convergence: PASS \| FAIL/i.test(checkerText)],
     ["planner whole-file read + coverage log", /end to end/i.test(plannerText) && /coverage log/i.test(plannerText) && /Identity and creative divergence/i.test(plannerText)],
     ["preferences boundaries + identity", /shell denied/i.test(profileText) && /no two projects/i.test(profileText)],
     ["goal routing + token/tool discipline", /Every top-level session owns one goal/.test(profileText) && /pause the goal before ending/.test(profileText) && /never poll/i.test(profileText) && /Token discipline|token budget/i.test(profileText) && /never re-read unchanged files/i.test(profileText) && /Search before reading/.test(profileText)],
+    ["optional plugins/MCP extensions", /Optional plugins and MCP/i.test(profileText) && /ask the owner before installing/i.test(profileText)],
   ];
   for (const [name, ok] of directiveChecks) add(`directive present: ${name}`, ok);
 
@@ -232,6 +234,10 @@ export function runPublicGate({ root = DEFAULT_ROOT } = {}) {
   add("README has copy-paste install prompt", /Copy-paste install prompt/i.test(readme) && /docs\/INSTALL-PROMPT\.md/.test(readme));
   const installPrompt = fs.readFileSync(path.join(repoRoot, "docs/INSTALL-PROMPT.md"), "utf8");
   add("install prompt covers harness adapt + verify", /harness connect/i.test(installPrompt) && /adapt/i.test(installPrompt) && /agents/i.test(installPrompt));
+  add("install prompt considers optional plugins/MCP with approval", /mcp/i.test(installPrompt) && /plugins/i.test(installPrompt) && /ask me\s+before installing/i.test(installPrompt));
+  const extensionSlots = ["blueprints/workspace/mcp/README.md", "blueprints/workspace/mcp/servers.example.json", "blueprints/workspace/plugins/README.md"];
+  const missingExtensionSlots = extensionSlots.filter((file) => !fs.existsSync(path.join(repoRoot, file)));
+  add("workspace optional-extension slots present", missingExtensionSlots.length === 0, missingExtensionSlots.length ? `missing: ${missingExtensionSlots.join(", ")}` : `${extensionSlots.length} slots`);
 
   const pm = JSON.parse(fs.readFileSync(path.join(repoRoot, "package.json"), "utf8"));
   add("package metadata is public", pm.private === false && pm.license === "MIT" && typeof pm.bin?.universal === "string", `${pm.name}@${pm.version}`);

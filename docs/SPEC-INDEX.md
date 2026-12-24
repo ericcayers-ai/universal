@@ -19,6 +19,7 @@ here wins and the other is a defect to fix the same day.
 | [AGENT-ROSTER.md](AGENT-ROSTER.md) | Canonical subagent roster and how every harness discovers roles |
 | [MODEL-ROUTING.md](MODEL-ROUTING.md) | Fallback config schema, planner rules, plugin behavior |
 | [OPENCODE-PROFILE.md](OPENCODE-PROFILE.md) | Portable OpenCode preferences, config template, role definitions |
+| [EXTENSIONS.md](EXTENSIONS.md) | Optional plugins and MCP/tool-server spaces, candidate categories, approval and safety checklist |
 | [PLAYBOOKS.md](PLAYBOOKS.md) | Generalized playbooks: scope, stages, sourced material |
 | [PUBLIC-RELEASE.md](PUBLIC-RELEASE.md) | Public-release readiness, hygiene, licence, publish gate |
 | [WORKSPACE-PROVENANCE.md](WORKSPACE-PROVENANCE.md) | What was generalized from the live workspace, drift notes, resync audit |

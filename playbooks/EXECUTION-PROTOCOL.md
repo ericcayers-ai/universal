@@ -176,7 +176,11 @@ A completed plan produced by the planning tier is not done until a fresh-context
    or equivalent), contract field, stage exit gate and applicable law, inspects the actual diff and
    runs the real gates/tests. It quotes exact commands and exit codes and never mutates the tree.
 2. It returns strict `VERDICT: PASS | FAIL`, coverage, `file:line` defects and a remediation
-   packet. It flags gaps, bugs, stubs, placeholders, suppressions, weakened tests and skipped gates.
+   packet. It flags gaps, bugs, stubs, placeholders, suppressions, weakened tests and skipped
+   gates. For frontend work it also returns `Identity / anti-convergence: PASS | FAIL`; for an
+   already-approved pre-identity plan, a narrow fresh-planner supplement (identity card,
+   divergence record, swap-test, coverage log; <=900 words / 8 KB; no redesign/redo) is the bridge
+   accepted before judging identity conformance.
 3. On FAIL, the implementer fixes every blocking defect inside plan and playbook rules. A NEW
    fresh-context checker re-audits the whole plan and playbook. Loop until PASS.
 4. Cap at five remediation cycles per failure class; if still failing, report Blocked honestly with

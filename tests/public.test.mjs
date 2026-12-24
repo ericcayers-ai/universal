@@ -132,11 +132,45 @@ test("README and root docs carry the copy-paste install prompt and balanced gove
   const governance = fs.readFileSync(path.join(ROOT, "docs", "SELF-GOVERNANCE.md"), "utf8");
   assert.match(readme, /Copy-paste install prompt/);
   assert.match(readme, /harness connect/);
+  assert.match(readme, /Consider optional plugins and MCP\/tool servers/);
   assert.match(prompt, /```text/);
   assert.match(prompt, /harness connect/);
   assert.match(prompt, /fallback/);
+  assert.match(prompt, /ask me\s+before installing/i);
+  assert.match(prompt, /mcp\/README\.md/);
   assert.match(governance, /Default: lightweight rules/);
   assert.match(governance, /Escalate: when a playbook applies/);
+});
+
+test("canonical eight-state labels stay consistent across playbooks, planner and blueprint", () => {
+  const canonical = "default, hover, focus-visible, active, disabled, loading, error and success/empty";
+  const normalize = (text) => text.replace(/`/g, "").replace(/\s+/g, " ");
+  const frontend = normalize(fs.readFileSync(path.join(ROOT, "playbooks", "FRONTEND-OVERHAUL.md"), "utf8"));
+  const product = normalize(fs.readFileSync(path.join(ROOT, "playbooks", "PRODUCT-UX-OVERHAUL.md"), "utf8"));
+  const planner = normalize(fs.readFileSync(path.join(ROOT, "profiles", "opencode", "agents", "frontend-planner.md"), "utf8"));
+  const design = normalize(fs.readFileSync(path.join(ROOT, "blueprints", "repo", "DESIGN.md"), "utf8"));
+  assert.ok(frontend.includes(canonical), "FRONTEND-OVERHAUL missing canonical eight-state list");
+  assert.ok(product.includes(canonical), "PRODUCT-UX-OVERHAUL missing canonical eight-state list");
+  assert.ok(planner.includes(canonical), "frontend-planner missing canonical eight-state list");
+  assert.ok(design.includes(canonical), "blueprint DESIGN missing canonical eight-state list");
+  assert.ok((product.match(new RegExp(canonical, "g")) ?? []).length >= 4, "PRODUCT-UX-OVERHAUL should use the canonical list throughout");
+});
+
+test("profile keeps each canonical rule once (no duplicated bloat blocks)", () => {
+  const profile = fs.readFileSync(path.join(ROOT, "profiles", "opencode", "AGENTS.md"), "utf8");
+  assert.equal((profile.match(/### Frontend identity distinctness and creative divergence/g) ?? []).length, 1);
+  assert.equal((profile.match(/In plan-conformance mode/g) ?? []).length, 1);
+  assert.equal((profile.match(/Capability manifests may show only/g) ?? []).length, 1);
+  assert.equal((profile.match(/Verify independently\./g) ?? []).length, 1);
+  assert.equal((profile.match(/Leave no processes behind/g) ?? []).length, 1);
+  const extensions = fs.readFileSync(path.join(ROOT, "docs", "EXTENSIONS.md"), "utf8").replace(/\s+/g, " ");
+  assert.match(extensions, /codebase knowledge/i);
+  assert.match(extensions, /ask the owner before installing, enabling or connecting/i);
+  for (const file of ["blueprints/repo/AGENTS.md", "blueprints/workspace/AGENTS.md"]) {
+    const content = fs.readFileSync(path.join(ROOT, file), "utf8");
+    assert.match(content, /profiles\/opencode\/AGENTS\.md/);
+    assert.doesNotMatch(content, /never poll background work/i);
+  }
 });
 
 test("resync audit is read-only and reports drift", () => {

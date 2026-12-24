@@ -15,7 +15,7 @@ you are running in. Work carefully and report evidence; never destroy existing f
 2. Run: `node bin/universal.mjs doctor` and `node bin/universal.mjs agents`. Note the detected
    harness ids, the workspace root and the eight subagent roles with their capabilities.
 3. Decide the target workspace directory. Default: my universal workspace root from
-   `universal doctor` (or pass one explicitly). Create it with
+   `node bin/universal.mjs doctor` (or pass one explicitly). Create it with
    `node bin/universal.mjs init <workspace> --profile opencode` if it does not exist yet.
 4. Preview the harness wiring with `node bin/universal.mjs harness connect <my-harness-id>
    --workspace <workspace>` (dry run - writes nothing). Review the planned operations and
@@ -35,7 +35,15 @@ you are running in. Work carefully and report evidence; never destroy existing f
    emergency with providers from my harness config), run `node bin/universal.mjs fallback
    validate <file>`, and only wire the plugin into OpenCode or an equivalent hook when supported.
    Otherwise explain where to configure fallback manually.
-7. Verify and report: if I ask for a new project repository, scaffold it with `node bin/universal.mjs
+7. Consider optional plugins and MCP/tool servers: read the workspace `mcp/README.md`,
+   `plugins/README.md` and this toolkit's `docs/EXTENSIONS.md`. Identify only generalized
+   categories that fit my recurring workflow (for example codebase knowledge/memory graph, browser
+   inspection, docs lookup, issue tracker, read-only database inspection). Propose each candidate
+   with source, licence, exact pinned version, scope and least-privilege configuration, and ask me
+   before installing, enabling or connecting anything. Never auto-install binaries, servers or
+   packages, never store secrets in config (environment references only), keep the example slots
+   disabled, and record accepted and declined choices in the workspace log.
+8. Verify and report: if I ask for a new project repository, scaffold it with `node bin/universal.mjs
    repo init <repo-dir> --name "<name>" --description "<one sentence>"` and verify it with
    `node bin/universal.mjs repo verify <repo-dir>` (then run `node scripts/gate.mjs` inside
    `<repo-dir>`). Run `node bin/universal.mjs layout` and `node bin/universal.mjs agents show

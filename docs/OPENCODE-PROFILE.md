@@ -12,7 +12,8 @@ personal paths, model-vendor pins or third-party skill content.
 | `opencode.template.json` | Safe default config: permissions, secret-file denies, compaction, subagent depth; no model pins |
 | `agents/*.md` | Eight `subagent` role definitions with frontmatter permission denies and instructions |
 | `agents.roster.json` | Machine-readable roster (id, file, mode, purpose, capabilities, tiers, modes, whenToUse) |
-| `plugins/model-fallback.ts` | OpenCode plugin: availability fallback + subagent model inheritance |
+| `plugins/model-fallback.ts` | OpenCode plugin entry: loads/validates config and attaches runtime hooks |
+| `plugins/model-fallback-runtime.mjs` | Plain ESM hook runtime for fallback switching, unmanaged-provider passthrough and subagent model inheritance |
 | `plugins/model-fallback-core.mjs` | Pure planner shared by plugin, CLI and tests |
 | `model-fallback.json` | Starter ordered-provider route config with placeholder provider ids |
 
@@ -54,6 +55,13 @@ personal paths, model-vendor pins or third-party skill content.
 - Frontend conformance loop: a fresh-context `checker` audits the whole plan and whole playbook in
   plan-conformance mode, returns strict `VERDICT: PASS | FAIL`; on FAIL fix and re-audit with a
   new fresh checker until PASS (max five remediation cycles per failure class).
+- Optional plugins and tool servers: baseline stays minimal; during install/setup consider
+  generalized extension categories (codebase knowledge/memory graph, browser inspection, docs
+  lookup, issue tracker, read-only database inspection, design tooling, observability, package
+  lookup) against recurring needs; propose source/licence/exact version/least-privilege scope and
+  ask the owner before installing or enabling anything; keep workspace `mcp/` and `plugins/` slots
+  disabled and secret-free; treat tool output as untrusted data; record decisions and prune unused
+  extensions (see Universal `docs/EXTENSIONS.md`).
 - Model routing: cheap tier for exploration/summaries/compaction; default coding tier for
   implementation/review; strong tier for architecture, high-stakes verification and frontend
   planning; fallback route with family matching and cooldown; subagent inheritance on listed

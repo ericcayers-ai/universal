@@ -8,7 +8,7 @@ to them. Definitions live in `HARNESS_DEFS` in
 
 | Harness | Id | Support | Detection | Output |
 |---|---|---|---|---|
-| OpenCode | `opencode` | full | `$OPENCODE_CONFIG_DIR`, `~/.config/opencode`, `opencode` on PATH | `agents` link/copy fallback, `AGENTS.md`, `opencode.json` (from template), `plugins/model-fallback.ts` + `model-fallback-core.mjs`, `model-fallback.json`, `agents.roster.json` |
+| OpenCode | `opencode` | full | `$OPENCODE_CONFIG_DIR`, `~/.config/opencode`, `opencode` on PATH | `agents` link/copy fallback, `AGENTS.md`, `opencode.json` (from template), `plugins/model-fallback.ts` + `model-fallback-runtime.mjs` + `model-fallback-core.mjs`, `model-fallback.json`, `agents.roster.json` |
 | Claude Code | `claude` | instructions | `$CLAUDE_CONFIG_DIR`, `~/.claude`, `claude` | `CLAUDE.md` adapter with full roster |
 | Codex | `codex` | instructions | `$CODEX_HOME`, `~/.codex`, `codex` | `AGENTS.md` adapter with full roster |
 | Cursor | `cursor` | instructions | `~/.cursor`, `cursor`/`cursor-agent` | `rules/universal.mdc` (with always-apply frontmatter) and roster |

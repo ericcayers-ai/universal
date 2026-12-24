@@ -69,15 +69,17 @@ command still validates the starter schema; replace the placeholder providers an
 to activate the plugin.
 
 On a `retry` event the plugin asks the planner for a decision. If model listing fails it leaves
-the harness's native retry handling unchanged. If the planner returns `switch`, it calls
-`ctx.session.switchModel` and sets `retry: true` with the plan delay; a switch failure logs the
-error and suppresses a rate-limit retry to avoid a loop. If the planner stops, a rate-limit retry
-is suppressed (`retry: false`) only when the failed provider is in a configured route and the
-route is exhausted (`all-candidates-cooling-or-unavailable` or `no-fallback-model`, decided by
+both the failure state and the harness's native retry handling unchanged. If the planner returns
+`switch`, it calls `ctx.session.switchModel` and sets `retry: true` with the plan delay; a switch
+failure logs the error and leaves `event.decision` untouched so the harness keeps its own retry
+policy. If the planner stops, a rate-limit retry is suppressed (`retry: false`) only when the
+failed provider is in a configured route and the route is exhausted
+(`all-candidates-cooling-or-unavailable` or `no-fallback-model`, decided by
 `shouldSuppressRateLimitRetry`); providers not in any route are left to the harness. A
 `tool.execute.before` hook applies parent-model inheritance to `subagent` calls without a model.
 The starter config uses placeholder provider ids (`primary`, `secondary`, `emergency`) - replace
-them with your own.
+them with your own. `plugins/model-fallback-runtime.mjs` contains the hook runtime (mockable in
+tests); the TypeScript entry only resolves and validates the config file.
 
 ## CLI
 

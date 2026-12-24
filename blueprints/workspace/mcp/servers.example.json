@@ -1,0 +1,30 @@
+{
+  "schemaVersion": 1,
+  "note": "Disabled placeholder slots only. Do not add literal secrets. Ask the owner before installing or enabling any server; adapt the shape to your harness config format.",
+  "servers": [
+    {
+      "id": "example-code-knowledge",
+      "category": "codebase-knowledge-graph",
+      "description": "Placeholder for an indexed code/symbol knowledge or memory server.",
+      "transport": "stdio",
+      "command": ["<runtime>", "<absolute-or-checkout-entry>"],
+      "args": [],
+      "env": {},
+      "enabled": false,
+      "projectScoped": true,
+      "checks": ["source reviewed", "licence verified", "exact version pinned", "least privilege"]
+    },
+    {
+      "id": "example-browser-inspection",
+      "category": "browser-automation",
+      "description": "Placeholder for a locally installed headless browser/inspection server.",
+      "transport": "stdio",
+      "command": ["<runtime>", "<installed-entry>"],
+      "args": [],
+      "env": {},
+      "enabled": false,
+      "projectScoped": true,
+      "checks": ["source reviewed", "licence verified", "exact version pinned", "no remote credentials by default"]
+    }
+  ]
+}

@@ -36,10 +36,13 @@ permissions:
     resource: "*.key"
     effect: deny
   - action: read
-    resource: "*/id_rsa*"
+    resource: "*/.ssh/*"
     effect: deny
   - action: read
-    resource: "*/id_ed25519*"
+    resource: "*id_rsa*"
+    effect: deny
+  - action: read
+    resource: "*id_ed25519*"
     effect: deny
   - action: read
     resource: "*.env.example"

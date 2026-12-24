@@ -37,7 +37,10 @@ a cross-project identity ledger, divergent-convergent protocol, identity card/di
 and swap test on at least 4 of 6 axes). The generalized rules for those directives are already
 folded into `profiles/opencode/AGENTS.md`, the role files, `playbooks/EXECUTION-PROTOCOL.md`,
 `playbooks/FRONTEND-OVERHAUL.md`, `playbooks/PRODUCT-UX-OVERHAUL.md`, `blueprints/repo/DESIGN.md`
-and the workspace layout (`identity/`). A 2026-12-24 read-only resync audit of the
+and the workspace layout (`identity/`). The latest live addendum also adds the legacy-plan identity
+bridge, the exact `Identity / anti-convergence` verdict and planner cap/over-cap failure rules;
+these are generalized in the profile/role/playbook/conformance copies without copying live
+documents. A 2026-12-24 read-only resync audit of the
 live workspace reported live-only entries `bin/`, `HARNESS.md`, `identity-facets.md`,
 `manifest.json` and `SOUL.md` not classified as shipped or excluded; this confirms the live work
 is still moving. Because that live work may continue changing, **do not copy live files into this
@@ -50,17 +53,18 @@ node scripts/resync-audit.mjs --live <path-to-live-workspace>
 node scripts/resync-audit.mjs --live <path-to-live-workspace> --json
 ```
 
-The audit reads the live workspace's top-level entries (and the named generalized sources when
-present) read-only, compares them with the curated layout manifest and the excluded list, and
-prints a drift report: entries present live but not shipped, entries shipped but absent live, and
-timestamp/size signals for generalized source files. It writes nothing, copies nothing and exits
-non-zero only if the supplied path is missing or unreadable. Treat any drift as a prompt to
-inspect the live file manually and decide whether a generalized update is warranted.
+The audit reads the live workspace's top-level entries only, read-only, compares them with the
+curated layout manifest and the excluded list, and prints a drift report: entries present live but
+not classified as shipped or excluded, shipped top-level names absent live, and a timestamp/size
+signal for the live `AGENTS.md` when one exists at the live root. It writes nothing, copies
+nothing and exits non-zero only if the supplied path is missing or unreadable. Treat any drift as
+a prompt to inspect the live file manually and decide whether a generalized update is warranted.
 
 ## Isolation guarantees
 
 - The public repo has its own `.git` and directory tree; it contains no symlinks or references to
   the live workspace.
 - `npm test`, `npm run gate` and `npm run verify` never read or write the live workspace.
-- Public gate scans tracked/untracked non-ignored files for personal absolute paths, usernames and
-  secrets.
+- Public gate scans tracked/untracked non-ignored files for personal absolute paths, secret-like
+  literals, masked placeholder strings, unexpected binaries and forbidden identifiers under
+  playbooks/profiles/skills/blueprints.

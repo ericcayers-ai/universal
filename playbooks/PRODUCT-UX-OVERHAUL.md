@@ -138,13 +138,11 @@ then produce a prioritized subtraction-first plan. **Read-only on production UI 
 
 **Capability slots (load only resolved Stage 1 matches).**
 
-- Architecture audit (primary; conditional monorepo slot only when the repository is a monorepo).
-- Design memory and `DESIGN.md`/`PRODUCT.md` extraction (primary plus references only; read-only
-  audit).
-- Conditional design-tool integration only when design-file sources are present.
-- Baseline scanners (CLI-only): anti-slop baseline and DOM/route wiring snapshot.
-- **Disallowed:** any visual redesign or generation, animation, copy rewrite or production code
-  refactor capability.
+- **Slot A - Architecture Audit** (pick exactly 1 installed architecture/import-graph audit capability; conditional monorepo sub-check only when the repository is a monorepo).
+- **Slot B - Design Memory & Product/Design Extraction** (pick exactly 1 primary read-only design-audit capability plus at most 2 references; never a redesign capability).
+- **Slot C - Conditional Design-Tool Integration** (conditional - load only when design-file sources are present; otherwise N/A).
+- **Slot D - Baseline Scanners** (CLI-only bounded scanners for anti-slop baseline and route/DOM wiring snapshot; embedded deterministic snapshot rules if none installed).
+- **Disallowed:** any visual redesign or generation, animation or copy rewrite capability.
 
 **Tasks**
 
@@ -173,9 +171,10 @@ then produce a prioritized subtraction-first plan. **Read-only on production UI 
      gradient washes, competing primary buttons, cramped walls or wasteful empty hero banners,
      broken Enter/Esc/Tab/placement conventions.
    - **Axis 4 - eight-state and real-data gaps:** map every view, list, detail, form and async
-     action against blank/empty (first-time, zero-match, cleared), loading, partial (1/3/500+
-     items), imperfect (long strings, missing media, nulls, narrow viewports), interactive
-     (hover/active/disabled/focus/dead clicks), success and error recovery.
+     action against the canonical eight states (default, hover, focus-visible, active, disabled,
+     loading, error and success/empty) and real-data edges: first-time/zero-match/cleared empty
+     copy, partial (1/3/500+ items), imperfect data (long strings, missing media, nulls, narrow
+     viewports), dead clicks and offline/timeout recovery.
    - **Axis 5 - continuity, ergonomics and production seams:** missing URL/filter/tab persistence,
      unprotected unsaved work, dead ends, missing input/upload boundary validation, UI-only auth,
      client secret leaks, missing async timeouts/idempotency, console log spam, swallowed catches.
@@ -206,12 +205,11 @@ golden tests green. No visual restyling or UX removals yet.
 
 **Capability slots (load only resolved Stage 2 matches).**
 
-- Core component architecture (primary).
-- Conditional stack slot: load only the one matching the repository stack (component-primitive
-  library, mobile/native stack, or alternative web framework).
-- Code simplification (one primary; embedded fallback if none installed).
-- **Disallowed:** all visual aesthetic, palette/theme, animation, copy rewrite and UX-feature
-  removal capabilities.
+- **Slot A - Core Component Architecture** (pick exactly 1 primary component-architecture capability).
+- **Slot B - Conditional Stack Slot** (pick at most 1 matching the repository stack: component-primitive library, mobile/native stack or alternative web framework; N/A when no stack matches).
+- **Slot C - Code Simplification** (at most 1; embedded simplification rules if none installed).
+- **Slot D - N/A in Stage 2** (no visual, copy, motion or UX-removal capability is loaded while hardening architecture and seams).
+- **Disallowed:** all visual aesthetic, palette/theme, animation, copy rewrite and UX-feature removal capabilities.
 
 **Tasks**
 
@@ -252,11 +250,11 @@ all interaction states through controllers. Focus on structure and ergonomics; d
 
 **Capability slots (load only resolved Stage 3 matches).**
 
-- Component and workflow ergonomics (primary): accessible drawers, dialogs, command palettes and
-  compound primitives from the matched conditional stack slot from Stage 2 (component-primitive
-  library, mobile/native stack or alternative framework), only when matching the repository stack.
-- **Disallowed:** palette/theme/typography redesign capabilities (Stage 4), micro-motion physics
-  capabilities (Stage 5) and browser QA harness capabilities (Stage 6).
+- **Slot A - Component & Workflow Ergonomics** (pick exactly 1 primary accessible-drawer/dialog/command-palette/compound-primitive capability matched to the repository stack).
+- **Slot B - Conditional Matched Stack Slot** (load only the one stack slot matching Stage 2's conditional stack resolution: component-primitive library, mobile/native stack or alternative web framework; otherwise N/A).
+- **Slot C - N/A in Stage 3** (visual redesign, micro-motion and browser QA capabilities are deferred to later stages).
+- **Slot D - N/A in Stage 3** (copy humanization is deferred to Stage 4).
+- **Disallowed:** palette/theme/typography redesign capabilities (Stage 4), micro-motion physics capabilities (Stage 5) and browser QA harness capabilities (Stage 6).
 
 **Tasks**
 
@@ -290,21 +288,22 @@ all interaction states through controllers. Focus on structure and ergonomics; d
    - Standard keyboard and placement conventions: Enter submits, Esc dismisses, predictable tab
      order, consistent primary/cancel/destructive placement across surfaces.
 5. **Complete eight-state and real-data wiring.**
-   1. **Blank/empty:** distinct first-time, zero-match and post-cleared messaging with one direct
-      start/reset action; never raw "No data" or blank voids.
-   2. **Loading:** structural skeletons and localized pending states with disabled submit locks;
+   1. **Canonical eight states:** every interactive control and async view renders default, hover,
+      focus-visible, active, disabled, loading, error and success/empty.
+   2. **Success/empty:** distinct first-time, zero-match, post-cleared and success messaging, each
+      with one direct start/reset/next action; never raw "No data" or blank voids.
+   3. **Loading:** structural skeletons and localized pending states with disabled submit locks;
       no empty-state flash before data resolves.
-   3. **Partial/scale:** layout and pagination/virtualization/scroll verified for 0, 1, 3 and
+   4. **Partial/scale:** layout and pagination/virtualization/scroll verified for 0, 1, 3 and
       500-1,000+ items.
-   4. **Imperfect:** safe truncation/wrapping for long unbroken strings, fallbacks for missing
-      avatars/media, graceful null/optional fields.
-   5. **Interactive:** zero dead clicks or placeholder buttons; every control has explicit
-      hover/active/disabled/focus behavior.
-   6. **Success:** crisp confirmation and guidance to the next logical step.
+   5. **Imperfect:** safe truncation/wrapping for long unbroken strings, fallbacks for missing
+      avatars/media, graceful null/optional fields, offline/timeout recovery.
+   6. **Interactive:** zero dead clicks or placeholder buttons; every control has explicit
+      hover/active/disabled/focus-visible behavior.
    7. **Error:** inline plain-language explanation and immediate recovery action (retry, edit,
       undo); never silent failure or raw stack trace.
-   8. **Accessible primitives:** standardize on one accessible primitive library per surface; never
-      mix competing primitive libraries on the same surface.
+   8. **Accessible primitives (non-state requirement):** standardize on one accessible primitive
+      library per surface; never mix competing primitive libraries on the same surface.
 
 **Exit gates:** all surviving views/routes verified and removed items logged with dead code purged;
 measured step/decision reduction for every red route with safety friction preserved; continuity,
@@ -321,16 +320,11 @@ apply the written rules directly.
 
 **Capability slots (strictly obey slot precedence and cardinality).**
 
-- **Slot A - Primary Visual Authority** (pick exactly 1 highest-ranked installed capability;
-  locked `DESIGN.md` + SSOT tokens override all theme defaults).
-- **Slot B - Surgical UI Deslopper** (pick at most 1 aligned to locked `DESIGN.md`; surgical
-  non-destructive correction of generic or sloppy UI).
-- **Slot C - Conditional Design-to-Code & Bespoke Media** (load only if needed: design-file to
-  code, iterative design loop, or bespoke generative/editorial hero graphics - never generic
-  gradient blobs; only approved asset primitives from `ASSETS_MANIFEST.md`).
+- **Slot A - Primary Visual Authority** (pick exactly 1 highest-ranked installed capability; locked `DESIGN.md` + SSOT tokens override all theme defaults).
+- **Slot B - Surgical UI Deslopper** (pick at most 1 aligned to locked `DESIGN.md`; surgical non-destructive correction of generic or sloppy UI; N/A if Slot A alone establishes the direction).
+- **Slot C - Conditional Design-to-Code & Bespoke Media** (conditional - load only if needed: design-file to code, iterative design loop, or bespoke generative/editorial hero graphics - never generic gradient blobs; only approved asset primitives from `ASSETS_MANIFEST.md`; otherwise N/A).
 - **Slot D - UI Copy & Microcopy Humanization** (pick 1 primary).
-- **Disallowed:** micro-motion tuning capabilities (Stage 5) and browser QA harness capabilities
-  (Stage 6).
+- **Disallowed:** micro-motion tuning capabilities (Stage 4) and browser QA harness capabilities (Stage 5).
 
 **Tasks**
 
@@ -352,9 +346,9 @@ apply the written rules directly.
      line length), primary value and action above the fold at 1280x800.
    - Real content integrity: never invent metrics, testimonials, logo walls or placeholder case
      studies. Use real product UI/data or openly licensed credited media.
-3. **Polish all interaction states** (`default`, hover, focus-visible, active, disabled, loading
-   with structural skeletons matching content geometry, inline error beside the action, and
-   success/empty with one clear next action) using semantic SSOT tokens.
+3. **Polish the canonical eight states** (default, hover, focus-visible, active, disabled, loading,
+   error and success/empty): loading uses structural skeletons matching content geometry; error
+   sits beside the action; success/empty offers one clear next action; all use semantic SSOT tokens.
 4. **Humanize copy and microcopy.** Remove AI-slop SaaS prose (revolutionize, seamless, elevate,
    tapestry, empower, "not just X but Y"), UI narration, filler subtitles and unexplained jargon.
    Make every button, nav item, disclosure trigger, helper, empty state, confirmation and error
@@ -376,16 +370,11 @@ marketing pages or videos already exist.
 
 **Capability slots (load only resolved Stage 5 matches).**
 
-- **Slot A - Motion & Optical Craft** (interaction motion review and tuning; interface polish and
-  optical-craft disciplines such as concentric radii, optical icon alignment, 40-44px hit areas,
-  balanced text wrapping, tabular numerals, subtle inset outlines and tactile press scale;
-  conditional view-transition or design-tool motion integration only when relevant).
-- **Slot B - Conditional Product Stills & Programmatic Motion Assets** (load only when marketing
-  pages or programmatic video assets already exist; otherwise N/A).
-- **Slot C - Accessibility, Motion Performance & Metadata Gates** (accessibility audit, motion
-  performance, web design guidelines and metadata checks).
-- **Disallowed:** layout or palette redesign capabilities (Stage 4) and workflow/feature edits
-  (Stage 3).
+- **Slot A - Motion & Optical Craft** (pick exactly 1 primary motion/optical-craft capability; conditional view-transition or design-tool motion integration only when relevant).
+- **Slot B - Conditional Product Stills & Programmatic Motion Assets** (conditional - load only when marketing pages or programmatic video assets already exist; otherwise N/A).
+- **Slot C - Accessibility, Motion Performance & Metadata Gates** (pick exactly 1 primary audit/gate capability plus at most 2 helpers; embedded audit rules if none installed).
+- **Slot D - N/A in Stage 5** (no layout, palette, copy rewrite or feature-change capability is loaded).
+- **Disallowed:** layout or palette redesign capabilities (Stage 4) and workflow/feature edits (Stage 3).
 
 **Tasks**
 
@@ -422,14 +411,11 @@ and repeat user. Fix root causes and re-run the full suite.
 
 **Capability slots (fresh-context QA and CLI-only scanners).**
 
-- **Slot A - Visual, Wiring & Slop Gates** (fresh-context visual/anti-slop review, wiring parity
-  and slop-blocklist scans; CLI-only scanners where available).
-- **Slot B - Headless Browser, Exploratory QA & Interaction Probes** (headless browser capture,
-  exploratory QA, interaction probes for press/hover/focus/keyboard/error recovery; visual-loop
-  tooling only when locally available).
-- **Slot C - Prose / UI Copy Verification** (one primary copy-review capability when installed).
-- No redesign or feature capabilities in this stage: the verifier reports defects and the
-  orchestrator routes fixes back to the owning stage.
+- **Slot A - Visual, Wiring & Slop Gates** (pick exactly 1 primary fresh-context visual/slop gate capability; CLI-only scanner helpers allowed).
+- **Slot B - Headless Browser, Exploratory QA & Interaction Probes** (pick at most 1 primary headless interaction/exploratory QA capability; conditional visual-loop tooling only when locally available; embedded checks if none).
+- **Slot C - Prose / UI Copy Verification** (pick at most 1 copy-review capability; embedded copy-quality rules if none installed).
+- **Slot D - N/A in Stage 6** (no redesign, feature, motion or copy-editing capability runs in the verifier stage; defects route back to the owning stage).
+- **Disallowed:** any redesign, feature, motion or copy-editing capability; verification uses read-only gates/tests, fresh-context QA probes and red-route friction checks.
 
 **Tasks**
 
@@ -443,11 +429,12 @@ and repeat user. Fix root causes and re-run the full suite.
    - Boundary, SSOT and hygiene gates: static import/cycle check, SSOT codegen drift check (zero
      diff after regeneration), dead-code/unused-export check, debug-log and swallowed-catch check,
      anti-suppression scan.
-   - Eight-state and real-data stress: blank/empty (first-time, zero-match, cleared), loading
-     (skeletons, no empty flash, submit locked), partial (1, 3, 500-1,000+), imperfect (long
-     strings, broken images, null fields, narrow viewports), interactive (click/press/hover/focus/
-     keyboard), success (next-step handoff), forced-error recovery (timeout, 500, offline,
-     validation) without reload.
+   - Eight-state and real-data stress: canonical states default, hover, focus-visible, active,
+     disabled, loading (skeletons, no empty flash, submit locked), error (forced timeout/500/
+     offline/validation recovery without reload) and success/empty (first-time, zero-match,
+     cleared, next-step handoff); plus partial (1, 3, 500-1,000+ items), imperfect (long strings,
+     broken images, null fields, narrow viewports) and interactive (click/press/hover/focus/
+     keyboard).
    - Security and production seams: XSS/HTML injection defenses, redirect/URL validation,
      safe-path traversal containment, schema/oversized input rejection, server-side auth/permission
      enforcement, zero client-bundle secret leaks and zero unsafe sinks (unescaped HTML injection,

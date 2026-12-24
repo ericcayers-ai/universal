@@ -17,7 +17,7 @@ never leave the gate passing only placeholder checks once code lands.
 - Every local Markdown link resolves to an existing path.
 - No unresolved template tokens remain in text files.
 - No personal absolute paths (`Users/<name>`, `home/<name>`) appear in tracked files.
-- Core documents exist and `tasks/NOW.md` is populated.
+- Core documents exist (documentation gate); `tasks/NOW.md` exists and is populated (repository gate only).
 
 ## Test pyramid
 

@@ -109,11 +109,10 @@ and `ASSETS_MANIFEST.md`. Read-only on visual styling.
 
 **Capability slots (load only resolved Stage 1 matches).**
 
-- Architecture audit (primary; conditional monorepo slot only when the repository is a monorepo).
-- Design memory and `DESIGN.md`/`PRODUCT.md` extraction (primary plus references only; read-only
-  design audit, never a redesign capability).
-- Conditional design-tool integration only when design-file sources are present.
-- Baseline scanners (CLI-only): anti-slop baseline and route/DOM wiring snapshot.
+- **Slot A - Architecture Audit** (pick exactly 1 installed architecture/import-graph audit capability; conditional monorepo sub-check only when the repository is a monorepo).
+- **Slot B - Design Memory & Product/Design Extraction** (pick exactly 1 primary read-only design-audit capability plus at most 2 references; never a redesign capability).
+- **Slot C - Conditional Design-Tool Integration** (conditional - load only when design-file sources are present; otherwise N/A).
+- **Slot D - Baseline Scanners** (CLI-only bounded scanners for anti-slop baseline and route/DOM wiring snapshot; embedded deterministic snapshot rules if none installed).
 - **Disallowed:** any visual redesign or generation, animation or copy rewrite capability.
 
 **Tasks**
@@ -154,10 +153,10 @@ shared utilities and mechanical DRY. Keep goldens green with zero visual restyli
 
 **Capability slots (load only resolved Stage 2 matches).**
 
-- Core component architecture (primary).
-- Conditional stack slot: load only the one matching the repository stack (component-primitive
-  library, mobile/native stack, or alternative web framework).
-- Code simplification (one primary; embedded fallback if none installed).
+- **Slot A - Core Component Architecture** (pick exactly 1 primary component-architecture capability).
+- **Slot B - Conditional Stack Slot** (pick at most 1 matching the repository stack: component-primitive library, mobile/native stack or alternative web framework; N/A when no stack matches).
+- **Slot C - Code Simplification** (at most 1; embedded simplification rules if none installed).
+- **Slot D - N/A in Stage 2** (no visual, copy, motion or feature-removal capability is loaded in this refactor stage).
 - **Disallowed:** all visual aesthetic, palette/theme, animation and prose/copy capabilities.
 
 **Tasks**
@@ -186,16 +185,11 @@ override tool defaults. If a slot has no installed capability, apply these rules
 
 **Capability slots (strictly obey slot precedence and cardinality).**
 
-- **Slot A - Primary Visual Authority** (pick exactly 1 highest-ranked installed capability;
-  locked `DESIGN.md` + SSOT tokens override all theme defaults).
-- **Slot B - Surgical UI Deslopper** (pick at most 1 aligned to locked `DESIGN.md`; surgical
-  non-destructive correction of generic or sloppy UI).
-- **Slot C - Conditional Design-to-Code & Bespoke Media** (load only if needed: design-file to
-  code, iterative design loop, or bespoke generative/editorial hero graphics - never generic
-  gradient blobs; only approved asset primitives from `ASSETS_MANIFEST.md`).
+- **Slot A - Primary Visual Authority** (pick exactly 1 highest-ranked installed capability; locked `DESIGN.md` + SSOT tokens override all theme defaults).
+- **Slot B - Surgical UI Deslopper** (pick at most 1 aligned to locked `DESIGN.md`; surgical non-destructive correction of generic or sloppy UI; N/A if Slot A alone establishes the direction).
+- **Slot C - Conditional Design-to-Code & Bespoke Media** (conditional - load only if needed: design-file to code, iterative design loop, or bespoke generative/editorial hero graphics - never generic gradient blobs; only approved asset primitives from `ASSETS_MANIFEST.md`; otherwise N/A).
 - **Slot D - UI Copy & Microcopy Humanization** (pick 1 primary).
-- **Disallowed:** micro-motion tuning capabilities (Stage 4) and browser QA harness capabilities
-  (Stage 5).
+- **Disallowed:** micro-motion tuning capabilities (Stage 4) and browser QA harness capabilities (Stage 5).
 
 **Tasks**
 
@@ -244,15 +238,11 @@ stills or programmatic video assets load only when marketing pages or videos alr
 
 **Capability slots (load only resolved Stage 4 matches).**
 
-- **Slot A - Motion & Optical Craft** (interaction motion review and tuning; interface polish and
-  optical-craft disciplines such as concentric radii, optical icon alignment, 40-44px hit areas,
-  balanced text wrapping, tabular numerals, subtle inset outlines and tactile press scale;
-  conditional view-transition or design-tool motion integration only when relevant).
-- **Slot B - Conditional Product Stills & Programmatic Motion Assets** (load only when marketing
-  pages or programmatic video assets already exist; otherwise N/A).
-- **Slot C - Accessibility, Motion Performance & Metadata Gates** (accessibility audit, motion
-  performance, web design guidelines and metadata checks).
-- **Disallowed:** layout or palette redesign capabilities (Stage 3).
+- **Slot A - Motion & Optical Craft** (pick exactly 1 primary motion/optical-craft capability; conditional view-transition or design-tool motion integration only when relevant).
+- **Slot B - Conditional Product Stills & Programmatic Motion Assets** (conditional - load only when marketing pages or programmatic video assets already exist; otherwise N/A).
+- **Slot C - Accessibility, Motion Performance & Metadata Gates** (pick exactly 1 primary audit/gate capability plus at most 2 helpers; embedded audit rules if none installed).
+- **Slot D - N/A in Stage 4** (no layout, palette, copy rewrite or feature-change capability is loaded).
+- **Disallowed:** layout or palette redesign capabilities (Stage 3) and copy or feature edits.
 
 **Tasks**
 
@@ -290,14 +280,11 @@ full matrix.
 
 **Capability slots (fresh-context QA and CLI-only scanners).**
 
-- **Slot A - Visual, Wiring & Slop Gates** (fresh-context visual/anti-slop review, wiring parity
-  and slop-blocklist scans; CLI-only scanners where available).
-- **Slot B - Headless Browser, Exploratory QA & Interaction Probes** (headless browser capture,
-  exploratory QA, interaction probes for press/hover/focus/keyboard/error recovery; visual-loop
-  tooling only when locally available).
-- **Slot C - Prose / UI Copy Verification** (one primary copy-review capability when installed).
-- No redesign or feature capabilities in this stage: the verifier reports defects and the
-  orchestrator routes fixes back to the owning stage.
+- **Slot A - Visual, Wiring & Slop Gates** (pick exactly 1 primary fresh-context visual/slop gate capability; CLI-only scanner helpers allowed).
+- **Slot B - Headless Browser, Exploratory QA & Interaction Probes** (pick at most 1 primary headless interaction/exploratory QA capability; conditional visual-loop tooling only when locally available; embedded browser checks if none).
+- **Slot C - Prose / UI Copy Verification** (pick at most 1 copy-review capability; embedded copy-quality rules if none installed).
+- **Slot D - N/A in Stage 5** (no redesign, feature, motion or copy-editing capability runs in the verifier stage; defects route back to the owning stage).
+- **Disallowed:** any redesign, feature, motion or copy-editing capability; verification uses read-only gates/tests and fresh-context probes.
 
 **Tasks**
 

@@ -238,7 +238,7 @@ export function planHarnessConnect(harness, { workspaceRoot = resolveWorkspaceRo
     operations.push(
       planCopy(path.join(opencodeRoot, "opencode.template.json"), path.join(harness.configDir, "opencode.json")),
     );
-    for (const pluginFile of ["model-fallback.ts", "model-fallback-core.mjs"]) {
+    for (const pluginFile of ["model-fallback.ts", "model-fallback-runtime.mjs", "model-fallback-core.mjs"]) {
       operations.push(
         planCopy(
           path.join(opencodeRoot, "plugins", pluginFile),

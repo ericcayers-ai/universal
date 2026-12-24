@@ -28,7 +28,10 @@ human-readable version of Keep a Changelog; versions use semantic versioning.
 - Generalized playbooks from three source handbooks: execution protocol, harness optimization,
   product/UX overhaul, frontend overhaul, asset catalog, templates. Includes scoping/two-tier
   directives, read-only subagent boundaries, plan-conformance verification loop, whole-file
-  planner reads with coverage logs and frontend identity/creative-divergence protocol.
+  planner reads with coverage logs, frontend identity/creative-divergence protocol and named
+  per-stage Slot A-D capability roles with cardinality/conditional rules and Disallowed boundaries.
+- Generalized goal routing, token-budget/tool-routing rules and optional plugin/MCP extension
+  spaces (`docs/EXTENSIONS.md`, workspace `mcp/` and `plugins/`) with approval-first installation.
 - Balanced self-governance for this repository: lean AGENTS.md/CLAUDE.md, self-governance guide,
   public gate and verify runner, resync audit for live-workspace drift.
 - Public metadata and docs: README with copy-paste install prompt for any harness, CONTRIBUTING,

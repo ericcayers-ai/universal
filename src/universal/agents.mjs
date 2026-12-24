@@ -102,7 +102,7 @@ export function validateRoster(roster, { agentsDir = null } = {}) {
     }
     if (caps.shell === false && !hasDeny(permissions, "shell")) problems.push(`${role.id}: shell=false requires shell deny`);
     if (caps.shell === true && hasDeny(permissions, "shell")) problems.push(`${role.id}: shell=true conflicts with shell deny`);
-    for (const secretResource of ["*.env", "*.env.*", "*auth.json", "*.pem", "*.key"]) {
+    for (const secretResource of ["*.env", "*.env.*", "*auth.json", "*.pem", "*.key", "*/.ssh/*", "*id_rsa*", "*id_ed25519*"]) {
       if (!hasDeny(permissions, "read", secretResource)) {
         problems.push(`${role.id}: missing secret-file read deny ${secretResource}`);
       }

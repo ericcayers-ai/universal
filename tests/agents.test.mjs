@@ -9,9 +9,13 @@ import {
   listAgents,
   listedFiles,
   loadRoster,
+  permissionsForFile,
   rosterMarkdown,
   validateRoster,
 } from "../src/universal/agents.mjs";
+
+const ROLE_DIR = path.resolve("profiles", "opencode", "agents");
+const SECRET_GLOBS = ["*.env", "*.env.*", "*auth.json", "*.pem", "*.key", "*/.ssh/*", "*id_rsa*", "*id_ed25519*"];
 
 test("roster has the eight required roles with expected capabilities", () => {
   const roster = loadRoster();
@@ -71,13 +75,7 @@ test("validateRoster rejects missing role file, extra file and permission mismat
   try {
     const fm = (extra = "") =>
       "---\nmode: subagent\npermissions:\n  - action: edit\n    resource: \"*\"\n    effect: deny\n" + extra + "---\nbody\n";
-    const secretFm = [
-      "  - action: read\n    resource: \"*.env\"\n    effect: deny\n",
-      "  - action: read\n    resource: \"*.env.*\"\n    effect: deny\n",
-      "  - action: read\n    resource: \"*auth.json\"\n    effect: deny\n",
-      "  - action: read\n    resource: \"*.pem\"\n    effect: deny\n",
-      "  - action: read\n    resource: \"*.key\"\n    effect: deny\n",
-    ].join("");
+    const secretFm = SECRET_GLOBS.map((glob) => `  - action: read\n    resource: "${glob}"\n    effect: deny\n`).join("");
     fs.writeFileSync(path.join(tmp, "architect.md"), fm(), "utf8");
     const roster = {
       schemaVersion: 1,
@@ -98,6 +96,10 @@ test("validateRoster rejects missing role file, extra file and permission mismat
     const okRoster = { ...roster, roles: [{ ...roster.roles[0], capabilities: { write: false, web: true, shell: true } }] };
     const missingSecrets = validateRoster(okRoster, { agentsDir: tmp });
     assert.ok(missingSecrets.some((p) => /missing secret-file read deny \*\.env/.test(p)));
+    assert.ok(missingSecrets.some((p) => /missing secret-file read deny \*\/\.ssh\/\*/.test(p)));
+    const noSsh = secretFm.replace(`  - action: read\n    resource: "*/.ssh/*"\n    effect: deny\n`, "");
+    fs.writeFileSync(path.join(tmp, "architect.md"), fm(noSsh), "utf8");
+    assert.ok(validateRoster(okRoster, { agentsDir: tmp }).some((p) => /missing secret-file read deny \*\/\.ssh\/\*/.test(p)));
     fs.writeFileSync(path.join(tmp, "architect.md"), fm(secretFm), "utf8");
     assert.deepEqual(validateRoster(okRoster, { agentsDir: tmp }), []);
     fs.writeFileSync(path.join(tmp, "stray.md"), "---\nmode: subagent\n---\n");
@@ -107,11 +109,28 @@ test("validateRoster rejects missing role file, extra file and permission mismat
   }
 });
 
-test("every shipped role denies secret-file reads and editing", () => {
+test("every shipped role denies edit where read-only and every secret-file read glob", () => {
   const roster = loadRoster();
+  assert.deepEqual(validateRoster(roster), []);
   for (const role of roster.roles) {
-    assert.equal(role.modes.length > 0, true);
-    assert.ok(role.id.length > 0);
+    const permissions = permissionsForFile(path.join(ROLE_DIR, `${role.id}.md`));
+    const denied = (action, resource) =>
+      permissions.some((entry) => entry.action === action && entry.effect === "deny" && entry.resource === resource);
+    if (role.capabilities.write === false) {
+      assert.equal(denied("edit", "*"), true, `${role.id} must deny edit`);
+    }
+    for (const glob of SECRET_GLOBS) {
+      assert.equal(denied("read", glob), true, `${role.id} must deny read ${glob}`);
+    }
+    if (role.capabilities.web === false) {
+      assert.equal(denied("webfetch", "*"), true, `${role.id} must deny webfetch`);
+      assert.equal(denied("websearch", "*"), true, `${role.id} must deny websearch`);
+    }
+    if (role.capabilities.shell === false) {
+      assert.equal(denied("shell", "*"), true, `${role.id} must deny shell`);
+    }
+    assert.equal(denied("question", "*"), true, `${role.id} must deny question`);
+    assert.equal(denied("subagent", "*"), true, `${role.id} must deny subagent`);
   }
   assert.equal(roster.roles.filter((role) => role.capabilities.write === false).length, 7);
 });

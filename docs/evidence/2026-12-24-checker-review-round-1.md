@@ -4,7 +4,11 @@
 **Verdict:** FAIL (round 1, commit `fe8a4e0`) - N/A identity/anti-convergence (not a frontend
 implementation).
 
-## Blocking defects reported and resolved in the remediation commit
+## Blocking defects reported in round 1 (commit fe8a4e0) and status
+
+Round-1 remediation was committed in `f79dcc1`. Round 2 found residual gaps in items #2 and #4
+(and tightenings in #3, #5, #6); those residuals were completed in the round-2 remediation (see
+[round-2 receipt](2026-12-24-checker-review-round-2.md)).
 
 | # | Defect | Fix |
 |---|---|---|
@@ -23,13 +27,12 @@ implementation).
 - `HARNESS-OPTIMIZATION.md` self-governance section moved after the final stage/reference.
 - `tests/harnesses.test.mjs` temporary directory now cleaned in `finally`.
 
-## Remediation verification (after fixes)
+## Remediation verification (after round-1 fixes in f79dcc1)
 
 - `node scripts/run-tests.mjs` -> exit 0, 52 tests, 52 pass, 0 fail.
 - `node scripts/public-gate.mjs` -> exit 0, all checks PASS.
 - `node scripts/verify.mjs` -> exit 0, all 12 smoke checks PASS.
-- `python -X utf8 <cybersafe-scan> .` -> exit 0, 0 findings across 150 files.
-- `node --experimental-strip-types` import of the fallback plugin -> exit 0, default object id
-  `model-fallback`.
+- `python -X utf8 <cybersafe-scan> .` -> exit 0, 0 findings across 151 files (at f79dcc1).
 
-A fresh-context checker re-audit (round 2) is required before completion.
+Round-2 checker review returned FAIL with residual defects; see the round-2 receipt for the
+current remediation and verification (61 tests, 158 cybersafe files).

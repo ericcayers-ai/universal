@@ -32,7 +32,7 @@
 ## Layout shell and states
 
 - Primary surfaces and reading order:
-- Eight states: default, hover, focus-visible, active, disabled, loading, error, success/empty
+- Eight states: default, hover, focus-visible, active, disabled, loading, error and success/empty
 - Viewports: 360, 390, 430, 768, 1024, 1280, 1440, 1920 px
 - Primary value and action above the fold at 1280x800
 

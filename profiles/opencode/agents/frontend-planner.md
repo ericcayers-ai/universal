@@ -21,39 +21,6 @@ permissions:
     resource: "*"
     effect: deny
   - action: read
-    resource: "*.png"
-    effect: deny
-  - action: read
-    resource: "*.jpg"
-    effect: deny
-  - action: read
-    resource: "*.jpeg"
-    effect: deny
-  - action: read
-    resource: "*.webp"
-    effect: deny
-  - action: read
-    resource: "*.gif"
-    effect: deny
-  - action: read
-    resource: "*.pdf"
-    effect: deny
-  - action: read
-    resource: "*.mp4"
-    effect: deny
-  - action: read
-    resource: "*.mov"
-    effect: deny
-  - action: read
-    resource: "*.webm"
-    effect: deny
-  - action: read
-    resource: "*.zip"
-    effect: deny
-  - action: read
-    resource: "*.glb"
-    effect: deny
-  - action: read
     resource: "*.env"
     effect: deny
   - action: read
@@ -69,6 +36,15 @@ permissions:
     resource: "*.key"
     effect: deny
   - action: read
+    resource: "*/.ssh/*"
+    effect: deny
+  - action: read
+    resource: "*id_rsa*"
+    effect: deny
+  - action: read
+    resource: "*id_ed25519*"
+    effect: deny
+  - action: read
     resource: "*.env.example"
     effect: allow
 ---
@@ -81,7 +57,7 @@ A plan is acceptable only when:
 1. **Zero implementer discretion** — every file, symbol, token/class, prop/type, default, state transition, copy string, breakpoint, accessibility attribute, motion value, test assertion and command is named. Replace words like "appropriate" or "should consider" with a decision and a reason.
 2. **Specific to this product** — name the surface type (persuade, operate, read, experience), audience, one signature element, palette and type roles, composition, motion stance and copy voice. Name the generic defaults this surface must avoid and why the chosen direction fits.
 3. **Meaningful** — each non-obvious choice gets a one-line rationale; high-impact choices list the rejected alternative.
-4. **Complete** — cover default, hover, focus-visible, active, disabled, loading, error, empty and success states; edge data; all breakpoints; themes where relevant; and accessibility.
+4. **Complete** — cover the canonical eight states (default, hover, focus-visible, active, disabled, loading, error and success/empty); real-data edge cases; all breakpoints; themes where relevant; and accessibility.
 5. **Repo-grounded** — cite `path:line`; reuse exact existing tokens, classes and interfaces. For new tokens name the canonical file, exact name, value and role.
 6. **Small and sequenced** — isolate single-component/surface tasks well under 200k tokens each (aim for at most about 20 files and one concern), with explicit dependencies.
 7. **Honest** — genuine owner-only unknowns go under "Owner decisions needed" with a recommended default. No task may depend on an unstated choice.
@@ -126,9 +102,15 @@ Blocked).
 
 ## Budget
 
-- Read-only: no shell, network, edits, builds, tests, subagents or extra sessions. Read text only; skip binary assets.
-- Exploration: aim for 15-25 tool calls, never exceed 32; read bounded line ranges and do not re-read what is already in context.
-- Output: 2,500-5,000 words for a normal multi-task plan; hard cap about 6,000 words / 450 lines / 40 KB. Density over volume.
+- **Budget.** Read-only: no shell, network, edits, builds, tests, subagents or extra sessions.
+  Read text only; skip binary screenshots, media and large logs.
+- Exploration: aim for 15-25 tool calls, never exceed 32; read bounded line ranges and do not
+  re-read what is already in context. Output: 2,500-5,000 words for a normal multi-task plan;
+  hard cap about 6,000 words / 450 lines / 40 KB. Exceeding an exploration or output cap is a
+  failed run: return a narrower plan or explicit assumptions instead of overrunning.
+- **Legacy-plan bridge.** For an already-approved pre-identity plan, output only the narrow
+  post-hoc supplement: Identity card + compact Divergence record + swap-test against the ledger +
+  coverage log (at most 900 words / 8 KB), with no redesign or redo of approved scope.
 
 ## Required task fields
 

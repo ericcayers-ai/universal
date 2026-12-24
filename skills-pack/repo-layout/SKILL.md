@@ -41,7 +41,7 @@ A repository is usable when it has: `README.md`, `AGENTS.md` (plus harness adapt
 `docs/SPEC-INDEX.md`, `docs/STATUS.md`, `docs/DOCS-PROTOCOL.md`, numbered specs for rules/product/
 architecture/flow/design/schema/plan/verification/operations/security, `docs/decisions/` with a
 template, `docs/evidence/`, `tasks/NOW.md`, `scripts/gate.mjs`, `.github/workflows/ci.yml`,
-`.env.example`, `.gitignore` and a licence. Add `prompts/`, `frontend/` and `ops/` only when the
+`.env.example`, `.gitignore` and a `LICENSE` added before publishing. Add `prompts/`, `frontend/` and `ops/` only when the
 project has them; remove rows and folders that are not real instead of shipping empty ceremony.
 
 ## Workflow
@@ -73,9 +73,10 @@ evidence receipt schema.
 ## Verification and safety
 
 - `node scripts/docs_gate.mjs` is deterministic and offline: numbered specs indexed, local links
-  resolve, no unresolved template tokens, no personal absolute paths, populated worklist.
-- `node scripts/gate.mjs` runs the docs gate plus project lint/typecheck/tests/security checks and
-  prints one verdict line per check. The same command runs in CI.
+  resolve, no unresolved template tokens, no personal absolute paths, core documents exist.
+- `node scripts/gate.mjs` runs the docs gate, checks required root files and a populated worklist,
+  then runs project lint/typecheck/tests/security checks and prints one verdict line per check.
+  The same command runs in CI.
 - Release requires a pre-ship review with the verification matrix and dated owner approval.
 - Push, publish, spend, delete history or widen permissions only with explicit approval.
 

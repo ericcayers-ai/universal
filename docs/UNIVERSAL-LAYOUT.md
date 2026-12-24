@@ -26,8 +26,18 @@ only, never secrets).
 
 `init` writes `README.md`, `AGENTS.md`, `STATE.md`, `HANDOFF.md` and `tasks/NOW.md` from
 `blueprints/workspace/`, copies the eight role files and `agents.roster.json` into `agents/`,
-copies `skills-pack/repo-layout/` into `skills/repo-layout/` and records `workspace.json`
-(profile, layout version, creation timestamp). Existing files are never overwritten.
+copies `skills-pack/repo-layout/` into `skills/repo-layout/`, writes optional-extension guides and
+disabled, secret-free slot templates into `mcp/` (`README.md`, `servers.example.json`) and
+`plugins/` (`README.md`), and records `workspace.json` (profile, layout version, creation
+timestamp). Existing files are never overwritten.
+
+## Optional plugins and tool servers
+
+No plugins or MCP/tool servers beyond the generalized model-fallback plugin are bundled or enabled.
+The workspace `mcp/` and `plugins/` directories document candidate categories (for example a
+codebase knowledge/memory graph, browser inspection, docs lookup, issue tracker, read-only database
+inspection, observability) and the evaluation/safety checklist; the installer considers them with
+the owner instead of auto-installing. See [EXTENSIONS.md](EXTENSIONS.md) for the generalized guide.
 
 ## Excluded from the public repository
 

@@ -56,7 +56,7 @@ delivered to projects by `universal repo init`.
 
 | Change | Minimum proof |
 |---|---|
-| Docs or playbooks only | `npm run gate` (links, placeholders, secrets, personal paths, citations), `docs_drift` included |
+| Docs or playbooks only | `npm run gate` (links, placeholders, secrets, personal paths, roster/directive checks, citations, manifest sync) |
 | CLI / src / connector / fallback | `npm test` + `npm run verify` + CLI smoke in a temp directory |
 | Roster or agent role file | `npm test` (roster parity) + `npm run verify` + connect dry-run showing the roster |
 | Template / blueprint | `npm test` + repo scaffold in temp dir + generated `scripts/gate.mjs` passes |

@@ -10,8 +10,9 @@ depends on a specific model vendor, personal path or third-party skill pack.
 | `AGENTS.md` | Generalized global preferences; copied to the harness config directory when missing. |
 | `opencode.template.json` | Safe default config: permissions, secret-file denies, compaction, subagent depth. No model pins. |
 | `agents/` | Eight role definitions: `architect`, `checker`, `code-reviewer`, `evidence-auditor`, `frontend-planner`, `oracle`, `researcher`, `worker`. |
-| `plugins/model-fallback.ts` | OpenCode plugin hook: provider fallback on availability failures and subagent model inheritance. |
-| `plugins/model-fallback-core.mjs` | Pure planner shared with the CLI and tests. |
+| `plugins/model-fallback.ts` | OpenCode plugin entry: loads/validates config and attaches runtime hooks |
+| `plugins/model-fallback-runtime.mjs` | Plain ESM hook runtime (mockable/testable) for availability fallback and subagent model inheritance |
+| `plugins/model-fallback-core.mjs` | Pure planner shared by plugin, CLI and tests |
 | `model-fallback.json` | Starter route configuration; replace provider ids with the provider ids in your OpenCode config. |
 
 ## Agent roster
