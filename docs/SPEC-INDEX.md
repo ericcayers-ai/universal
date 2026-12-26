@@ -1,0 +1,45 @@
+# Specification index
+
+Which document owns which fact in this repository. When two documents disagree, the owner listed
+here wins and the other is a defect to fix the same day.
+
+| Document | Owns |
+|---|---|
+| [README.md](../README.md) | Entry point, overview, quick start, positioning |
+| [AGENTS.md](../AGENTS.md) | Agent instructions for this repo, balanced self-governance rules |
+| [SELF-GOVERNANCE.md](SELF-GOVERNANCE.md) | Lightweight default vs when a playbook is warranted |
+| [STATUS.md](STATUS.md) | Fixed, safety, provisional and open decisions |
+| [DOCS-PROTOCOL.md](DOCS-PROTOCOL.md) | Document types, certainty classes, evidence receipts |
+| [VERIFICATION.md](VERIFICATION.md) | Gate commands, verification layers, release proof |
+| [TECHNICAL-ARCHITECTURE.md](TECHNICAL-ARCHITECTURE.md) | Module boundaries, data flow, invariants of the toolkit |
+| [CLI.md](CLI.md) | CLI commands, flags, exit codes |
+| [UNIVERSAL-LAYOUT.md](UNIVERSAL-LAYOUT.md) | Curated workspace layout and exclusion rationale |
+| [REPO-LAYOUT.md](REPO-LAYOUT.md) | Full repository blueprint and the original repo-layout skill |
+| [HARNESS-ADAPTERS.md](HARNESS-ADAPTERS.md) | Harness detection, support levels, connector plan/apply rules |
+| [AGENT-ROSTER.md](AGENT-ROSTER.md) | Canonical subagent roster and how every harness discovers roles |
+| [MODEL-ROUTING.md](MODEL-ROUTING.md) | Fallback config schema, planner rules, plugin behavior |
+| [OPENCODE-PROFILE.md](OPENCODE-PROFILE.md) | Portable OpenCode preferences, config template, role definitions |
+| [EXTENSIONS.md](EXTENSIONS.md) | Optional plugins and MCP/tool-server spaces, candidate categories, approval and safety checklist |
+| [PLAYBOOKS.md](PLAYBOOKS.md) | Generalized playbooks: scope, stages, sourced material |
+| [PLAN-QUALITY-CONTRACT.md](PLAN-QUALITY-CONTRACT.md) | Full-redo/first-run frontend plan detail floor, task-spec JSON schema, live-spec SHA-256 check |
+| [PUBLIC-RELEASE.md](PUBLIC-RELEASE.md) | Public-release readiness, hygiene, licence, publish gate |
+| [WORKSPACE-PROVENANCE.md](WORKSPACE-PROVENANCE.md) | What was generalized from the live workspace, drift notes, resync audit |
+| [research/](research/) | Dated external research briefs with primary citations |
+| [decisions/](decisions/) | Append-only architecture decision records |
+| [evidence/](evidence/) | Gate and review receipts |
+| [templates/](templates/) | Reusable deliverable templates |
+| [../tasks/NOW.md](../tasks/NOW.md) | Live worklist and command receipts |
+| [../playbooks/](../playbooks/) | Generalized operating playbooks and templates |
+| [../profiles/](../profiles/) | Portable harness profiles (preferences, roles, roster, fallback) |
+| [../layout/](../layout/) | Machine-readable layout manifests (SSOT for CLI and docs) |
+| [../blueprints/](../blueprints/) | Generated workspace and repository scaffold templates |
+| [../skills-pack/repo-layout/](../skills-pack/repo-layout/SKILL.md) | Original generalized repository-layout skill |
+| [../scripts/public-gate.mjs](../scripts/public-gate.mjs) | Public hygiene, licence, secret and consistency gate |
+| [../scripts/plan-gate.mjs](../scripts/plan-gate.mjs) | Deterministic frontend plan-quality and task-spec JSON gate |
+| [../scripts/verify.mjs](../scripts/verify.mjs) | Full verification runner |
+
+## Conflict rule
+
+The more specific owner wins for its own value. Safety commitments in `STATUS.md` beat
+convenience. The layout manifests beat prose when they disagree about what is shipped, and the
+disagreement is fixed the same day.

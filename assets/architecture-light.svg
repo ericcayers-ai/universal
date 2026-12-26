@@ -1,0 +1,83 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 404" width="1200" height="404" role="img" aria-label="Universal data flow from SSOT sources through the zero-dependency CLI to safe targets and deterministic gates">
+  <rect width="1200" height="404" fill="#F2F1EC"/>
+  <line x1="0" y1="0.5" x2="1200" y2="0.5" stroke="#C8C7C0" stroke-width="1"/>
+  <line x1="0" y1="403.5" x2="1200" y2="403.5" stroke="#C8C7C0" stroke-width="1"/>
+
+  <!-- Four open typographic columns -->
+  <text x="48" y="54" font-family="'Helvetica Neue', Helvetica, 'Segoe UI', Arial, sans-serif" font-size="14" font-weight="700" letter-spacing="-0.01em" fill="#141413">Sources (single source of truth)</text>
+  <line x1="48" y1="66" x2="272" y2="66" stroke="#141413" stroke-width="1.5"/>
+  <text x="48" y="90" font-family="'SFMono-Regular', 'Cascadia Mono', Menlo, Consolas, monospace" font-size="12.2" fill="#141413">layout/*.manifest.json</text>
+  <text x="48" y="106" font-family="'Helvetica Neue', Helvetica, 'Segoe UI', Arial, sans-serif" font-size="11.5" fill="#4E4D49">Workspace entries and exclusions</text>
+  <text x="48" y="132" font-family="'SFMono-Regular', 'Cascadia Mono', Menlo, Consolas, monospace" font-size="12.2" fill="#141413">profiles/opencode/</text>
+  <text x="48" y="148" font-family="'Helvetica Neue', Helvetica, 'Segoe UI', Arial, sans-serif" font-size="11.5" fill="#4E4D49">Rules, 8 roles, roster, fallback</text>
+  <text x="48" y="174" font-family="'SFMono-Regular', 'Cascadia Mono', Menlo, Consolas, monospace" font-size="12.2" fill="#141413">blueprints/workspace/</text>
+  <text x="48" y="190" font-family="'Helvetica Neue', Helvetica, 'Segoe UI', Arial, sans-serif" font-size="11.5" fill="#4E4D49">No-clobber workspace template</text>
+  <text x="48" y="216" font-family="'SFMono-Regular', 'Cascadia Mono', Menlo, Consolas, monospace" font-size="12.2" fill="#141413">blueprints/repo/</text>
+  <text x="48" y="232" font-family="'Helvetica Neue', Helvetica, 'Segoe UI', Arial, sans-serif" font-size="11.5" fill="#4E4D49">61-file repo scaffold and gates</text>
+  <text x="48" y="258" font-family="'SFMono-Regular', 'Cascadia Mono', Menlo, Consolas, monospace" font-size="12.2" fill="#141413">skills-pack/repo-layout/</text>
+  <text x="48" y="274" font-family="'Helvetica Neue', Helvetica, 'Segoe UI', Arial, sans-serif" font-size="11.5" fill="#4E4D49">Original generalized skill</text>
+  <text x="48" y="300" font-family="'SFMono-Regular', 'Cascadia Mono', Menlo, Consolas, monospace" font-size="12.2" fill="#141413">playbooks/ and docs/</text>
+  <text x="48" y="316" font-family="'Helvetica Neue', Helvetica, 'Segoe UI', Arial, sans-serif" font-size="11.5" fill="#4E4D49">Handbooks and plan-quality floor</text>
+
+  <text x="348" y="54" font-family="'Helvetica Neue', Helvetica, 'Segoe UI', Arial, sans-serif" font-size="14" font-weight="700" letter-spacing="-0.01em" fill="#C82323">Zero-dependency CLI</text>
+  <line x1="348" y1="66" x2="572" y2="66" stroke="#C82323" stroke-width="1.5"/>
+  <text x="348" y="90" font-family="'SFMono-Regular', 'Cascadia Mono', Menlo, Consolas, monospace" font-size="12.2" fill="#141413">doctor / detect</text>
+  <text x="348" y="106" font-family="'Helvetica Neue', Helvetica, 'Segoe UI', Arial, sans-serif" font-size="11.5" fill="#4E4D49">Read-only environment audit</text>
+  <text x="348" y="132" font-family="'SFMono-Regular', 'Cascadia Mono', Menlo, Consolas, monospace" font-size="12.2" fill="#141413">agents / layout</text>
+  <text x="348" y="148" font-family="'Helvetica Neue', Helvetica, 'Segoe UI', Arial, sans-serif" font-size="11.5" fill="#4E4D49">Expose roster and manifest</text>
+  <text x="348" y="174" font-family="'SFMono-Regular', 'Cascadia Mono', Menlo, Consolas, monospace" font-size="12.2" fill="#141413">init</text>
+  <text x="348" y="190" font-family="'Helvetica Neue', Helvetica, 'Segoe UI', Arial, sans-serif" font-size="11.5" fill="#4E4D49">Seed portable workspace</text>
+  <text x="348" y="216" font-family="'SFMono-Regular', 'Cascadia Mono', Menlo, Consolas, monospace" font-size="12.2" fill="#141413">harness connect</text>
+  <text x="348" y="232" font-family="'Helvetica Neue', Helvetica, 'Segoe UI', Arial, sans-serif" font-size="11.5" fill="#4E4D49">Dry-run default, --apply writes</text>
+  <text x="348" y="258" font-family="'SFMono-Regular', 'Cascadia Mono', Menlo, Consolas, monospace" font-size="12.2" fill="#141413">repo init / verify</text>
+  <text x="348" y="274" font-family="'Helvetica Neue', Helvetica, 'Segoe UI', Arial, sans-serif" font-size="11.5" fill="#4E4D49">Scaffold empty dirs, check rules</text>
+  <text x="348" y="300" font-family="'SFMono-Regular', 'Cascadia Mono', Menlo, Consolas, monospace" font-size="12.2" fill="#141413">fallback validate / plan</text>
+  <text x="348" y="316" font-family="'Helvetica Neue', Helvetica, 'Segoe UI', Arial, sans-serif" font-size="11.5" fill="#4E4D49">Test routes offline</text>
+
+  <text x="648" y="54" font-family="'Helvetica Neue', Helvetica, 'Segoe UI', Arial, sans-serif" font-size="14" font-weight="700" letter-spacing="-0.01em" fill="#141413">Safe targets</text>
+  <line x1="648" y1="66" x2="872" y2="66" stroke="#141413" stroke-width="1.5"/>
+  <text x="648" y="90" font-family="'SFMono-Regular', 'Cascadia Mono', Menlo, Consolas, monospace" font-size="12.2" fill="#141413">Portable workspace</text>
+  <text x="648" y="106" font-family="'Helvetica Neue', Helvetica, 'Segoe UI', Arial, sans-serif" font-size="11.5" fill="#4E4D49">AGENTS, identity, mcp, plugins</text>
+  <text x="648" y="132" font-family="'SFMono-Regular', 'Cascadia Mono', Menlo, Consolas, monospace" font-size="12.2" fill="#141413">Scaffolded repository</text>
+  <text x="648" y="148" font-family="'Helvetica Neue', Helvetica, 'Segoe UI', Arial, sans-serif" font-size="11.5" fill="#4E4D49">Specs 00-17, ADRs, own gates</text>
+  <text x="648" y="174" font-family="'SFMono-Regular', 'Cascadia Mono', Menlo, Consolas, monospace" font-size="12.2" fill="#141413">OpenCode (full profile)</text>
+  <text x="648" y="190" font-family="'Helvetica Neue', Helvetica, 'Segoe UI', Arial, sans-serif" font-size="11.5" fill="#4E4D49">Roles, roster, fallback plugin</text>
+  <text x="648" y="216" font-family="'SFMono-Regular', 'Cascadia Mono', Menlo, Consolas, monospace" font-size="12.2" fill="#141413">Claude Code and Codex</text>
+  <text x="648" y="232" font-family="'Helvetica Neue', Helvetica, 'Segoe UI', Arial, sans-serif" font-size="11.5" fill="#4E4D49">Instruction adapter + roster</text>
+  <text x="648" y="258" font-family="'SFMono-Regular', 'Cascadia Mono', Menlo, Consolas, monospace" font-size="12.2" fill="#141413">Cursor and Continue</text>
+  <text x="648" y="274" font-family="'Helvetica Neue', Helvetica, 'Segoe UI', Arial, sans-serif" font-size="11.5" fill="#4E4D49">Instruction adapter + roster</text>
+  <text x="648" y="300" font-family="'SFMono-Regular', 'Cascadia Mono', Menlo, Consolas, monospace" font-size="12.2" fill="#141413">Gemini/Antigravity, Windsurf</text>
+  <text x="648" y="316" font-family="'Helvetica Neue', Helvetica, 'Segoe UI', Arial, sans-serif" font-size="11.5" fill="#4E4D49">Instruction adapter + roster</text>
+
+  <text x="948" y="54" font-family="'Helvetica Neue', Helvetica, 'Segoe UI', Arial, sans-serif" font-size="14" font-weight="700" letter-spacing="-0.01em" fill="#141413">Verification gates</text>
+  <line x1="948" y1="66" x2="1152" y2="66" stroke="#141413" stroke-width="1.5"/>
+  <text x="948" y="90" font-family="'SFMono-Regular', 'Cascadia Mono', Menlo, Consolas, monospace" font-size="12.2" fill="#141413">npm test</text>
+  <text x="948" y="106" font-family="'Helvetica Neue', Helvetica, 'Segoe UI', Arial, sans-serif" font-size="11.5" fill="#4E4D49">68 unit, CLI and gate tests</text>
+  <text x="948" y="132" font-family="'SFMono-Regular', 'Cascadia Mono', Menlo, Consolas, monospace" font-size="12.2" fill="#141413">public-gate.mjs</text>
+  <text x="948" y="148" font-family="'Helvetica Neue', Helvetica, 'Segoe UI', Arial, sans-serif" font-size="11.5" fill="#4E4D49">Hygiene and hashed banned IDs</text>
+  <text x="948" y="174" font-family="'SFMono-Regular', 'Cascadia Mono', Menlo, Consolas, monospace" font-size="12.2" fill="#141413">plan-gate.mjs</text>
+  <text x="948" y="190" font-family="'Helvetica Neue', Helvetica, 'Segoe UI', Arial, sans-serif" font-size="11.5" fill="#4E4D49">Size floors and task-spec JSON</text>
+  <text x="948" y="216" font-family="'SFMono-Regular', 'Cascadia Mono', Menlo, Consolas, monospace" font-size="12.2" fill="#141413">verify.mjs</text>
+  <text x="948" y="232" font-family="'Helvetica Neue', Helvetica, 'Segoe UI', Arial, sans-serif" font-size="11.5" fill="#4E4D49">12 end-to-end smoke checks</text>
+  <text x="948" y="258" font-family="'SFMono-Regular', 'Cascadia Mono', Menlo, Consolas, monospace" font-size="12.2" fill="#141413">resync-audit.mjs</text>
+  <text x="948" y="274" font-family="'Helvetica Neue', Helvetica, 'Segoe UI', Arial, sans-serif" font-size="11.5" fill="#4E4D49">Read-only live drift report</text>
+  <text x="948" y="300" font-family="'SFMono-Regular', 'Cascadia Mono', Menlo, Consolas, monospace" font-size="12.2" fill="#141413">GitHub Actions</text>
+  <text x="948" y="316" font-family="'Helvetica Neue', Helvetica, 'Segoe UI', Arial, sans-serif" font-size="11.5" fill="#4E4D49">Node 20 and 22 on push/PR</text>
+
+  <!-- Minimal Vignelli-style horizontal flow spine between columns (one red active trunk) -->
+  <line x1="272" y1="66" x2="348" y2="66" stroke="#C82323" stroke-width="1.5"/>
+  <circle cx="272" cy="66" r="3" fill="#F2F1EC" stroke="#C82323" stroke-width="1.5"/>
+  <circle cx="348" cy="66" r="3" fill="#C82323"/>
+
+  <line x1="572" y1="66" x2="648" y2="66" stroke="#C82323" stroke-width="1.5"/>
+  <circle cx="572" cy="66" r="3" fill="#C82323"/>
+  <circle cx="648" cy="66" r="3" fill="#F2F1EC" stroke="#C82323" stroke-width="1.5"/>
+
+  <line x1="872" y1="66" x2="948" y2="66" stroke="#141413" stroke-width="1.5"/>
+  <circle cx="872" cy="66" r="3" fill="#141413"/>
+  <circle cx="948" cy="66" r="3" fill="#F2F1EC" stroke="#141413" stroke-width="1.5"/>
+
+  <!-- Bottom hairline caption (plain honest spec note) -->
+  <line x1="48" y1="350" x2="1152" y2="350" stroke="#C8C7C0" stroke-width="1"/>
+  <text x="48" y="378" font-family="'SFMono-Regular', 'Cascadia Mono', Menlo, Consolas, monospace" font-size="11.5" fill="#4E4D49"><tspan>Fig. 1</tspan><tspan dx="16">Data flow from local manifests to safe outputs and offline verification. No runtime dependencies, no network calls.</tspan></text>
+</svg>

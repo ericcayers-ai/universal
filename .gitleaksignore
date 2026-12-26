@@ -1,0 +1,2 @@
+# Local-only allow-list file for gitleaks. Add fingerprints only after confirming
+# a finding is a false positive. Keep this file empty by default.

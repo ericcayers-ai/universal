@@ -1,0 +1,22 @@
+{
+  "schemaVersion": 1,
+  "description": "Example model routing and budget configuration. Replace provider and model ids with your own.",
+  "defaultRoute": "default",
+  "routes": [
+    {
+      "id": "default",
+      "tiers": {
+        "fast": "provider-a/model-small",
+        "standard": "provider-a/model-main",
+        "strong": "provider-b/model-large"
+      },
+      "cooldownMs": 60000
+    }
+  ],
+  "budgets": {
+    "maxSteps": 40,
+    "maxWallClockMs": 600000,
+    "maxTokens": 200000,
+    "maxCostUsd": 2
+  }
+}

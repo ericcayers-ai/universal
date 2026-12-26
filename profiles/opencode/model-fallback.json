@@ -1,0 +1,15 @@
+{
+  "schemaVersion": 1,
+  "cooldownMs": 60000,
+  "routes": [
+    {
+      "id": "default",
+      "providers": ["primary", "secondary", "emergency"],
+      "defaultModels": {
+        "secondary": "example/model-a",
+        "emergency": "example/model-b"
+      }
+    }
+  ],
+  "inheritParentModelProviders": ["emergency"]
+}

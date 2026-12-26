@@ -1,0 +1,75 @@
+# Dependencies and package caches
+node_modules/
+.pnpm-store/
+.npm/
+.cache/
+.eslintcache
+.venv/
+venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# Build, coverage and release artifacts
+dist/
+build/
+coverage/
+target/
+playwright-report/
+test-results/
+*.tgz
+
+# Local secrets and keys (examples and templates stay tracked)
+.env
+.env.*
+!.env.example
+!.env.*.example
+*.pem
+*.key
+*.p12
+*.pfx
+*.jks
+id_rsa*
+id_ed25519*
+*auth.json
+*credentials*
+!*credentials*.example*
+*.secrets.*
+secrets/
+.private-denylist
+
+# Local databases and logs
+*.sqlite
+*.sqlite-*
+*.db
+*.log
+npm-debug.log*
+yarn-debug.log*
+pnpm-debug.log*
+
+# Local agent scratch, harness state and session data
+.handoff/
+.universal/
+.opencode/
+.claude/settings.local.json
+.cursor/
+session-progress/
+.tmp/
+tmp/
+
+# Editors and OS noise
+.vscode/*
+!.vscode/extensions.json
+.idea/
+*.swp
+*.swo
+*~
+.DS_Store
+Thumbs.db
+ehthumbs.db
+Desktop.ini
+*.tmp
+*.bak
+*.bak-*

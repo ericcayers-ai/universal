@@ -1,0 +1,58 @@
+{
+  "name": "universal-agent-workspace",
+  "version": "1.0.0",
+  "description": "Portable AI-agent workspace and repository toolkit: detect harnesses, connect profiles, scaffold agent-built repos, and verify them.",
+  "type": "module",
+  "license": "MIT",
+  "author": "Universal contributors",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/ericcayers-ai/universal.git"
+  },
+  "homepage": "https://github.com/ericcayers-ai/universal#readme",
+  "bugs": {
+    "url": "https://github.com/ericcayers-ai/universal/issues"
+  },
+  "private": false,
+  "bin": {
+    "universal": "bin/universal.mjs"
+  },
+  "files": [
+    "assets",
+    "bin",
+    "src",
+    "layout",
+    "blueprints",
+    "profiles",
+    "skills-pack",
+    "playbooks",
+    "docs",
+    "README.md",
+    "LICENSE",
+    "CHANGELOG.md",
+    "AGENTS.md",
+    "CLAUDE.md"
+  ],
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "test": "node scripts/run-tests.mjs",
+    "gate": "node scripts/public-gate.mjs",
+    "plan-gate": "node scripts/plan-gate.mjs",
+    "verify": "node scripts/verify.mjs",
+    "universal": "node bin/universal.mjs"
+  },
+  "keywords": [
+    "ai-agents",
+    "agent-workspace",
+    "coding-agents",
+    "harness",
+    "opencode",
+    "claude-code",
+    "codex",
+    "repository-layout",
+    "scaffold",
+    "model-fallback"
+  ]
+}

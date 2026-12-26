@@ -1,0 +1,15 @@
+# Starter evaluation config. Replace providers, prompts and assertions with real cases.
+description: "starter evaluation"
+
+prompts:
+  - "prompts/primary/example.txt"
+
+providers:
+  - "echo"
+
+tests:
+  - vars:
+      input: "example"
+    assert:
+      - type: not-contains
+        value: "TODO"
