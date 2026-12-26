@@ -1,4 +1,15 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="128" height="128" role="img" aria-label="Universal">
-  <rect width="128" height="128" fill="#141413"/>
-  <path d="M28.00 28.00 H52.00 V76.00 H76.00 V28.00 H100.00 V100.00 H28.00 Z" fill="#F2F1EC"/><rect x="54.40" y="28.00" width="19.20" height="28.80" fill="#E8524A"/>
+  <rect width="128" height="128" fill="#151513"/>
+  <polygon points="108.3,82.4 82.4,108.3 45.6,108.3 19.7,82.4 19.7,45.6 45.6,19.7 82.4,19.7 108.3,45.6" fill="none" stroke="#363632" stroke-width="2"/>
+  <line x1="64.0" y1="36.0" x2="64.0" y2="13.0" stroke="#63A9CA" stroke-width="6.5" stroke-linecap="square"/>
+  <line x1="83.8" y1="44.2" x2="95.1" y2="32.9" stroke="#E8524A" stroke-width="4.5" stroke-linecap="square"/>
+  <line x1="92.0" y1="64.0" x2="115.0" y2="64.0" stroke="#63A9CA" stroke-width="6.5" stroke-linecap="square"/>
+  <line x1="83.8" y1="83.8" x2="95.1" y2="95.1" stroke="#E4A83B" stroke-width="4.5" stroke-linecap="square"/>
+  <line x1="64.0" y1="92.0" x2="64.0" y2="115.0" stroke="#E4A83B" stroke-width="6.5" stroke-linecap="square"/>
+  <line x1="44.2" y1="83.8" x2="32.9" y2="95.1" stroke="#63A9CA" stroke-width="4.5" stroke-linecap="square"/>
+  <line x1="36.0" y1="64.0" x2="13.0" y2="64.0" stroke="#E4A83B" stroke-width="6.5" stroke-linecap="square"/>
+  <line x1="44.2" y1="44.2" x2="32.9" y2="32.9" stroke="#E8524A" stroke-width="4.5" stroke-linecap="square"/>
+  <polygon points="91.7,75.5 75.5,91.7 52.5,91.7 36.3,75.5 36.3,52.5 52.5,36.3 75.5,36.3 91.7,52.5" fill="#F2F0EA"/>
+  <path d="M48 48H57V70H71V48H80V80H48Z" fill="#151513"/>
+  <rect x="59" y="48" width="10" height="15" fill="#E8524A"/>
 </svg>
