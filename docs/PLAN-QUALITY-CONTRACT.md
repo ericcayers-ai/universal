@@ -41,7 +41,9 @@ the JSON file must agree on task ids and any referenced `T<n>.AC<m>` acceptance 
 ## 3. Required 10-section plan spine
 
 1. **Decision summary** (surface classification, scope, chosen direction, rejected defaults)
-2. **Identity card, divergence record and swap test** (5-10 candidate directions, scores, skeptic
+2. **Identity card, divergence record and swap test** (5-10 candidate directions spanning `>= 4`
+   distinct visual movements from [STYLE-MOVEMENTS.md](STYLE-MOVEMENTS.md) — never defaulting to
+   Swiss/brutalist/minimal monochrome/dark-instrument unless the subject earns it — scores, skeptic
    critique, `>= 4` of 6 axes distinct vs every locked entry in the workspace identity ledger, or
    `ledger: absent` + owner follow-up)
 3. **Whole-file playbook coverage log** (live spec path, bytes, lines, SHA-256, read ranges `1..EOF`,

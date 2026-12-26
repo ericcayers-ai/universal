@@ -139,7 +139,11 @@ These directives bind the orchestrator and every stage worker and layer on top o
   interchangeable. Every planning run for a frontend task reads the cross-project identity ledger
   and the repository's `DESIGN.md`/`PRODUCT.md`, then runs the divergent-convergent creative
   protocol before locking design: strip generic/AI-slop defaults from first principles; generate
-  5-10 genuinely different candidate directions including at least one cross-domain analogy or
+  5-10 genuinely different candidate directions spanning at least 4 distinct visual movements
+  (never defaulting to Swiss, brutalist, minimal monochrome or dark-instrument styling unless the
+  subject earns it; explore warm tactile craft, expressive chromatic/playful, organic/natural,
+  cinematic/atmospheric, retro/hardware, illustrated/editorial, spatial/3D and modernist/geometric
+  families alike), including at least one cross-domain analogy or
   bisociation, one inversion of the worst-UX, one constraint-driven option and one hybrid; score
   branches on subject truth, distinctness, anti-slop distance, usability/accessibility and
   buildability; adversarially critique the winner; commit an identity card, a compact divergence

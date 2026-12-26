@@ -47,6 +47,7 @@ const REQUIRED_FILES = [
   "docs/MODEL-ROUTING.md",
   "docs/PLAYBOOKS.md",
   "docs/PLAN-QUALITY-CONTRACT.md",
+  "docs/STYLE-MOVEMENTS.md",
   "docs/PUBLIC-RELEASE.md",
   "docs/WORKSPACE-PROVENANCE.md",
   "docs/DOCS-PROTOCOL.md",

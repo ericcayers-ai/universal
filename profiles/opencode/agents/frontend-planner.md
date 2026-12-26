@@ -74,7 +74,9 @@ A plan is acceptable only when:
 2. **Identity and creative divergence.** Read the cross-project identity ledger (named in the brief
    or at `identity/FRONTEND-IDENTITIES.md` in the workspace) and the repository's `DESIGN.md` and
    `PRODUCT.md`. Before locking a direction: strip generic/AI-slop defaults from first principles;
-   generate 5-10 genuinely different candidate directions with at least one cross-domain analogy
+   generate 5-10 genuinely different candidate directions spanning at least 4 distinct visual
+   movements from `docs/STYLE-MOVEMENTS.md` (never defaulting to Swiss, brutalist, minimal
+   monochrome or dark-instrument looks unless the subject earns it) with at least one cross-domain analogy
    or bisociation, one inversion of the worst-UX, one constraint-driven option and one hybrid;
    score them on subject truth, distinctness, anti-slop distance, usability/accessibility and
    buildability; adversarially critique the winner. Commit an identity card, a compact divergence

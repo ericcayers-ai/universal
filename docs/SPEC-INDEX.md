@@ -22,6 +22,7 @@ here wins and the other is a defect to fix the same day.
 | [EXTENSIONS.md](EXTENSIONS.md) | Optional plugins and MCP/tool-server spaces, candidate categories, approval and safety checklist |
 | [PLAYBOOKS.md](PLAYBOOKS.md) | Generalized playbooks: scope, stages, sourced material |
 | [PLAN-QUALITY-CONTRACT.md](PLAN-QUALITY-CONTRACT.md) | Full-redo/first-run frontend plan detail floor, task-spec JSON schema, live-spec SHA-256 check |
+| [STYLE-MOVEMENTS.md](STYLE-MOVEMENTS.md) | 16-movement creative style library and anti-monoculture rotation rules |
 | [PUBLIC-RELEASE.md](PUBLIC-RELEASE.md) | Public-release readiness, hygiene, licence, publish gate |
 | [WORKSPACE-PROVENANCE.md](WORKSPACE-PROVENANCE.md) | What was generalized from the live workspace, drift notes, resync audit |
 | [research/](research/) | Dated external research briefs with primary citations |
