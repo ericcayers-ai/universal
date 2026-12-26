@@ -19,4 +19,4 @@ licence terms). Internal choices belong in numbered domain specs and ADRs.
 
 - [How each constraint is checked or recorded.]
 
-See [compliance/rules-matrix.md](compliance/README.md) if a formal matrix is needed.
+See [compliance/README.md](compliance/README.md) if a formal matrix is needed.

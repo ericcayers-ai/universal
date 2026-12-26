@@ -12,19 +12,34 @@ collapse into Swiss/brutalist/minimal monochrome or dark-instrument defaults by 
 3. **Rotate across consecutive projects.** Check the last 3 locked records in
    `identity/FRONTEND-IDENTITIES.md`; do not reuse the same movement back-to-back unless the user explicitly
    asks for a series or sibling product.
-4. **Every movement still obeys the Anti-Slop Floor.** Purple/indigo AI gradients, neon-glow dark
-   SaaS, acid-green-on-black, symmetric 3-column icon-in-circle grids, emoji bullets, fake OS/browser
-   chrome, middle-dot meta strings, invented metrics and skipped render verification remain banned in
-   every movement.
-5. **Contrast and performance stay non-negotiable.** Verify WCAG AA+ (`>= 4.5:1` body, `>= 3:1` large
-   text/UI) for every custom palette and respect `prefers-reduced-motion: reduce`.
+4. **Every movement still obeys the Anti-Slop Floor.** Unmotivated AI gradients, neon-glow dark
+   SaaS defaults, acid-green-on-black, symmetric 3-column icon-in-circle grids, decorative corner
+   L-brackets/fake viewfinder ticks, empty dashed gallery placeholder boxes, unstyled emoji bullets,
+   fake OS/browser chrome, invented metrics and skipped render verification remain banned in every
+   movement. Intentional editorial or domain choices explicitly requested by the user or brief
+   (compact metadata separators, monospace specs, editorial italic contrast, brand gradients) are
+   not slop.
+5. **Contrast, accessibility, and performance stay non-negotiable.** Verify WCAG AA+ (`>= 4.5:1`
+   body, `>= 3:1` large text/UI) for every custom palette, check `forced-colors` / high-contrast
+   legibility where relevant, protect text over imagery or interactive canvases with multi-stop
+   scrims tested at narrow mobile widths, and respect `prefers-reduced-motion: reduce`.
+6. **Respect declined or raw assets.** Never reuse a declined hero photo, insert unrequested stock
+   imagery, or embed unedited raw user assets marked "inspiration only." When imagery is deferred
+   or forbidden, build an honest domain-native artifact (palette/material study, interactive canvas,
+   diagram, or strong typography) rather than empty dashed boxes.
+7. **Visual calm and no unrequested gimmicks.** Overcrowded text, stacked hint sentences, badge
+   piles and busy toolbars read as AI slop in every movement. Use short 1–2 word labels, tuck
+   secondary controls behind progressive disclosure, stick strictly to requested navigation tabs,
+   and leave out unrequested clocks, decorative sliders or ornamental spinning icons. On showcase
+   sites where expressive motion is explicitly requested, choreograph intentional compositor-only
+   motion with reduced-motion fallbacks instead of flattening everything to static.
 
 ---
 
 ## 1. Warm Tactile Craft & Studio Ceramics
 - **Thesis:** Handmade physicality: unbleached linen, glazed stoneware, stamped paper, warm daylight.
 - **Palette posture:** Warm stone/oat/chalk grounds, muted clay/sage/indigo-dyed/umber accents (avoid
-  default `#F4F1EA` + `#D97757` assistant cream+terracotta!).
+  falling back to cliché assistant warm-cream + clay SaaS defaults).
 - **Type logic:** Humanist serif paired with soft neo-grotesque or clean rounded sans; generous line-height.
 - **Layout & rhythm:** Asymmetric editorial spreads, stitched dividers, layered material overlaps,
   generous breathing room.
@@ -61,12 +76,12 @@ collapse into Swiss/brutalist/minimal monochrome or dark-instrument defaults by 
   generous pill geometry (used purposefully, not slop).
 - **Palette posture:** Warm pastel-neutral grounds with cheerful saturated toy-paint accents (coral,
   sky, leaf, butter, plum) — never flat grey SaaS.
-- **Type logic:** Friendly geometric/rounded grotesk (`Plus Jakarta Sans`, `PP Mori`, `Aeonik`) with
-  playful display scale.
+- **Type logic:** Friendly geometric or rounded sans (open-licence families or platform-native
+  rounded UI faces) with playful display scale.
 - **Layout & rhythm:** Floating object focal point, asymmetric card clusters with tactile depth,
   conversational micro-flows.
-- **Craft primitives:** Matte 3D renders/R3F clay objects, bouncy damped springs (`motion/react`),
-  subtle tactile press compression, optional muted micro-audio.
+- **Craft primitives:** Matte 3D renders or clay objects, damped spring transitions, subtle tactile
+  press compression, optional muted micro-audio.
 - **Best fit:** Language learning, habits, games, onboarding, creative toys, family tools.
 - **Slop trap:** Clipart 3D blob packs floating randomly over a purple gradient hero.
 
@@ -130,8 +145,8 @@ collapse into Swiss/brutalist/minimal monochrome or dark-instrument defaults by 
 - **Type logic:** Warm serif or expressive humanist sans with handwritten/annotated accents used sparingly.
 - **Layout & rhythm:** Scrapbook/field-note flow, callout arrows pointing at real UI/diagrams,
   margin doodles kept purposeful.
-- **Craft primitives:** Rough.js / Rough Notation highlights, SVG ink strokes, duotone risograph
-  illustrations, drawn connectors.
+- **Craft primitives:** Hand-drawn annotation highlights, expressive SVG ink strokes, duotone
+  risograph illustrations, drawn connectors.
 - **Best fit:** Education, note-taking, brainstorming, indie tools, personal portfolios, explainers.
 - **Slop trap:** Messy cartoon doodles cluttering forms or reducing readability below WCAG AA.
 
@@ -156,8 +171,8 @@ collapse into Swiss/brutalist/minimal monochrome or dark-instrument defaults by 
 - **Type logic:** Compact high-legibility HUD grotesque + tabular numerals for telemetry/coordinates.
 - **Layout & rhythm:** Full-bleed `100dvh` stage, floating edge panels, keyboard/orbit shortcuts,
   progressive inspector drawers.
-- **Craft primitives:** Three.js / R3F / WebGL2 / Paper Shaders / Gaussian splats / procedural GLSL,
-  strict frame-budget discipline, `render-verify` numeric checks.
+- **Craft primitives:** Real-time GPU canvases (WebGL/WebGPU/native shaders, splats, or procedural
+  fields), strict frame-budget discipline, numeric plus visual render checks.
 - **Best fit:** 3D reconstruction, geospatial, simulations, music visualizers, generative art.
 - **Slop trap:** Heavy burning-laptop particle heroes with zero interaction or fallback when WebGL fails.
 
@@ -168,7 +183,7 @@ collapse into Swiss/brutalist/minimal monochrome or dark-instrument defaults by 
   with restrained semantic gain/loss/alert colours always paired with text/signs.
 - **Type logic:** Crisp condensed/compact UI sans + strict `tabular-nums` monospace for data columns.
 - **Layout & rhythm:** Persistent slim rail/top strip, split panes, sortable virtualized tables,
-  command palette (`cmdk`), zero wasted hero banners.
+  quick command palette, zero wasted hero banners.
 - **Craft primitives:** Dense sparklines, uncertainty bands, timeline bookmarks, crisp keyboard
   shortcuts, instant optimistic feedback.
 - **Best fit:** Finance/trading, flight/price scanners, observability, IDEs, ops desks, data tools.
@@ -181,8 +196,9 @@ collapse into Swiss/brutalist/minimal monochrome or dark-instrument defaults by 
 - **Type logic:** One disciplined grotesque family across sharp scale jumps; optional clean mono for data.
 - **Layout & rhythm:** Visible modular grid, bold asymmetrical splits, straight baseline rules, zero
   decorative clutter.
-- **Craft primitives:** Custom geometric SVG marks, crisp Vignelli-style flat schematics, bold poster
-  colour blocks.
+- **Craft primitives:** Custom geometric SVG marks, crisp flat schematics, bold poster colour
+  blocks (a legitimate fit for design systems and developer tooling, never a fallback for other
+  subjects).
 - **Best fit:** Developer CLIs, standards, architectural firms, design systems, documentation hubs.
 - **Slop trap:** Reaching for Swiss/black-white-red on every unrelated consumer, game or creative app.
 
@@ -213,8 +229,8 @@ collapse into Swiss/brutalist/minimal monochrome or dark-instrument defaults by 
 - **Type logic:** Crisp serif or condensed utility sans + monospace coordinates, dates and ratings.
 - **Layout & rhythm:** Route/itinerary strips, topographic/contour backdrops on hero/map plates only,
   compact ticket/pass summaries, expandable field notes.
-- **Craft primitives:** MapLibre/Protomaps, SVG elevation/route contours, perforated ticket accents
-  (used once per project!), honest distance/time/cost readouts.
+- **Craft primitives:** Vector map layers or open cartographic tiles, SVG elevation/route contours,
+  restrained ticket/pass accents, honest distance/time/cost readouts.
 - **Best fit:** Travel, hiking, transit, outdoor planning, local guides, location/geospatial apps.
 - **Slop trap:** Reusing the same route-ticket look on unrelated dashboards or non-geographic apps.
 
@@ -222,8 +238,9 @@ collapse into Swiss/brutalist/minimal monochrome or dark-instrument defaults by 
 
 ## Using this library in every planning run
 
-1. Read `identity/FRONTEND-IDENTITIES.md` and list the movements used by the **last 3 locked projects** (plus
-   every locked project's full 6 axes).
+1. Read `identity/FRONTEND-IDENTITIES.md` (if absent, record `ledger: absent` and proceed from
+   first principles) and list the movements used by the **last 3 locked projects** (plus every
+   locked project's full 6 axes).
 2. In your divergence step, draft **5–10 candidate directions spanning at least 4 different
    movements** above (not 4 shades of minimalism or Swiss!).
 3. Run the **competitor-name swap test** AND score each candidate on subject truth, movement freshness

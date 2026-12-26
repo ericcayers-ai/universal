@@ -1,4 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 412" width="1200" height="412" role="img" aria-label="Universal data flow from SSOT sources through the zero-dependency CLI to safe targets and verification gates">
+  <title>Universal architecture data flow</title>
+  <desc>Four-column diagram showing SSOT manifests and blueprints flowing through the zero-dependency CLI into safe workspace/harness targets and offline verification gates.</desc>
   <rect width="1200" height="412" fill="#F2F0EA"/>
   <line x1="0" y1="0.5" x2="1200" y2="0.5" stroke="#C8C6BE" stroke-width="1"/>
   <line x1="0" y1="411.5" x2="1200" y2="411.5" stroke="#C8C6BE" stroke-width="1"/>
@@ -12,7 +14,7 @@
   <text x="48" y="176" font-family="'SFMono-Regular', 'Cascadia Mono', Menlo, Consolas, monospace" font-size="12.2" fill="#151513">blueprints/workspace/</text>
   <text x="48" y="192" font-family="'Helvetica Neue', Helvetica, 'Segoe UI', Arial, sans-serif" font-size="11.5" fill="#4E4D48">No-clobber workspace template</text>
   <text x="48" y="218" font-family="'SFMono-Regular', 'Cascadia Mono', Menlo, Consolas, monospace" font-size="12.2" fill="#151513">blueprints/repo/</text>
-  <text x="48" y="234" font-family="'Helvetica Neue', Helvetica, 'Segoe UI', Arial, sans-serif" font-size="11.5" fill="#4E4D48">61-file repo scaffold and gates</text>
+  <text x="48" y="234" font-family="system-ui, 'Segoe UI', 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="11.5" fill="#4E4D48">Modular repo scaffold and gates</text>
   <text x="48" y="260" font-family="'SFMono-Regular', 'Cascadia Mono', Menlo, Consolas, monospace" font-size="12.2" fill="#151513">skills-pack/repo-layout/</text>
   <text x="48" y="276" font-family="'Helvetica Neue', Helvetica, 'Segoe UI', Arial, sans-serif" font-size="11.5" fill="#4E4D48">Original generalized skill</text>
   <text x="48" y="302" font-family="'SFMono-Regular', 'Cascadia Mono', Menlo, Consolas, monospace" font-size="12.2" fill="#151513">playbooks/ and docs/</text>
@@ -51,13 +53,13 @@
   <text x="948" y="56" font-family="'Helvetica Neue', Helvetica, 'Segoe UI', Arial, sans-serif" font-size="14" font-weight="700" letter-spacing="-0.01em" fill="#1B5875">Verification gates</text>
   <line x1="948" y1="68" x2="1152" y2="68" stroke="#1B5875" stroke-width="2"/>
   <text x="948" y="92" font-family="'SFMono-Regular', 'Cascadia Mono', Menlo, Consolas, monospace" font-size="12.2" fill="#151513">npm test</text>
-  <text x="948" y="108" font-family="'Helvetica Neue', Helvetica, 'Segoe UI', Arial, sans-serif" font-size="11.5" fill="#4E4D48">68 unit, CLI and gate tests</text>
+  <text x="948" y="108" font-family="system-ui, 'Segoe UI', 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="11.5" fill="#4E4D48">Unit, CLI and gate test suite</text>
   <text x="948" y="134" font-family="'SFMono-Regular', 'Cascadia Mono', Menlo, Consolas, monospace" font-size="12.2" fill="#151513">public-gate.mjs</text>
   <text x="948" y="150" font-family="'Helvetica Neue', Helvetica, 'Segoe UI', Arial, sans-serif" font-size="11.5" fill="#4E4D48">Hygiene and hashed banned IDs</text>
   <text x="948" y="176" font-family="'SFMono-Regular', 'Cascadia Mono', Menlo, Consolas, monospace" font-size="12.2" fill="#151513">plan-gate.mjs</text>
   <text x="948" y="192" font-family="'Helvetica Neue', Helvetica, 'Segoe UI', Arial, sans-serif" font-size="11.5" fill="#4E4D48">Size floors and task-spec JSON</text>
   <text x="948" y="218" font-family="'SFMono-Regular', 'Cascadia Mono', Menlo, Consolas, monospace" font-size="12.2" fill="#151513">verify.mjs</text>
-  <text x="948" y="234" font-family="'Helvetica Neue', Helvetica, 'Segoe UI', Arial, sans-serif" font-size="11.5" fill="#4E4D48">12 end-to-end smoke checks</text>
+  <text x="948" y="234" font-family="system-ui, 'Segoe UI', 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="11.5" fill="#4E4D48">End-to-end smoke verification</text>
   <text x="948" y="260" font-family="'SFMono-Regular', 'Cascadia Mono', Menlo, Consolas, monospace" font-size="12.2" fill="#151513">resync-audit.mjs</text>
   <text x="948" y="276" font-family="'Helvetica Neue', Helvetica, 'Segoe UI', Arial, sans-serif" font-size="11.5" fill="#4E4D48">Read-only live drift report</text>
   <text x="948" y="302" font-family="'SFMono-Regular', 'Cascadia Mono', Menlo, Consolas, monospace" font-size="12.2" fill="#151513">GitHub Actions</text>
@@ -76,7 +78,7 @@
   <circle cx="872" cy="68" r="3.5" fill="#9A6104"/>
   <rect x="944.5" y="64.5" width="7" height="7" fill="#1B5875"/>
 
-  <!-- Bottom hairline caption + color legend dots (quiet, honest) -->
+  <!-- Bottom hairline caption -->
   <line x1="48" y1="354" x2="1152" y2="354" stroke="#C8C6BE" stroke-width="1"/>
   <text x="48" y="384" font-family="'SFMono-Regular', 'Cascadia Mono', Menlo, Consolas, monospace" font-size="11.5" fill="#4E4D48"><tspan>Fig. 1</tspan><tspan dx="16">Data flow from local manifests to safe outputs and offline verification. Zero runtime dependencies, zero network calls.</tspan></text>
 </svg>

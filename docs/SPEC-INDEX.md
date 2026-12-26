@@ -19,10 +19,13 @@ here wins and the other is a defect to fix the same day.
 | [AGENT-ROSTER.md](AGENT-ROSTER.md) | Canonical subagent roster and how every harness discovers roles |
 | [MODEL-ROUTING.md](MODEL-ROUTING.md) | Fallback config schema, planner rules, plugin behavior |
 | [OPENCODE-PROFILE.md](OPENCODE-PROFILE.md) | Portable OpenCode preferences, config template, role definitions |
+| [INSTALL-PROMPT.md](INSTALL-PROMPT.md) | Copy-paste setup and harness-connection prompt |
 | [EXTENSIONS.md](EXTENSIONS.md) | Optional plugins and MCP/tool-server spaces, candidate categories, approval and safety checklist |
 | [PLAYBOOKS.md](PLAYBOOKS.md) | Generalized playbooks: scope, stages, sourced material |
 | [PLAN-QUALITY-CONTRACT.md](PLAN-QUALITY-CONTRACT.md) | Full-redo/first-run frontend plan detail floor, task-spec JSON schema, live-spec SHA-256 check |
 | [STYLE-MOVEMENTS.md](STYLE-MOVEMENTS.md) | 16-movement creative style library and anti-monoculture rotation rules |
+| [MOBILE-AND-MEDIA-ERGONOMICS.md](MOBILE-AND-MEDIA-ERGONOMICS.md) | Touch docks, presented-bounds clipping, slider pills, schema round-trip checks, safe device debugging |
+| [WEB-COMPLIANCE-CHECKLIST.md](WEB-COMPLIANCE-CHECKLIST.md) | Owner-facing privacy, WCAG, CSP/security header, static-host and gimmick-free showcase checklist |
 | [PUBLIC-RELEASE.md](PUBLIC-RELEASE.md) | Public-release readiness, hygiene, licence, publish gate |
 | [WORKSPACE-PROVENANCE.md](WORKSPACE-PROVENANCE.md) | What was generalized from the live workspace, drift notes, resync audit |
 | [research/](research/) | Dated external research briefs with primary citations |
@@ -37,6 +40,7 @@ here wins and the other is a defect to fix the same day.
 | [../skills-pack/repo-layout/](../skills-pack/repo-layout/SKILL.md) | Original generalized repository-layout skill |
 | [../scripts/public-gate.mjs](../scripts/public-gate.mjs) | Public hygiene, licence, secret and consistency gate |
 | [../scripts/plan-gate.mjs](../scripts/plan-gate.mjs) | Deterministic frontend plan-quality and task-spec JSON gate |
+| [../scripts/resync-audit.mjs](../scripts/resync-audit.mjs) | Read-only top-level drift audit against the curated workspace manifest |
 | [../scripts/verify.mjs](../scripts/verify.mjs) | Full verification runner |
 
 ## Conflict rule

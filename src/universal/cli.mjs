@@ -332,7 +332,7 @@ function cmdRepo(positionals, flags) {
       }
       console.log(`Scaffolded ${result.target}`);
       console.log(`${result.files.length} blueprint files, ${result.extraDirs.length} extra directories and ${result.skillFiles} layout-skill files written.`);
-      console.log(`Next: cd "${result.target}" && node scripts/gate.mjs && git init`);
+      console.log(`Next:\n  cd "${result.target}"\n  node scripts/gate.mjs\n  git init`);
       return 0;
     } catch (error) {
       console.error(`repo init failed: ${error.message}`);

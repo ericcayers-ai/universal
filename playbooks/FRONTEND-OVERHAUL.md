@@ -24,27 +24,30 @@ autonomously through all stages.
 
 ## Non-negotiable laws
 
-### 1. Strict MVC, separation of concerns and explicit composition root
+### 1. Strict separation of concerns and explicit composition root
 
-- **Models (`models/`):** pure domain logic, math, schemas/types and state transitions. Zero UI
+Organize modules by responsibility using the repository's idiomatic layout (for example
+`models/`/`controllers/`/`views/`/`infrastructure/`, hexagonal/feature folders, or platform
+equivalents):
+
+- **Domain/state (models):** pure domain logic, math, schemas/types and state transitions. Zero UI
   framework, DOM, CSS, I/O, HTTP, storage or subprocess dependencies.
-- **Controllers (`controllers/`):** orchestration, validation, routing glue, persistence
-  coordination, error mapping and async lifecycle. Never construct UI markup/JSX/HTML or embed
-  domain math.
-- **Views (`views/`, `components/`):** declarative presentation + typed intent dispatchers; only
+- **Orchestration (controllers):** workflow coordination, validation, routing glue, persistence,
+  error mapping and async lifecycle. Never construct UI markup or embed domain math.
+- **Presentation (views/components):** declarative rendering + typed intent dispatchers; only
   ephemeral UI state (popover open, hover/focus, local accessible animation). Zero direct fetch,
   I/O, subprocess calls, domain math or avoidable effect-driven state sync.
-- **Infrastructure (`infrastructure/`):** narrow mockable adapters for files, subprocesses,
-  network/HTTP, WebSockets, storage, browser APIs and hardware.
-- **Composition root:** the single narrow bootstrap entry wiring concrete adapters -> controllers
-  -> views; zero domain logic or markup.
+- **Adapters (infrastructure):** narrow mockable adapters for files, subprocesses, network/HTTP,
+  WebSockets, storage, platform APIs and hardware.
+- **Composition root:** the single narrow bootstrap entry wiring concrete adapters -> orchestration
+  -> presentation; zero domain logic or markup.
 
 ### 2. Acyclic test-enforced boundaries
 
-`views -> controllers -> models`; `controllers -> infrastructure interfaces <- infrastructure
-adapters`; `composition root -> views, controllers, adapters`; `models -> pure shared schemas and
-constants only`. Enforce with automated static import/cycle tests in CI and **zero exemption
-globs**.
+`presentation -> orchestration -> domain`; `orchestration -> adapter interfaces <- concrete
+adapters`; `composition root -> presentation, orchestration, adapters`; `domain -> pure shared
+schemas and constants only`. Enforce with automated static import/cycle tests in CI and **zero
+exemption globs**.
 
 ### 3. Mechanical DRY
 
@@ -135,13 +138,19 @@ and `ASSETS_MANIFEST.md`. Read-only on visual styling.
    - Deterministic codegen to CSS custom properties, font/theme bindings and typed bindings, plus
      a CI freshness check that fails on drift.
    - Lock `DESIGN.md` grounded in the real product: exact aesthetic direction, font pairings
-     (explicitly moving off default generic sans stacks), spacing rhythm and surface recipe (for
-     example 1px translucent borders plus subtle procedural grain). Never codify accidental bugs
-     or generic AI clichés.
+     (chosen deliberately for the subject — system fonts are valid for zero-payload/native apps),
+     spacing rhythm and surface recipe (flat, tonal, bordered, tactile or textured per chosen
+     movement). Never codify accidental bugs or generic AI clichés. Record the **one-pass taste and
+     constraint lock** (exact requested tabs/sections and exclusions, palette mood/accent pair,
+     host target, motion posture, approved vs forbidden/raw/deferred assets, 2-3 real reference
+     apps/sites inspected first, and visual calm limits); treat every user correction as a
+     permanent lock so later passes never re-introduce rejected elements, photos, gimmicks or text
+     walls.
    - Lock `ASSETS_MANIFEST.md`: exact pre-installed or approved visual, icon, shader, 3D,
      illustration, chart, motion and media libraries plus active external tool servers authorized
-     for later stages. State that agents must not invent raw SVG icons or install unapproved
-     packages. Use [ASSET-CATALOG.md](ASSET-CATALOG.md) to choose a small cohesive subset.
+     for later stages. State that agents must not invent raw SVG icons, embed unedited raw assets
+     marked inspiration-only, or install unapproved packages. Use [ASSET-CATALOG.md](ASSET-CATALOG.md)
+     to choose a small cohesive subset.
 4. **Baseline anti-slop/wiring snapshot** saved to an artifact for later parity comparison.
 
 **Exit gates:** complete inventory + queue in manifest; goldens and existing build/typecheck pass
@@ -199,21 +208,38 @@ override tool defaults. If a slot has no installed capability, apply these rules
    from generated SSOT tokens. Zero hardcoded literals or raw font strings outside canonical or
    generated files. Preserve parity across every supported theme; do not invent a broken dark mode
    or regress existing themes.
-2. **Non-waivable anti-slop floor on every view.** Ban purple/indigo/multicolor AI gradients, neon
-   glows, symmetric 3-column icon-in-circle feature grids, nested cards-in-cards, emoji-as-icons or
-   unstyled emoji bullets, fake OS/browser chrome, decorative status dots, middle-dot meta strings,
-   arrows glued to link text, single italic words inside roman headings, tracked all-caps eyebrows,
-   and filler KPI rows. Use the approved asset primitives in `ASSETS_MANIFEST.md` to replace flat
-   generic surfaces: subtle procedural grain (2-5% opacity), patterned masks, deliberate shaders,
-   a distinctive icon set, real/product-appropriate media and opinionated charts. Never install
-   new assets without approval.
-3. **Layout and hierarchy safety.** `overflow-x: clip` on root containers (no `100vw` hacks),
-   `minmax(0, 1fr)` on image-bearing grid tracks, `overflow-wrap: break-word; min-width: 0` on
-   display headings, dynamic viewport height, capped centered containers at 1920px (grow gutters,
-   not line length), and hero headline + one sentence + primary action visible above the fold at
-   1280x800. Every screen has one clear reading order and one dominant primary action; match
-   density to the task. Use one accessible primitive library per surface; destructive confirmation
-   uses an accessible alert dialog.
+2. **Anti-slop floor on every view (separate defaults from intentional craft).** Ban unmotivated
+   AI-slop defaults: purple/indigo/multicolor AI washes, neon glows, fading coordinate grids over
+   radial glows, default-grotesque look-alike minimalism that ignores project identity, symmetric
+   3-column icon-in-circle grids, nested cards-in-cards, decorative corner L-brackets/viewfinder
+   ticks, empty dashed gallery placeholder boxes, unrequested stock or generated media replacing
+   owner assets, emoji-as-icons or unstyled emoji bullets, fake OS/browser chrome, decorative
+   status dots, and filler KPI rows. Check the workspace identity ledger before locking font
+   pairings so two projects never share the same display/mono combination. Intentional typographic
+   or domain choices explicitly requested by the user
+   or justified in `DESIGN.md` (compact metadata separators, monospace specs/timestamps, editorial
+   italic contrast, link arrows, domain HUD indicators, or flat clean surfaces) are valid and must
+   not be stripped to silence a heuristic. **Visual calm and copy-density budget:** crowded,
+   text-heavy panels read as AI slop; keep nav, dock, tab and action labels to 1-2 plain words,
+   tuck secondary controls and explanations into progressive disclosure, stick strictly to
+   requested navigation sections, and omit unrequested interactive gimmicks (fake clocks,
+   decorative sliders, ornamental spinning icons). When media is deferred or declined, build an
+   honest domain-native artifact (coded UI mockup plate with an accessible spotlight `<dialog>`,
+   palette/material study, interactive canvas, diagram or strong typography) using only approved
+   items from `ASSETS_MANIFEST.md`. Never install new assets without approval. For touch/mobile
+   editors and color-critical media canvases, apply
+   [MOBILE-AND-MEDIA-ERGONOMICS.md](../docs/MOBILE-AND-MEDIA-ERGONOMICS.md).
+3. **Layout, safe-zone and platform adaptation.** On web targets use `overflow-x: clip` on root
+   containers (no `100vw` hacks), `minmax(0, 1fr)` on media-bearing grid tracks,
+   `overflow-wrap: break-word; min-width: 0` on display headings, and dynamic viewport height.
+   Scope `1280x800` hero + primary action above the fold and `1920px` gutter caps to marketing,
+   landing and reading surfaces; operational workbenches and full-bleed canvas apps may fill the
+   viewport. Protect text over photos or live canvases with multi-stop contrast scrims verified on
+   narrow mobile crops (`390px`), preserve SVG `viewBox`/stroke padding and check assets in every
+   theme. On native desktop, mobile, TUI or canvas targets, apply the platform's equivalent token,
+   layout, density and focus rules and mark web-only CSS/Open Graph checks `N/A`. Every screen has
+   one clear reading order and one dominant primary action; use one accessible primitive library
+   per surface and an alert dialog for destructive confirmation.
 4. **Eight-state and real-data edge discipline.** Every interactive control and async view renders
    default, hover, focus-visible, active, disabled, loading (structural skeleton), inline error
    beside the action, and success/empty (one clear next action). Handle long unbroken strings with
@@ -255,12 +281,20 @@ stills or programmatic video assets load only when marketing pages or videos alr
    paste in inputs, safe-area-inset handling on fixed chrome. Optional approved tactile primitives
    (drawer, toast, command menu, carousel, drag-and-drop, muted-by-default sound) only when listed
    in `ASSETS_MANIFEST.md`.
-2. **Compositor-only motion.** Ban `transition: all` and `will-change: all` globally. Animate only
-   `transform` and `opacity`, never width, height, top, left, margin, padding or large blur/backdrop
-   filters. Motion is functional state/feedback only; strip decorative animation. Interaction
-   feedback <=200ms, exits shorter and quieter than enters, subtle press (`scale(0.96)`), pause
-   off-screen loops, honor `prefers-reduced-motion: reduce` everywhere, keep core content visible
-   without motion or JavaScript.
+2. **Compositor-only motion and safe scroll reveals.** Ban `transition: all` and `will-change: all`
+   globally, plus blanket static `will-change: transform`. Animate only `transform` and `opacity`
+   (never `width`, `height`, `top`, `left`, `margin`, `padding` or large blur/backdrop filters);
+   drive sliding active indicators with `transform: translateX(...) scaleX(...)` on a fixed-width
+   bar and re-measure on `document.fonts.ready`. Remember an ancestor `transform` traps
+   `position: fixed` / `sticky` descendants. Never gate above-the-fold content behind JS
+   `opacity: 0`; any scroll-reveal `IntersectionObserver` must include a bottom-scroll and
+   anchor-jump reveal fallback so short bottom/footer/timeline sections never stall invisible.
+   Motion is functional feedback on operational/tool surfaces (interaction feedback <=200ms,
+   exits shorter than enters, subtle press `scale(0.96)`). On showcase, portfolio or marketing
+   surfaces where the user explicitly asks for engaging, expressive motion, deliver intentional
+   compositor-only choreography instead of stripping all energy — still zero layout thrash, zero
+   AI glow, pause off-screen loops, honor `prefers-reduced-motion: reduce`, and keep all core
+   content visible without motion or JavaScript.
 3. **Accessibility.** Instant high-contrast focus rings, semantic landmarks, proper heading
    hierarchy, labels on icon-only buttons, keyboard navigation with focus trap/restoration in
    dialogs/menus/drawers, form autocomplete and described-by/invalid error links, verified contrast
@@ -297,21 +331,38 @@ full matrix.
    - Interaction and real-data stress: click/press, hover, keyboard focus, submit, loading,
      validation error, recovery, destructive confirmation, long strings, 0/1/1,000+ items, broken
      images, offline/timeout.
-   - Security: XSS/HTML-injection defenses, URL/redirect validation, safe-path traversal
-     containment, schema/untrusted input validation, zero unsafe HTML sinks or shell injection in
-     adapters, zero client-bundle secrets.
+   - Security and web compliance: XSS/HTML-injection defenses (prefer `textContent` over
+     `innerHTML`), URL/redirect validation, safe-path traversal containment, schema/untrusted input
+     validation, zero unsafe HTML sinks or shell injection in adapters, zero client-bundle secrets.
+     For public websites, also run [WEB-COMPLIANCE-CHECKLIST.md](../docs/WEB-COMPLIANCE-CHECKLIST.md)
+     (non-lawyer disclaimer, privacy/accessibility pages, CSP/security headers, draft `noindex` vs
+     public indexing, gitignored internal briefs/inventories).
+   - Backend-to-frontend schema round-trip tests: bind real serialized backend output directly to
+     frontend parser tests so nested array/tuple vs scalar mismatches fail CI instead of silently
+     flattening charts/curves or zeroing state.
+   - Safe live-device preflight and teardown (when testing on real mobile/desktop hardware): check
+     battery, thermals, free storage, RAM and signing-key compatibility first; never run wildcard
+     deletes inside shared user media folders (delete only exact tracked test-artifact filenames).
+     See [MOBILE-AND-MEDIA-ERGONOMICS.md](../docs/MOBILE-AND-MEDIA-ERGONOMICS.md).
    - Fuzz/property tests on models, parsers, validators, reducers and transforms with empty, huge,
      NaN/Infinity, Unicode/RTL, malformed payloads and rapid repeated intents.
    - End-to-end smoke on the built production/preview app: traverse core journeys, assert zero
      uncaught console errors, zero page errors, zero failed critical requests.
-2. **Rendered multi-viewport visual and copy verification.** Capture every supported theme at 360,
-   390, 430, 768, 1024, 1280, 1440 and 1920 px using a headless browser. Verify zero horizontal
-   overflow, zero clipped/overlapping text, primary value + call to action above the fold at
-   1280x800, WCAG contrast, reduced-motion behavior and copy quality on user-facing strings. Prefer
-   the render -> inspect -> fix loop over declaring done from code inspection.
+2. **Rendered multi-viewport visual, static-triage and copy verification.** Capture every supported
+   theme across the target platform's viewport classes (on web: `360, 390, 430, 768, 1024, 1280,
+   1440, 1920 px`) using a headless browser. Verify zero horizontal overflow, zero clipped/
+   overlapping text, legible multi-stop scrims over bright canvas/image crops on narrow viewports,
+   bottom/footer scroll reveals fully visible after scrolling to document end and anchor jumps,
+   above-the-fold layout appropriate to the surface type, WCAG contrast, reduced-motion behavior and
+   copy quality. Treat static anti-slop/style regex linter hits as triage leads, not automatic
+   proof: classify each hit against rendered DOM, computed styles and screenshots as either a real
+   defect or a documented waiver (never silently ignore a FAIL, and never break intentional
+   user-chosen craft just to silence a heuristic). Before signing off on major UI proportions,
+   compare live captures side by side with real public reference screenshots of comparable shipped
+   products.
 3. **Capped remediation loop.** Fix root causes within all laws and re-run the full suite. Cap at
-   three remediation cycles per failure class. Classify genuine external/hardware/licence blocks
-   honestly.
+   three remediation cycles per failure class in stage QA (post-plan conformance loops below allow
+   up to five). Classify genuine external/hardware/licence blocks honestly.
 4. **Cleanup and four-section final report:**
    1. Architecture, MVC, DRY and SSOT summary: layer map, boundary command and output, shared
       utilities, SSOT sources -> generated artifacts -> drift check, dead-code cleanup.

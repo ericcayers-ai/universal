@@ -16,7 +16,7 @@
 | `.gitignore` | Local secrets, dependencies, build output and scratch state | `.env*` allowed only for `.env.example` |
 | `.editorconfig`, `.gitattributes` | Whitespace and line-ending consistency | LF by default |
 | `.gitleaksignore` | Empty or narrowly reviewed scanner allow-list | Never use it to hide real secrets |
-| `STATUS.md` | Fixed, safety, provisional and open decisions | Or `docs/STATUS.md` |
+| `docs/STATUS.md` | Fixed, safety, provisional and open decisions | Canonical status log |
 | `tasks/NOW.md` | Live work state, next actions and receipts | Single live worklist |
 
 ## Folders

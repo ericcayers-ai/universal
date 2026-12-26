@@ -116,9 +116,16 @@ export function verifyRepo(target) {
   const broken = checkMarkdownLinks(root, markdownFiles);
   add("local Markdown links resolve", broken.length === 0, broken.length ? broken.slice(0, 8).map((item) => `${item.file} -> ${item.link}`).join("; ") : `${markdownFiles.length} files`);
 
-  const ciPath = path.join(root, ".github", "workflows", "ci.yml");
-  const ciHasGate = exists(ciPath) && /scripts\/gate\.mjs/.test(readText(ciPath));
-  add("CI runs the repository gate", ciHasGate, ciHasGate ? ".github/workflows/ci.yml" : "missing scripts/gate.mjs step");
+  const ciCandidates = [
+    ".github/workflows/ci.yml",
+    ".gitlab-ci.yml",
+    ".forgejo/workflows/ci.yml",
+    ".gitea/workflows/ci.yml",
+    ".circleci/config.yml",
+  ];
+  const matchedCi = ciCandidates.find((rel) => exists(path.join(root, rel)));
+  const ciHasGate = Boolean(matchedCi && /scripts\/gate\.mjs/.test(readText(path.join(root, matchedCi))));
+  add("CI runs the repository gate", ciHasGate, matchedCi && ciHasGate ? matchedCi : "missing scripts/gate.mjs step in CI config");
 
   const worklistPath = path.join(root, "tasks", "NOW.md");
   const worklistOk = exists(worklistPath) && readText(worklistPath).trim().length > 20;

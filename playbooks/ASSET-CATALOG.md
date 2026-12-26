@@ -31,9 +31,9 @@ capability categories, selection criteria and quality rules.
   properties, theme blocks and typed bindings; interactive theme editors for exploring palettes;
   semantic component-library theme presets. Output must always be generated from the repository's
   SSOT, never hand-patched in two places.
-- **Perceptual color systems:** 12-step scales where steps 1-2 are backgrounds, 3-5 interactive
-  surfaces, 6-8 borders and 11-12 guaranteed accessible text in light/dark modes. Use OKLCH or
-  equivalent perceptual math; verify contrast for every theme.
+- **Perceptual color systems:** semantic/tonal palettes or 12-step scales where lower steps are
+  backgrounds, mid steps interactive surfaces/borders, and high-contrast steps accessible text in
+  light/dark modes. Use OKLCH or equivalent perceptual math; verify contrast for every theme.
 - **Distinct aesthetic directions (choose one, do not mix):** sci-fi/HUD with chamfered frames and
   restrained synthesized audio; retro desktop with beveled window chrome; hand-drawn/editorial with
   sketch strokes and book-grade sidenotes; brutalist/neobrutalist with hard offsets and typographic
@@ -45,8 +45,9 @@ capability categories, selection criteria and quality rules.
 
 ## 2. Typography, variable fonts and kinetic text
 
-- Choose distinctive open-licence families for display, body and monospace roles rather than default
-  system stacks. Prefer variable fonts with optical size or weight axes; verify licence and subsetting.
+- Choose deliberate families for display, body and monospace roles that suit the subject.
+  Platform-native system fonts are valid for zero-payload or OS-native apps; otherwise prefer
+  open-licence variable fonts with optical size or weight axes and verify licence and subsetting.
 - Bundle fonts locally through a package manager or self-hosted files so builds do not depend on
   third-party CDNs and do not shift layout on load; declare fallbacks and font-display carefully.
 - Generate fluid type and spacing scales with CSS `clamp()` from canonical tokens.
@@ -183,7 +184,11 @@ primitive libraries on the same surface.
     performance/accessibility audits;
   - isolate hero/card components for focused iteration, run automated WCAG checks and pixel-diff
     against the previous accepted capture;
-  - iterate until captures and checks match `DESIGN.md`, then stop.
+  - iterate until captures and checks match `DESIGN.md`, then stop. Treat static anti-slop regex
+    hits as triage leads verified against rendered DOM/screenshots, ensure SVG `viewBox`/stroke
+    padding and light/dark visibility, protect text over imagery/canvases with multi-stop scrims
+    checked on narrow mobile crops (`390px`), and respect `FORBIDDEN by brief` media constraints
+    (never substitute unrequested stock photos or embed unedited raw assets marked inspiration-only).
 - **Asset manifest rule:** only servers and packages listed in `ASSETS_MANIFEST.md` may be loaded.
   Never install new packages, skills, browsers or tools during an overhaul without approval. Record
   unresolved or blocked checks honestly.
@@ -196,10 +201,10 @@ primitive libraries on the same surface.
 | Body/mono type | | | | |
 | Icon set | | | | |
 | Primary visual authority | | | | |
-| Surface/texture recipe | | | | |
+| Surface/texture recipe | _(optional; `flat` or `N/A` valid)_ | | | |
 | Motion primitive | | | | |
-| Chart/data-viz | | | | |
-| Photography/illustration | | | | |
+| Chart/data-viz | _(optional; `N/A` valid)_ | | | |
+| Photography/illustration | _(optional; `FORBIDDEN by brief` if declined)_ | | | |
 | External tool servers | | | | |
 
 Keep the table short: one primary per role, at most two helpers, and no entry that has not been

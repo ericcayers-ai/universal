@@ -1,8 +1,10 @@
 # Frontend Plan Quality Contract
 
-Canonical detail floor for **full-redo**, **first-run** and **external planning-tier** frontend
-plans before implementation handoff. All targets are vendor-neutral and apply to any planner role
-or external reasoning model producing implementation-ready plans.
+Canonical detail floor for **large multi-session web UI** full-redo, first-run and external
+planning-tier frontend plans before implementation handoff. All targets are vendor-neutral and apply
+to any planner role or external reasoning model producing implementation-ready plans. For native
+desktop, mobile, CLI/TUI, or single-surface tasks, adapt layout/metadata fields to the target
+platform and mark web-only fields `N/A`.
 
 Use the lightweight in-session cap in `profiles/opencode/agents/frontend-planner.md` only for
 compact, single-surface tasks; for full overhauls, first-run UIs or plans handed across sessions,
@@ -20,8 +22,8 @@ the floors in this contract apply. Enforce them deterministically with
 ## 2. Machine-readable task-spec JSON schema
 
 Place the companion file at `task-specs/<project>-task-specs.json` (or `<project>-task-specs.json`
-beside the plan Markdown). It is a JSON array (or `{ "tasks": [...] }`) with one object per task,
-carrying at least:
+beside the plan Markdown). It is a JSON array (or `{ "schemaVersion": 1, "tasks": [...] }`) with
+one object per task, carrying at least:
 
 | Key | Type | Requirement |
 |---|---|---|
@@ -78,10 +80,11 @@ inapplicable):
 ## 5. Live governing-spec verification
 
 Before writing or reusing a plan, compute the governing playbook's live byte length, line count and
-SHA-256 directly from disk (never copy a hash from an older note):
+SHA-256 directly from disk (never copy a hash from an older note). Use the platform-portable helper
+(avoids single-quote stripping in Windows shells):
 
-```bash
-node -e 'const fs=require("fs"),c=require("crypto"),p=process.argv[1],b=fs.readFileSync(p);console.log(b.length,b.toString("utf8").split(/\r?\n/).length,c.createHash("sha256").update(b).digest("hex"));' playbooks/FRONTEND-OVERHAUL.md
+```text
+node -e "const fs=require('fs'),c=require('crypto'),p=process.argv[1],b=fs.readFileSync(p);console.log(b.length,b.toString('utf8').split(/\r?\n/).length,c.createHash('sha256').update(b).digest('hex'));" playbooks/FRONTEND-OVERHAUL.md
 ```
 
 - Record exact bytes, lines, SHA-256 and read ranges covering line `1` to `EOF`.

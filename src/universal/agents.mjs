@@ -1,6 +1,6 @@
 import fs from "node:fs";
 import path from "node:path";
-import { readJson, isFile, readText } from "./fs-utils.mjs";
+import { readJson, isFile, readText, stripBom } from "./fs-utils.mjs";
 import { repoPath } from "./manifest.mjs";
 
 export const ROSTER_PATH = repoPath("profiles", "opencode", "agents.roster.json");
@@ -12,7 +12,7 @@ function unquote(value) {
 }
 
 export function parseFrontmatter(markdown) {
-  const text = String(markdown);
+  const text = stripBom(markdown);
   const lines = text.split(/\r?\n/);
   if (lines[0] !== "---") return { data: {}, permissions: [], body: text };
   let end = -1;
@@ -224,7 +224,7 @@ export function rosterMarkdown({ repoRoot = repoPath() } = {}) {
   }
   lines.push(
     "",
-    `List the roster at any time with \`node ${path.join(repoRoot, "bin", "universal.mjs")} agents\` (or \`universal agents\` when installed; add \`--json\` for machine-readable output).`,
+    `List the roster at any time with \`node "${path.join(repoRoot, "bin", "universal.mjs")}" agents\` (or \`universal agents\` when installed; add \`--json\` for machine-readable output).`,
     "",
   );
   return lines.join("\n");

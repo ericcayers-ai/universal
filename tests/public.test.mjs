@@ -265,8 +265,31 @@ test("profile keeps each canonical rule once (no duplicated bloat blocks)", () =
   assert.match(extensions, /ask the owner before installing, enabling or connecting/i);
   for (const file of ["blueprints/repo/AGENTS.md", "blueprints/workspace/AGENTS.md"]) {
     const content = fs.readFileSync(path.join(ROOT, file), "utf8");
-    assert.match(content, /profiles\/opencode\/AGENTS\.md/);
+    assert.match(content, /installed harness profile/);
+    assert.doesNotMatch(content, /profiles\/opencode\/AGENTS\.md/);
     assert.doesNotMatch(content, /never poll background work/i);
+  }
+});
+
+test("public gate catches hyphenated secrets, sensitive filenames, SVG leaks, and docs leaks", () => {
+  const cases = [
+    ["docs/leaked-key.md", "sk-" + "proj-" + "a".repeat(32), "no secret-like literals"],
+    [".env.local", "FOO=bar\n", "no secret-like literals"],
+    ["assets/leak.svg", `<svg><text>${"sk-" + "ant-" + "a".repeat(32)}</text></svg>`, "no secret-like literals"],
+    ["docs/third-party.md", "uses superpowers workflow\n", "no project-specific or third-party identifiers"],
+  ];
+  for (const [rel, body, expectedFailure] of cases) {
+    const tmp = tempCopy();
+    try {
+      const target = path.join(tmp, rel);
+      fs.mkdirSync(path.dirname(target), { recursive: true });
+      fs.writeFileSync(target, body, "utf8");
+      const result = runPublicGate({ root: tmp });
+      assert.equal(result.ok, false, `expected failure for ${rel}`);
+      assert.ok(failedNames(result).includes(expectedFailure), `${rel} failed with ${failedNames(result).join(", ")}`);
+    } finally {
+      fs.rmSync(tmp, { recursive: true, force: true });
+    }
   }
 });
 

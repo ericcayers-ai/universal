@@ -48,6 +48,8 @@ const REQUIRED_FILES = [
   "docs/PLAYBOOKS.md",
   "docs/PLAN-QUALITY-CONTRACT.md",
   "docs/STYLE-MOVEMENTS.md",
+  "docs/MOBILE-AND-MEDIA-ERGONOMICS.md",
+  "docs/WEB-COMPLIANCE-CHECKLIST.md",
   "docs/PUBLIC-RELEASE.md",
   "docs/WORKSPACE-PROVENANCE.md",
   "docs/DOCS-PROTOCOL.md",
@@ -90,10 +92,17 @@ const SECRET_PATTERNS = [
   { name: "private key", re: /-----BEGIN (?:RSA |EC |OPENSSH |DSA )?PRIVATE KEY-----/ },
   { name: "AWS access key", re: /\bAKIA[0-9A-Z]{16}\b/ },
   { name: "GitHub token", re: /\bgh[pousr]_[A-Za-z0-9]{30,}\b/ },
-  { name: "OpenAI-style key", re: /\bsk-[A-Za-z0-9]{20,}\b/ },
+  { name: "GitLab token", re: /\bglpat-[A-Za-z0-9_-]{20,}\b/ },
+  { name: "npm token", re: /\bnpm_[A-Za-z0-9]{30,}\b/ },
+  { name: "Google API key", re: /\bAIza[0-9A-Za-z_-]{35}\b/ },
+  { name: "OpenAI/Anthropic-style key", re: /\bsk-[A-Za-z0-9_-]{20,}\b/ },
   { name: "Slack token", re: /\bxox[baprs]-[A-Za-z0-9-]{10,}\b/ },
-  { name: "assigned secret literal", re: /\b(?:api[_-]?key|secret|password|token)\s*[:=]\s*["'][A-Za-z0-9_\-./+]{16,}["']/i },
+  { name: "JWT token", re: /\beyJ[A-Za-z0-9_-]{10,}\.[A-Za-z0-9_-]{10,}\.[A-Za-z0-9_-]{10,}\b/ },
+  { name: "credentialed URL", re: /\b(?:postgres|postgresql|mysql|mongodb|redis):\/\/[^:\s/]+:[^@\s]+@/i },
+  { name: "assigned secret literal", re: /\b(?:api[_-]?key|secret|password|token)\s*[:=]\s*["']?[A-Za-z0-9_\-./+]{16,}["']?/i },
 ];
+
+const SENSITIVE_FILENAME_RE = /^(?:\.env(?!\.example$)(?:\..+)?|id_rsa(?:\..*)?|id_ed25519(?:\..*)?|.*auth\.json|.*\.pem|.*\.key)$/i;
 
 const PERSONAL_PATH_PATTERNS = [
   { name: "Windows user path", re: /[A-Za-z]:[\\/]Users[\\/][^\\/\s"'`]+/ },
@@ -151,7 +160,15 @@ function walk(root) {
 
 function isText(file) {
   const ext = path.extname(file).toLowerCase();
-  return [".md", ".mjs", ".js", ".ts", ".json", ".yml", ".yaml", ".txt", ".example", ""].includes(ext) || path.basename(file).startsWith(".git") || path.basename(file) === "LICENSE";
+  const base = path.basename(file);
+  return (
+    [
+      ".md", ".mjs", ".js", ".ts", ".tsx", ".jsx", ".json", ".jsonc", ".yml", ".yaml",
+      ".txt", ".example", ".svg", ".py", ".sh", ".ps1", ".css", ".html", ".toml", ".sql", "",
+    ].includes(ext) ||
+    base.startsWith(".git") ||
+    base === "LICENSE"
+  );
 }
 
 function parseCapabilityTable(content) {
@@ -217,6 +234,7 @@ export function runPublicGate({ root = DEFAULT_ROOT, extraBannedHashes = [] } = 
     const relative = rel(file);
     const stat = fs.statSync(file);
     const base = path.basename(file);
+    if (SENSITIVE_FILENAME_RE.test(base)) issues.secrets.push(`${relative}: sensitive filename`);
     if (stat.size > MAX_FILE_BYTES) issues.size.push(`${relative} (${stat.size} bytes)`);
     if (base === "LICENSE" || base.startsWith(".git")) continue;
     const ext = path.extname(base).toLowerCase();
@@ -242,8 +260,16 @@ export function runPublicGate({ root = DEFAULT_ROOT, extraBannedHashes = [] } = 
     if (!isTemplate && !relative.startsWith("tests/") && /\{\{\s*[a-zA-Z0-9_]+\s*\}\}/.test(proseForTokens)) {
       issues.placeholder.push(`${relative}: unresolved template token`);
     }
-    if (/^(blueprints|playbooks|profiles|skills-pack)\//.test(relative) && containsBannedProjectId(content, bannedHashSet)) issues.banned.push(`${relative}: project-specific identifier`);
-    if (/^(playbooks|skills-pack|profiles|blueprints)\//.test(relative) && THIRD_PARTY_SKILL_IDS.test(content)) issues.banned.push(`${relative}: third-party skill name`);
+    if (!relative.startsWith("tests/") && relative !== "scripts/public-gate.mjs" && containsBannedProjectId(content, bannedHashSet)) {
+      issues.banned.push(`${relative}: project-specific identifier`);
+    }
+    const skipThirdPartyCheck =
+      relative.startsWith("tests/") ||
+      relative.startsWith("docs/research/") ||
+      relative === "scripts/public-gate.mjs";
+    if (!skipThirdPartyCheck && THIRD_PARTY_SKILL_IDS.test(content)) {
+      issues.banned.push(`${relative}: third-party skill name`);
+    }
   }
 
   add("no secret-like literals", issues.secrets.length === 0, issues.secrets.slice(0, 8).join("; ") || `${textFiles.length} text files`);
@@ -364,6 +390,20 @@ export function runPublicGate({ root = DEFAULT_ROOT, extraBannedHashes = [] } = 
   const modelPins = [];
   for (const file of skillSources) {
     if (file.endsWith(".md") && /^profiles\/opencode\/agents\//.test(file) && /^model:\s*\S+/m.test(fs.readFileSync(path.join(repoRoot, file), "utf8"))) modelPins.push(file);
+  }
+  const opencodeTemplatePath = path.join(repoRoot, "profiles/opencode/opencode.template.json");
+  if (fs.existsSync(opencodeTemplatePath)) {
+    try {
+      const tpl = JSON.parse(fs.readFileSync(opencodeTemplatePath, "utf8"));
+      if (tpl.model) modelPins.push("profiles/opencode/opencode.template.json:model");
+      for (const [agentName, cfg] of Object.entries(tpl.agent ?? {})) {
+        if (cfg && typeof cfg === "object" && cfg.model) {
+          modelPins.push(`profiles/opencode/opencode.template.json:agent.${agentName}.model`);
+        }
+      }
+    } catch {
+      modelPins.push("profiles/opencode/opencode.template.json:invalid-json");
+    }
   }
   add("no vendor model pins in role files", modelPins.length === 0, modelPins.join(", ") || "0 pins");
 

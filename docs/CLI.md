@@ -12,7 +12,7 @@ Node 20+. Exit codes: `0` success, `1` failed check/operation, `2` usage error.
 | `universal layout [--json]` | Print the curated workspace layout groups, entries and excluded material with rationale |
 | `universal agents [list] [--json]` | List subagent roles with id, capabilities (`read-only/write`, `web/no-web`, `shell/no-shell`), modes and when to use |
 | `universal agents show <id> [--json]` | Show one role: purpose, capabilities, modes, suggested tier, definition path |
-| `universal init [dir] [--profile <name>] [--json]` | Create the portable workspace layout, starter files, subagent role files + `agents/agents.roster.json`, and `skills/repo-layout/`. Default dir is cwd. Profiles: `default`, `opencode` |
+| `universal init [dir] [--profile <name>] [--json]` | Create the portable workspace layout, starter files, subagent role files + `agents/agents.roster.json`, and `skills/repo-layout/`. Defaults to current working directory when `[dir]` is omitted (pass the workspace root printed by `doctor` to initialize `~/.universal`). Profiles: `default`, `opencode` |
 | `universal harness list [--json]` | List all supported harnesses, support level, detection state and config directory |
 | `universal harness detect [--json]` | Same as `universal detect` |
 | `universal harness connect [harness...] [--workspace <dir>] [--apply] [--force] [--json]` | Plan (default) or apply wiring for detected or named harnesses. Dry-run writes nothing; conflicts are reported |

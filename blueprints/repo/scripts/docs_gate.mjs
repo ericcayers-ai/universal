@@ -10,8 +10,12 @@ import { fileURLToPath } from "node:url";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const SKIP_DIRS = new Set([".git", "node_modules", "dist", "build", "coverage", ".venv"]);
-const TEXT_EXT = new Set([".md", ".mjs", ".js", ".ts", ".json", ".yaml", ".yml", ".txt"]);
-const TOKEN_RE = /\{\{\s*[a-zA-Z0-9_]+\s*\}\}/;
+const TEXT_EXT = new Set([
+  ".md", ".mjs", ".js", ".ts", ".tsx", ".jsx", ".json", ".jsonc", ".yaml", ".yml",
+  ".txt", ".toml", ".py", ".rs", ".go", ".java", ".kt", ".cs", ".c", ".cpp", ".h",
+  ".rb", ".sh", ".ps1", ".html", ".css", ".sql", ".svg",
+]);
+const TOKEN_RE = /(?<!\$)\{\{\s*[a-zA-Z0-9_]+\s*\}\}/;
 const PERSONAL_RE = /(?:[A-Za-z]:[\\/]Users[\\/][^\\/\s"'`]+|\/Users\/[^/\s"'`]+|\/home\/[^/\s"'`]+)/;
 
 function walk(dir, files = []) {
@@ -99,9 +103,10 @@ add("local Markdown links resolve", broken.length === 0, broken.length ? broken.
 const tokenHits = [];
 const personalHits = [];
 for (const file of text) {
-  const content = fs.readFileSync(file, "utf8");
+  const raw = fs.readFileSync(file, "utf8");
+  const content = file.endsWith(".md") ? stripCode(raw) : raw;
   if (TOKEN_RE.test(content)) tokenHits.push(rel(file));
-  if (PERSONAL_RE.test(content)) personalHits.push(rel(file));
+  if (PERSONAL_RE.test(raw)) personalHits.push(rel(file));
 }
 add("no unresolved template tokens", tokenHits.length === 0, tokenHits.length ? tokenHits.slice(0, 10).join(", ") : "0 files");
 add("no personal absolute paths", personalHits.length === 0, personalHits.length ? personalHits.slice(0, 10).join(", ") : "0 files");

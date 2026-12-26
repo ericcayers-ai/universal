@@ -13,9 +13,10 @@
   "permissions": [
     { "action": "external_directory", "resource": "*", "effect": "ask" },
     { "action": "shell", "resource": "*", "effect": "allow" },
-    { "action": "shell", "resource": "rm -rf*", "effect": "ask" },
-    { "action": "shell", "resource": "rmdir /s*", "effect": "ask" },
-    { "action": "shell", "resource": "Remove-Item -Recurse*", "effect": "ask" },
+    { "action": "shell", "resource": "rm -rf*", "effect": "deny" },
+    { "action": "shell", "resource": "rm -fr*", "effect": "deny" },
+    { "action": "shell", "resource": "rmdir /s*", "effect": "deny" },
+    { "action": "shell", "resource": "Remove-Item -Recurse*", "effect": "deny" },
     { "action": "shell", "resource": "git push*", "effect": "ask" },
     { "action": "shell", "resource": "git reset --hard*", "effect": "ask" },
     { "action": "shell", "resource": "git clean*", "effect": "ask" },
@@ -26,6 +27,10 @@
     { "action": "shell", "resource": "shutdown*", "effect": "ask" },
     { "action": "shell", "resource": "shutdown /a*", "effect": "allow" },
     { "action": "shell", "resource": "shutdown -a*", "effect": "allow" },
+    { "action": "shell", "resource": "reboot*", "effect": "ask" },
+    { "action": "shell", "resource": "poweroff*", "effect": "ask" },
+    { "action": "shell", "resource": "halt*", "effect": "ask" },
+    { "action": "shell", "resource": "systemctl poweroff*", "effect": "ask" },
     { "action": "shell", "resource": "Restart-Computer*", "effect": "ask" },
     { "action": "shell", "resource": "Stop-Computer*", "effect": "ask" },
     { "action": "read", "resource": ".env", "effect": "deny" },
@@ -34,11 +39,15 @@
     { "action": "read", "resource": "*.pem", "effect": "deny" },
     { "action": "read", "resource": "*.key", "effect": "deny" },
     { "action": "read", "resource": "*/.ssh/*", "effect": "deny" },
+    { "action": "read", "resource": "*\\.ssh\\*", "effect": "deny" },
     { "action": "read", "resource": "*id_rsa*", "effect": "deny" },
     { "action": "read", "resource": "*id_ed25519*", "effect": "deny" },
     { "action": "read", "resource": "*.env.example", "effect": "allow" }
   ],
   "policies": [
-    { "action": "tool.use", "resource": "shell:rm -rf *", "effect": "deny" }
+    { "action": "tool.use", "resource": "shell:rm -rf *", "effect": "deny" },
+    { "action": "tool.use", "resource": "shell:rm -fr *", "effect": "deny" },
+    { "action": "tool.use", "resource": "shell:rmdir /s*", "effect": "deny" },
+    { "action": "tool.use", "resource": "shell:Remove-Item -Recurse*", "effect": "deny" }
   ]
 }

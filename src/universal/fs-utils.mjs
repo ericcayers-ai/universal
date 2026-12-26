@@ -42,7 +42,7 @@ export function readJson(file) {
     throw new Error(`Cannot read JSON file ${file}: ${error.message}`);
   }
   try {
-    return JSON.parse(raw);
+    return JSON.parse(stripBom(raw));
   } catch (error) {
     throw new Error(`Invalid JSON in ${file}: ${error.message}`);
   }
@@ -95,6 +95,7 @@ export function copyDirRecursive(source, target) {
 export function copyFileWithBackup(source, target, { force = false, now = new Date() } = {}) {
   if (exists(target)) {
     if (!force) return { status: "skipped-existing" };
+    if (!isFile(target)) return { status: "skipped-nonfile" };
     const stamp = now.toISOString().replace(/[-:.TZ]/g, "").slice(0, 14);
     const backup = `${target}.bak-${stamp}`;
     fs.renameSync(target, backup);

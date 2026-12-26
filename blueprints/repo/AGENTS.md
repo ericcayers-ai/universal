@@ -72,8 +72,8 @@ command that has not been run.
 - Check for another active session before writing shared files.
 - Shared state lives in this file, the spec index, the worklist, ADRs and the gate.
 - No harness-specific hidden state.
-- Goal, token-budget and tool-routing rules follow the installed harness profile (Universal
-  `profiles/opencode/AGENTS.md`); do not duplicate them here.
+- Goal, token-budget and tool-routing rules follow your installed harness profile (for example
+  the profile supplied by Universal); do not duplicate them here.
 
 ## Editing rules
 

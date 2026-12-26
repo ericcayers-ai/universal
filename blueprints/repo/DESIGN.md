@@ -9,9 +9,9 @@
 - Rejected generic defaults:
 - Single committed visual direction:
 - Identity card: palette roles, typography, layout archetype, signature motif, motion stance, copy voice
-- Divergence record: candidate directions considered, scores, rejected options and swap-test result
-  against every locked entry in the cross-project identity ledger (differ on at least 4 of 6 axes,
-  zero shared signature or formula)
+- Divergence record: candidate directions considered (spanning >= 4 visual movements when
+  diverging from prior work), scores, rejected options and swap-test result against the
+  cross-project identity ledger when present (or `ledger: absent` + owner follow-up)
 
 ## Typography
 
@@ -31,10 +31,12 @@
 
 ## Layout shell and states
 
+- Surface classification (`persuade`, `operate`, `read`, `experience`) and target platform (web /
+  desktop / mobile / TUI):
 - Primary surfaces and reading order:
 - Eight states: default, hover, focus-visible, active, disabled, loading, error and success/empty
-- Viewports: 360, 390, 430, 768, 1024, 1280, 1440, 1920 px
-- Primary value and action above the fold at 1280x800
+- Breakpoints / window classes (web default: 360, 390, 430, 768, 1024, 1280, 1440, 1920 px; native/TUI equivalents otherwise):
+- Above-the-fold framing (hero + action for marketing/landing; active workspace/artifact for operational/canvas apps):
 
 ## Accessibility and input rules
 
@@ -45,12 +47,16 @@
 
 ## Negative constraints
 
-Ban generic gradient washes, decorative pulsing dots, filler KPI rows, nested cards, all-caps
-eyebrows, unstyled emoji icons, fake browser chrome, invented metrics/testimonials, and any
-unapproved asset or package.
+Ban unmotivated AI-slop defaults: generic purple-indigo gradient washes, decorative pulsing dots,
+corner L-brackets/viewfinder ticks on decorative frames, empty dashed placeholder gallery boxes,
+unrequested stock or generated media replacing owner assets (or unedited raw assets marked
+inspiration-only), filler KPI rows, nested cards, unstyled emoji icons, fake browser chrome,
+invented metrics/testimonials, and unapproved packages. Intentional typographic or domain choices
+recorded in this document are allowed.
 
 ## Verification
 
-- Visual captures: widths, themes and artifacts
-- Accessibility and keyboard checks
-- Wiring parity against the approved-removed ledger
+- Visual captures: platform viewport classes, themes and narrow-mobile scrim legibility checks
+- Accessibility, keyboard checks and bottom-scroll/anchor reveal visibility
+- Static anti-slop linter triage (distinguishing real defects from documented waivers)
+- Wiring parity against removed/replaced items recorded in `tasks/NOW.md`

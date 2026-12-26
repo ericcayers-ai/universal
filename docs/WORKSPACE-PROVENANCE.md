@@ -3,9 +3,10 @@
 ## Origin
 
 This public repository was authored fresh in its own dedicated directory from a read-only survey
-of the owner's live workspace and the three source handbooks (`AGENTICHARNESS-PATCH.md`,
-`USERFACING-PATCH.md`, `FRONTEND-MASTER.md`). The live workspace was restored to its prior state
-after early exploration and is **not** part of this repository's build, test or release path.
+of an existing multi-harness workspace and its three internal operating handbooks (covering harness
+optimization, product/UX overhaul, and full-frontend overhaul). The originating workspace was
+restored to its prior state after early exploration and is **not** part of this repository's build,
+test or release path.
 
 ## What was generalized (snapshot 2026-12-25)
 
@@ -43,11 +44,11 @@ bridge, the exact `Identity / anti-convergence` verdict, the legacy supplement c
 calls; over-budget plans, duplicate re-briefs and redoing valid work are failed runs) and planner
 cap/over-cap failure rules;
 these are generalized in the profile/role/playbook/conformance copies without copying live
-documents. A 2026-12-24 read-only resync audit of the
-live workspace reported live-only entries `bin/`, `HARNESS.md`, `identity-facets.md`,
-`manifest.json` and `SOUL.md` not classified as shipped or excluded; this confirms the live work
-is still moving. Because that live work may continue changing, **do not copy live files into this
-repo**. Re-check drift with the audit below and deliberate before importing anything.
+documents. A 2026-12-24 read-only resync audit of the originating workspace reported several unclassified
+live-only entries (machine-local helpers, manifest and identity notes), confirming the local setup
+continues evolving independently. Because that live work may continue changing, **do not copy live
+files into this repo**. Re-check drift with the audit below and deliberate before importing
+anything.
 
 ## Re-sync audit (inspect only, never imports)
 

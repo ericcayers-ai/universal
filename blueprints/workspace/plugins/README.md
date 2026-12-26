@@ -2,8 +2,8 @@
 
 This directory is for small, auditable harness plugins you choose to add for this workspace (for
 example lifecycle hooks, policy checks or routing helpers). No third-party plugin code is bundled
-with Universal; the only shipped plugin family lives in the profile
-(`profiles/opencode/plugins/`) and is installed by the connector on approval.
+with Universal; the only shipped plugin family lives in the selected harness profile and is
+installed by the connector on approval.
 
 Before adding a plugin: establish the recurring need, verify source and licence, pin a version,
 review what it can read or write, keep secrets out of its configuration, and ask the owner before

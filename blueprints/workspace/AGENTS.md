@@ -18,8 +18,8 @@ are more specific for their project and win there.
 - Protect secrets: never read, print or commit `.env` files, tokens, keys or credentials. This
   workspace's `.gitignore` blocks common secret files, but you must still check before staging.
 - Load only the capability needed for the task; never bulk-load a skill library.
-- Goal, token-budget and tool-routing rules follow the installed harness profile
-  (`profiles/opencode/AGENTS.md` from Universal); do not fork a second copy here.
+- Goal, token-budget and tool-routing rules follow your installed harness profile; do not fork a
+  second copy here.
 - Delegate with the exact role id from `agents/agents.roster.json` (or `universal agents`) and a
   narrow brief: goal, owned paths, constraints, acceptance checks, output format and budget.
   Read-only roles never edit; `checker` may run real read-only gates/tests without mutating the tree.

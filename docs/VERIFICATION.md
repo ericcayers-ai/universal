@@ -19,7 +19,7 @@ Run all three after any change. `npm run verify` is the single command CI and re
 | Unit/integration tests | `tests/*.test.mjs` | Fallback planner decisions, mock-context plugin hook runtime (starter disable, unmanaged passthrough, list/switch failure, exhausted route, inheritance), starter-config detection, harness detection/plan/apply safety, workspace init non-destructive behavior incl. mcp/plugins slots, repo scaffold + generated gates (including spaced/non-ASCII paths), roster parity/secret denies, canonical 8-state and no-duplicate profile checks, CLI exit codes, public-gate failure on planted defects, resync audit |
 | Generated scaffold check | `tests/repo.test.mjs` + `scripts/verify.mjs` | `universal repo init` in a temp directory yields a repository whose own `scripts/gate.mjs` and `scripts/docs_gate.mjs` pass, whose docs links resolve, and whose starter eval references exist |
 | CLI smoke | `scripts/verify.mjs` | `doctor`, `agents`, `layout`, `fallback validate/plan`, `harness connect` dry-run, `repo verify` on a fresh scaffold |
-| Security scan | `cybersafe_scan.py` or equivalent on changed surface | No injected secrets, unsafe SQL, path or archive issues (run at release and when touching file/network handling) |
+| Security scan | `npm run gate` plus static secret/hygiene scan or ecosystem audit (e.g., `npm audit`, `gitleaks`, or equivalent) on changed surface | No injected secrets, unsafe SQL, path or archive issues (run at release and when touching file/network handling) |
 
 ## Gate failure is expected on defects
 

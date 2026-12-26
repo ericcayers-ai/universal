@@ -16,7 +16,5 @@ jobs:
       - uses: actions/setup-node@v7
         with:
           node-version: 20
-      - name: Documentation gate
-        run: node scripts/docs_gate.mjs
-      - name: Repository gate
+      - name: Repository gate (runs docs_gate.mjs)
         run: node scripts/gate.mjs

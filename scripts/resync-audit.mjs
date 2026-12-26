@@ -10,10 +10,21 @@ import { fileURLToPath } from "node:url";
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 
 function parseArgs(argv) {
-  const out = { json: false, live: null };
+  const out = { json: false, help: false, live: null };
   for (let i = 0; i < argv.length; i += 1) {
-    if (argv[i] === "--json") out.json = true;
-    else if (argv[i] === "--live") out.live = argv[i + 1] ?? null;
+    const arg = argv[i];
+    if (arg === "--json") out.json = true;
+    else if (arg === "-h" || arg === "--help") out.help = true;
+    else if (arg.startsWith("--live=")) out.live = arg.slice("--live=".length) || null;
+    else if (arg === "--live") {
+      const next = argv[i + 1];
+      if (next && !next.startsWith("-")) {
+        out.live = next;
+        i += 1;
+      } else {
+        out.live = null;
+      }
+    }
   }
   return out;
 }
@@ -66,6 +77,10 @@ export function auditDrift({ live, root = ROOT }) {
 
 if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
   const args = parseArgs(process.argv.slice(2));
+  if (args.help) {
+    console.log("Usage: node scripts/resync-audit.mjs --live <path-to-live-workspace> [--json]");
+    process.exit(0);
+  }
   if (!args.live) {
     console.error("Usage: node scripts/resync-audit.mjs --live <path-to-live-workspace> [--json]");
     process.exit(2);

@@ -62,7 +62,7 @@ The repository itself is the contract. Scaffolded projects ship `AGENTS.md`, `CL
 | Area | Contents | Entry point |
 |---|---|---|
 | Workspace layout | Curated durable-state, harness, capability and tooling folders, plus recorded exclusions | [docs/UNIVERSAL-LAYOUT.md](docs/UNIVERSAL-LAYOUT.md) |
-| Repository blueprint | 61-file template with specs `00` to `17`, ADRs, `DESIGN.md`, `PRODUCT.md`, ops, CI and gates | [docs/REPO-LAYOUT.md](docs/REPO-LAYOUT.md) |
+| Repository blueprint | Modular template with specs `00` to `17`, ADRs, `DESIGN.md`, `PRODUCT.md`, ops, CI and gates | [docs/REPO-LAYOUT.md](docs/REPO-LAYOUT.md) |
 | `repo-layout` skill | Original generalized skill covering layout, docs, verification and workflows | [skills-pack/repo-layout/SKILL.md](skills-pack/repo-layout/SKILL.md) |
 | Portable OpenCode profile | Operating rules, goal routing, token discipline, safe config template and eight roles | [docs/OPENCODE-PROFILE.md](docs/OPENCODE-PROFILE.md) |
 | Model fallback | Pure planner, OpenCode plugin and offline `validate`/`plan` CLI subcommands | [docs/MODEL-ROUTING.md](docs/MODEL-ROUTING.md) |
@@ -92,7 +92,7 @@ OpenCode gets full profile wiring (`AGENTS.md`, `agents/`, `agents.roster.json`,
 ## Verification
 
 ```bash
-npm test                                                              # 68 unit, integration and gate tests
+npm test                                                              # unit, integration and gate tests
 npm run gate                                                          # hygiene, secrets, hashed banned IDs, links
 npm run plan-gate -- <plan.md> --spec playbooks/FRONTEND-OVERHAUL.md  # frontend plan detail floor check
 npm run verify                                                        # tests, public gate, CLI and scaffold smoke

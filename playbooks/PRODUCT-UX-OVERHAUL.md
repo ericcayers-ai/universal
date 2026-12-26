@@ -304,8 +304,9 @@ all interaction states through controllers. Focus on structure and ergonomics; d
       hover/active/disabled/focus-visible behavior.
    7. **Error:** inline plain-language explanation and immediate recovery action (retry, edit,
       undo); never silent failure or raw stack trace.
-   8. **Accessible primitives (non-state requirement):** standardize on one accessible primitive
-      library per surface; never mix competing primitive libraries on the same surface.
+
+   *Accessible primitives (non-state rule):* standardize on one accessible primitive library per
+   surface; never mix competing primitive libraries on the same surface.
 
 **Exit gates:** all surviving views/routes verified and removed items logged with dead code purged;
 measured step/decision reduction for every red route with safety friction preserved; continuity,
@@ -334,20 +335,29 @@ apply the written rules directly.
    generated SSOT tokens. Zero hardcoded color/font literals outside canonical or generated token
    files. Preserve and verify all supported themes; do not invent a broken half-theme or regress
    existing light/dark themes.
-2. **Non-waivable anti-slop floor and hierarchy on every surviving view.**
-   - Purge invented filler KPI card rows, tracked all-caps/small-caps eyebrows, decorative pulsing
-     or green status dots, filler subtitles, nested cards, excessive pill badges, purple/teal/
-     multicolor gradient washes, neon glow, emoji-as-icons, fake OS/browser chrome, middle-dot-joined
-     meta strings, arrows glued to link text, and italic words inside roman headings.
+2. **Anti-slop floor and hierarchy on every surviving view (separate defaults from intentional craft).**
+   - Purge unmotivated AI-slop defaults: invented filler KPI card rows, decorative pulsing or green
+     status dots, filler subtitles, nested cards, excessive pill badges, unmotivated purple/teal/
+     multicolor gradient washes, neon glow, decorative corner L-brackets/viewfinder ticks, empty
+     dashed gallery placeholder boxes, unrequested stock or generated media replacing owner assets,
+     emoji-as-icons, and fake OS/browser chrome. Intentional typographic or domain choices requested
+     by the user or justified in `DESIGN.md` (compact metadata separators, monospace specs/
+     timestamps, editorial italic contrast, link arrows, domain HUD indicators, flat surfaces) are
+     valid and must not be stripped to silence a heuristic.
    - Enforce one clear reading order (`primary content > secondary metadata > rare utilities`) and
      one visually dominant primary action. Match density to the task: focused canvas for creation,
      scannable rows/tables for data. No cockpit walls or empty hero banners pushing work down.
-   - Layout safety: `overflow-x: clip` on root containers (no `100vw` hacks), `minmax(0, 1fr)` on
-     image-bearing grid tracks, `overflow-wrap: break-word; min-width: 0` on display headings,
-     dynamic viewport height (`dvh`), capped centered wide-screen containers (1920 grows gutters, not
-     line length), primary value and action above the fold at 1280x800.
+   - Layout and platform safety: on web use `overflow-x: clip` on root containers (no `100vw` hacks),
+     `minmax(0, 1fr)` on image-bearing grid tracks, `overflow-wrap: break-word; min-width: 0` on
+     display headings, dynamic viewport height (`dvh`), and protect text over media/canvases with
+     multi-stop contrast scrims verified on narrow mobile crops (`390px`). Scope `1280x800` hero +
+     CTA above the fold and `1920px` gutter caps to marketing/landing/reading surfaces; operational
+     and full-bleed canvas apps may fill the viewport. On native/desktop/mobile/TUI targets apply
+     equivalent platform layout, density and focus rules and mark web-only CSS/Open Graph `N/A`.
    - Real content integrity: never invent metrics, testimonials, logo walls or placeholder case
-     studies. Use real product UI/data or openly licensed credited media.
+     studies. Use real product UI/data, openly licensed credited media, or honest domain-native
+     artifacts when imagery is deferred or forbidden (never unedited raw user assets marked
+     inspiration-only).
 3. **Polish the canonical eight states** (default, hover, focus-visible, active, disabled, loading,
    error and success/empty): loading uses structural skeletons matching content geometry; error
    sits beside the action; success/empty offers one clear next action; all use semantic SSOT tokens.
@@ -386,12 +396,17 @@ marketing pages or videos already exist.
    inset outline on edge-bleeding images, layered transparent elevation shadows, never block paste
    in inputs, safe-area-inset handling on fixed chrome, and muted-by-default optional micro-audio
    only where approved.
-2. **Compositor-only motion.** Ban `transition: all` and `will-change: all` globally. Animate only
-   `transform` and `opacity`, never width, height, top, left, margin, padding or large
-   backdrop-blur. Restrict motion to functional state/feedback transitions; strip decorative motion.
-   Interaction feedback <=200ms, exits shorter and quieter than enters, subtle tactile press
-   (`scale(0.96)`), pause off-screen loops, enforce `prefers-reduced-motion` everywhere, and keep core
-   content visible if motion or JavaScript is unavailable.
+2. **Compositor-only motion and safe scroll reveals.** Ban `transition: all` and `will-change: all`
+   globally, plus blanket static `will-change: transform`. Animate only `transform` and `opacity`
+   (never width, height, top, left, margin, padding or large backdrop-blur); drive sliding active
+   indicators with `transform: translateX(...) scaleX(...)` on a fixed-width bar and re-measure on
+   `document.fonts.ready`. An ancestor `transform` traps `position: fixed` / `sticky` descendants.
+   Never gate above-the-fold content behind JS `opacity: 0`; any scroll-reveal
+   `IntersectionObserver` must include bottom-scroll and anchor-jump reveal fallbacks so short
+   bottom/footer sections never stall invisible. Restrict motion to functional state/feedback
+   transitions; interaction feedback <=200ms, exits shorter and quieter than enters, subtle tactile
+   press (`scale(0.96)`), pause off-screen loops, enforce `prefers-reduced-motion` everywhere, and
+   keep core content visible if motion or JavaScript is unavailable.
 3. **Full accessibility.** Instant high-contrast focus-visible rings, semantic landmarks, proper
    heading hierarchy, labels on icon-only buttons, keyboard navigation with focus trap/restoration
    in dialogs/menus/drawers, form autocomplete plus described-by/invalid error links, verified
@@ -445,13 +460,20 @@ and repeat user. Fix root causes and re-run the full suite.
      huge, NaN/Infinity, Unicode/RTL, malformed payloads and rapid repeated intents.
    - End-to-end smoke on the built app: zero uncaught console/page errors and zero failed critical
      requests.
-3. **Rendered multi-viewport visual and copy verification.** Capture every supported theme at eight
-   widths: 360, 390, 430, 768, 1024, 1280, 1440, 1920 px. Verify zero horizontal overflow, zero
-   clipped/overlapping text, primary value + call to action above the fold at 1280x800, WCAG contrast
-   and reduced-motion behavior. Run a copy-quality check on all user-facing strings.
+3. **Rendered multi-viewport visual, static-triage and copy verification.** Capture every supported
+   theme across the target platform's viewport classes (on web: 360, 390, 430, 768, 1024, 1280,
+   1440, 1920 px). Verify zero horizontal overflow, zero clipped/overlapping text, legible scrims
+   over bright canvas/image crops on narrow viewports, bottom/footer scroll reveals fully visible
+   after scrolling to document end and anchor jumps, above-the-fold layout fit for the surface type,
+   WCAG contrast and reduced-motion behavior. Treat static anti-slop/style regex linter hits as
+   triage leads, not automatic proof: classify each hit against rendered DOM, computed styles and
+   screenshots as a real defect or documented waiver (never silently ignore a FAIL, and never break
+   intentional user-chosen craft to silence a heuristic). Run a copy-quality check on all
+   user-facing strings.
 4. **Capped remediation loop.** Fix root causes, respecting all laws, and re-run the entire suite
-   (including boundary, SSOT and goldens). Cap at three remediation cycles per failure class.
-   Report genuinely external/hardware/licence blocks honestly.
+   (including boundary, SSOT and goldens). Cap at three remediation cycles per failure class in
+   stage QA (post-plan conformance loops below allow up to five). Report genuinely
+   external/hardware/licence blocks honestly.
 5. **Cleanup and five-section final report:**
    1. Before/after friction and subtraction: purpose, cut/merged items, red-route deltas, defaults,
       disclosure, continuity and remaining trade-offs.

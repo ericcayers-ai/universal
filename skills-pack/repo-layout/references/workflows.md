@@ -35,8 +35,9 @@ For large re-architecture, harness or product/UX workstreams, use a staged proto
   copy strings, states, edge cases, tests and commands - no design decision left to the
   implementer.
 - Separate the stronger planning tier from the fast implementation tier. Planning is read-only
-  (no shell, edits, network or subagents), bounded (roughly 15-25 tool calls, hard cap 32) and
-  returns a bounded plan (roughly 2,500-5,000 words, hard cap 6,000 words or 450 lines).
+  (no shell, edits, network or subagents), with a configurable tool-call and length budget suited
+  to the model and task (for example, roughly 15-25 tool calls / 2,500-5,000 words for compact
+  in-session multi-task plans).
 - Implementation executes only from a complete plan and escalates ambiguity back to the planner
   instead of inventing behavior.
 

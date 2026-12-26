@@ -1,0 +1,68 @@
+# Public Website Compliance, Security and Launch Checklist
+
+Generalized owner-facing checklist for launching public websites, portfolios, documentation hubs
+and static/edge-hosted web apps.
+
+> **Disclaimer:** This checklist is informational engineering guidance, not formal legal advice.
+> Consult a qualified legal professional for jurisdiction-specific obligations (for example NZ
+> Privacy Act, GDPR, CCPA/CPRA, consumer guarantees or sector regulations).
+
+## 1. Privacy and data disclosures
+
+- Publish a visible **Privacy Policy** (linked from the footer) describing what data is collected,
+  why, where it is stored, how long it is kept, and how a visitor can request access, correction or
+  deletion. If a site uses zero accounts, forms, cookies, analytics or local storage, state that
+  explicitly (including ordinary host access logs and `mailto:` or external-link boundaries).
+- Gate non-essential cookies, ad pixels, session replay and third-party embeds behind prior
+  consent where required. Disclose third-party scripts and APIs honestly.
+- Publish Terms / Disclosures (and refund, cancellation or shipping details before checkout when
+  selling goods or subscriptions). Never invent metrics, reviews or endorsements.
+
+## 2. Accessibility baseline (WCAG 2.1 AA+)
+
+- Provide a skip-to-content link, semantic landmarks (`header`, `nav`, `main`, `footer`), one
+  `<h1>` per view and logical heading order.
+- Ensure keyboard reachability, visible high-contrast `:focus-visible` rings, `Esc`/backdrop close
+  with **focus trap and focus restore** on `<dialog>`/modals/drawers, and clear labels on all
+  inputs and icon-only controls (`aria-label`, `aria-describedby`, `aria-invalid`).
+- Verify contrast (`>= 4.5:1` body, `>= 3:1` large text/UI), readable `text-underline-offset`,
+  alt text on meaningful images, and a linked **Accessibility Statement** for public sites.
+- Honor `prefers-reduced-motion: reduce` and keep core content visible if motion or scripts fail.
+
+## 3. Security headers and static-host hygiene
+
+- Set strict response headers at the host/edge (for example via `_headers` or platform config on
+  static/edge hosts):
+  - `Content-Security-Policy` (restrict `default-src 'self'`; set `connect-src 'none'` and
+    `form-action 'none'` on purely static sites with no API/form submissions).
+  - `X-Content-Type-Options: nosniff`
+  - `Referrer-Policy: strict-origin-when-cross-origin`
+  - `X-Frame-Options: DENY` (or CSP `frame-ancestors 'none'`)
+  - `Strict-Transport-Security` when serving exclusively over HTTPS.
+- Prefer safe DOM APIs (`textContent`, `createElement`, `append`) over `innerHTML` for dynamic
+  content or text spans.
+- Provide a custom `404.html`. On private drafts/staging previews add
+  `<meta name="robots" content="noindex, nofollow" />` and `robots.txt` (`Disallow: /`); switch to
+  indexable `robots.txt`, `sitemap.xml` and canonical/OG metadata only at public launch.
+- Keep internal briefs, content inventories, raw drafts and secrets **gitignored and outside the
+  deployed tree**; verify with `git ls-files` and `git status` before pushing.
+
+## 4. Focused IA, restraint and showcase galleries
+
+- Keep top-level navigation strictly to the sections the user asked for; avoid unrequested tabs,
+  sliders, telemetry clocks, rotating ornamental icons or analytics/colour-study widgets.
+- When live screenshots or finished media are not ready (or raw user media is marked inspiration
+  only), render honest **coded UI mockup plates** or clean domain-native artifacts with an
+  accessible spotlight `<dialog>` (`Esc`/backdrop close, Previous/Next, focus restore) instead of
+  empty dashed placeholder boxes or unrequested stock photos.
+- Keep copy direct, human and natural to the owner's voice (cut filler subtitles and AI buzzwords).
+- On static/edge deployments connected via Git, keep paths relative, avoid server-only runtime
+  assumptions and keep deployment config minimal and declarative.
+- **Local media prep, watermarking and deploy exclusion:** before uploading original photos, run a
+  local script that samples corner luminance for subtle readable watermarks, strips GPS and camera
+  EXIF metadata, exports responsive formats (for example WebP) with a `manifest.json`, keeps raw
+  originals gitignored, and excludes local prep scripts via the host's ignore file (for example
+  `.assetsignore`).
+- **Free-vs-gated reference boundary:** when studying public showcase or template sites for layout
+  mechanics, font pairings or animation timings, inspect only publicly accessible material. Skip
+  login- or payment-gated source and never redistribute paid template code.

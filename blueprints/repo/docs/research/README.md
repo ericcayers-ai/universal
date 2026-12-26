@@ -5,6 +5,6 @@ that names the document and section it would change, plus an explicit confidence
 
 | Brief | Question | Feeds |
 |---|---|---|
-| [YYYY-MM-DD-question.md](README.md) | [question] | [owning spec] |
+| `YYYY-MM-DD-question.md` _(add link when created)_ | [question] | [owning spec] |
 
 Record accepted and rejected claims in the owning spec or ADR; a brief is evidence, not policy.

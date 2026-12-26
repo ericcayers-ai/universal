@@ -60,7 +60,7 @@ delivered to projects by `universal repo init`.
 | CLI / src / connector / fallback | `npm test` + `npm run verify` + CLI smoke in a temp directory |
 | Roster or agent role file | `npm test` (roster parity) + `npm run verify` + connect dry-run showing the roster |
 | Template / blueprint | `npm test` + repo scaffold in temp dir + generated `scripts/gate.mjs` passes |
-| Public-release surface | `npm run gate` + security scan (`cybersafe` or equivalent) + owner review |
+| Public-release surface | `npm run gate` + static security/secret scan (e.g., `npm audit`, `gitleaks`, or equivalent) + maintainer review |
 
 ## Live workspace independence
 

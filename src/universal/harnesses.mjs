@@ -26,6 +26,7 @@ export const HARNESS_DEFS = [
     name: "OpenCode",
     support: "full",
     envDirs: ["OPENCODE_CONFIG_DIR"],
+    xdgSubdir: "opencode",
     dirs: [".config/opencode"],
     binaries: ["opencode"],
     instruction: "AGENTS.md",
@@ -100,6 +101,9 @@ function resolveConfigDir(def, ctx) {
       return { configDir: path.resolve(expandHome(value.trim(), ctx.home)), viaEnv: envName };
     }
   }
+  if (def.xdgSubdir && typeof ctx.env.XDG_CONFIG_HOME === "string" && ctx.env.XDG_CONFIG_HOME.trim()) {
+    return { configDir: path.resolve(path.join(expandHome(ctx.env.XDG_CONFIG_HOME.trim(), ctx.home), def.xdgSubdir)), viaEnv: "XDG_CONFIG_HOME" };
+  }
   const candidates = def.dirs.map((rel) => path.join(ctx.home, rel));
   const existing = candidates.find((candidate) => exists(candidate));
   return { configDir: existing ?? candidates[0], viaEnv: null };
@@ -108,7 +112,7 @@ function resolveConfigDir(def, ctx) {
 export function findBinary(name, ctx = {}) {
   const env = ctx.env ?? process.env;
   const platform = ctx.platform ?? process.platform;
-  const pathValue = env.PATH ?? env.Path ?? "";
+  const pathValue = env.PATH || env.Path || "";
   const separator = platform === "win32" ? ";" : ":";
   const extensions =
     platform === "win32"
@@ -117,8 +121,17 @@ export function findBinary(name, ctx = {}) {
   for (const rawDir of pathValue.split(separator)) {
     const dir = rawDir.trim().replace(/^"|"$/g, "");
     if (!dir) continue;
-    for (const ext of extensions) {
-      const candidate = path.join(dir, platform === "win32" ? `${name}${ext.toLowerCase()}` : name);
+    if (platform === "win32") {
+      const candidates = [name];
+      for (const ext of extensions) {
+        candidates.push(`${name}${ext}`, `${name}${ext.toLowerCase()}`);
+      }
+      for (const filename of new Set(candidates)) {
+        const candidate = path.join(dir, filename);
+        if (isFile(candidate)) return candidate;
+      }
+    } else {
+      const candidate = path.join(dir, name);
       if (isFile(candidate)) return candidate;
     }
   }
@@ -180,7 +193,7 @@ export function adapterInstruction(def, { workspaceRoot, repoRoot = REPO_ROOT })
     "",
     "Every connected harness exposes the same subagent roster. Role definitions live in the",
     `profile directory \`${path.join(repoRoot, "profiles", "opencode", "agents")}\`. Full-support harnesses link`,
-    `or copy them next to this file; list the roster with \`node ${path.join(repoRoot, "bin", "universal.mjs")} agents\``,
+    `or copy them next to this file; list the roster with \`node "${path.join(repoRoot, "bin", "universal.mjs")}" agents\``,
     "(or `universal agents` when installed).",
     "",
     "Before editing: read the project's `AGENTS.md` and `docs/SPEC-INDEX.md` when present, keep",
@@ -208,16 +221,15 @@ function planWrite(content, target) {
   return { ...base, content, status: "conflict" };
 }
 
-function planLinkDir(source, target) {
+function planLinkDir(source, target, { platform = process.platform } = {}) {
   const base = { op: "link-dir", source, target };
   if (!exists(target)) return { ...base, status: "planned" };
   try {
     if (fs.lstatSync(target).isSymbolicLink()) {
-      const resolved = fs.realpathSync(target);
-      const wanted = fs.realpathSync(source);
-      if (path.resolve(resolved).toLowerCase() === path.resolve(wanted).toLowerCase()) {
-        return { ...base, status: "skip-linked" };
-      }
+      const resolved = path.resolve(fs.realpathSync(target));
+      const wanted = path.resolve(fs.realpathSync(source));
+      const same = platform === "win32" ? resolved.toLowerCase() === wanted.toLowerCase() : resolved === wanted;
+      if (same) return { ...base, status: "skip-linked" };
     }
   } catch {
     // Fall through to conflict: an existing path is not silently replaced.
@@ -225,7 +237,7 @@ function planLinkDir(source, target) {
   return { ...base, status: "conflict" };
 }
 
-export function planHarnessConnect(harness, { workspaceRoot = resolveWorkspaceRoot(createContext()) } = {}) {
+export function planHarnessConnect(harness, { workspaceRoot = resolveWorkspaceRoot(createContext()), platform = process.platform } = {}) {
   const definitionsById = new Map(HARNESS_DEFS.map((def) => [def.id, def]));
   const def = definitionsById.get(harness.id);
   if (!def) throw new Error(`Unknown harness: ${harness.id}`);
@@ -233,7 +245,7 @@ export function planHarnessConnect(harness, { workspaceRoot = resolveWorkspaceRo
   const opencodeRoot = repoPath("profiles", "opencode");
 
   if (def.support === "full") {
-    operations.push(planLinkDir(path.join(opencodeRoot, "agents"), path.join(harness.configDir, "agents")));
+    operations.push(planLinkDir(path.join(opencodeRoot, "agents"), path.join(harness.configDir, "agents"), { platform }));
     operations.push(planCopy(path.join(opencodeRoot, "AGENTS.md"), path.join(harness.configDir, "AGENTS.md")));
     operations.push(
       planCopy(path.join(opencodeRoot, "opencode.template.json"), path.join(harness.configDir, "opencode.json")),
@@ -270,7 +282,7 @@ export function planHarnessConnect(harness, { workspaceRoot = resolveWorkspaceRo
   };
 }
 
-export function applyHarnessPlan(plan, { force = false, now = new Date() } = {}) {
+export function applyHarnessPlan(plan, { force = false, now = new Date(), platform = process.platform } = {}) {
   const results = [];
   for (const operation of plan.operations) {
     const base = {
@@ -307,7 +319,7 @@ export function applyHarnessPlan(plan, { force = false, now = new Date() } = {})
           continue;
         }
         fs.mkdirSync(path.dirname(operation.target), { recursive: true });
-        const type = process.platform === "win32" ? "junction" : "dir";
+        const type = platform === "win32" ? "junction" : "dir";
         try {
           fs.symlinkSync(operation.source, operation.target, type);
           results.push({ ...base, result: "linked" });

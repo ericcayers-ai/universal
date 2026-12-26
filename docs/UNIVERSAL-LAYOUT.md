@@ -50,7 +50,7 @@ the owner instead of auto-installing. See [EXTENSIONS.md](EXTENSIONS.md) for the
 | `harness-overhaul/` | Large upstream harness source checkout; unrelated and redundant |
 | Standalone project / corpus directories | Separate projects/corpora maintained as their own repositories |
 | `rag/`, `session-progress/`, `opencode-meta/` | Generated indexes and runtime session metadata; local state |
-| Third-party skills under `skills/`, `skills-opencode/`, `skills-horsemen/`, `external/`, `vendor/`, `farms/`, `skill-roots/` | Licence, personal paths and prompt budget; only authored general content ships |
+| Third-party or generated skill libraries, external/vendor packs and junction roots | Licence, personal paths and prompt budget; only authored general content ships |
 | Live workspace `plugins/`, `tools/`, `commands/`, `prompts/` | Mostly machine-specific or third-party; the public repo keeps the generalized fallback plugin, CLI, playbooks and profiles instead |
 | Existing live `docs/`, agent definitions, goal/memory/receipt/report histories | Personal project data; public docs and roles are newly authored generalized versions |
 

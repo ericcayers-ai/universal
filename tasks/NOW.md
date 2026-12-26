@@ -7,30 +7,21 @@ after every verification run with the exact command and result.
 
 | Task | Owner | Files | Status | Next check |
 |---|---|---|---|---|
-| Prepare `v1.0.0` public release (scrub private IDs + hashed gate, generalize plan-quality contract/gate, bump Actions v7, SVG brand assets + README polish, harden `.gitignore`s) | maintainers | whole repo | verified locally | squash clean commit, push private, confirm CI, flip public & tag `v1.0.0` |
-| GitHub public release (`v1.0.0`, description, topics, private vulnerability reporting) | owner-approved | GitHub repo | ready to execute | verify live URL & Actions CI |
-| npm publish (`universal-agent-workspace@1.0.0`) | owner | npm registry | deferred | owner runs `npm login` and confirms |
+| Generalize repo docs, playbooks, blueprints, portability fixes, mobile/media ergonomics, web compliance checklist, one-pass taste lock and public-gate hardening | maintainers | whole repo | verified locally | pushed to `origin/main` |
+| npm publish (`universal-agent-workspace@1.0.0`) | maintainers | npm registry | deferred | maintainer logs in and confirms |
 
 ## Receipts
 
 | Date | Command | Exit | Result | Notes |
 |---|---|---|---|---|
-| 2026-12-26 | `node scripts/run-tests.mjs` | 0 | PASS - 68 tests, 68 pass, 0 fail | includes hashed banned-ID test, `plan-gate.test.mjs`, roster/permission/plugin/workspace/repo suites |
-| 2026-12-26 | `node scripts/public-gate.mjs` | 0 | PASS - all checks incl. 5 brand SVGs, `PLAN-QUALITY-CONTRACT.md`, `plan-gate.mjs`, salted SHA-256 banned-ID check | prompt budgets within limits (`AGENTS.md` 20,116 / 22,000 B; `frontend-planner.md` 8,946 / 12,000 B) |
-| 2026-12-26 | `node scripts/verify.mjs` | 0 | PASS - 12 smoke checks incl. generated gate | temp-dir scaffold & CLI smoke |
-| 2026-12-26 | `python -X utf8 <cybersafe>/scripts/cybersafe_scan.py .` | 0 | 0 findings across 168 files | static security scan |
-| 2026-12-26 | `npm pack --dry-run` | 0 | 161 files, 181.7 kB packed / 571.4 kB unpacked | includes `assets/` |
-| 2026-12-26 | `.gitignore` probe audit | 0 | 19/19 root secret/OS/IDE probes ignored, 3/3 safe kept; 7/7 workspace private/local probes ignored, 5/5 safe kept | root, `blueprints/repo/`, `blueprints/workspace/` |
-| 2026-12-24 | fresh-context `checker` round 7 | 0 | PASS - no blocking defects on pre-squash baseline | see `docs/evidence/2026-12-24-checker-review-round-7.md` |
+| 2026-12-27 | Full release-prep verification (`npm test`, `npm run gate`, `npm run verify`, `cybersafe_scan.py`, `npm pack --dry-run`) | 0 | PASS - 69/69 tests, gate PASS, 12/12 verify, 0/171 findings, 164 files (196.6 kB packed / 588.4 kB unpacked) | full 46-file combined update + leak/SVG audit clean |
+| 2026-12-27 | Baseline before edits (`npm test`, `npm run gate`, `npm run verify`) | 0 | PASS - 68/68 tests, 29/29 gate, 12/12 verify | pre-edit baseline on `df6a263` |
+| 2026-12-24 | fresh-context `checker` round 7 | 0 | PASS - no blocking defects on pre-release baseline | see `docs/evidence/2026-12-24-checker-review-round-7.md` |
 
 ## Next actions
 
-1. Squash repository to one clean neutral `v1.0.0` commit while still private and run full
-   git-object leak scan across the new commit.
-2. Push to `origin/main` (private), close superseded Dependabot PRs #1 and #2, confirm GitHub
-   Actions CI & Docs pass on Node 20 and 22.
-3. Flip `ericcayers-ai/universal` to `PUBLIC`, update description/topics, enable private
-   vulnerability reporting, tag `v1.0.0` and create the `v1.0.0` GitHub Release.
+1. Confirm GitHub Actions `CI` (Node 20 & 22) and `Docs` pass on the pushed commit.
+2. Cut a follow-up tagged release (for example `v1.0.1`) or publish to npm when the maintainer asks.
 
 ## Blocked / deferred
 

@@ -11,6 +11,7 @@
   ],
   "entries": [
     { "path": "README.md", "kind": "file", "group": "identity", "scope": ["workspace"], "visibility": "user-owned", "purpose": "Workspace entry point and how to use it." },
+    { "path": ".gitignore", "kind": "file", "group": "tooling", "scope": ["workspace"], "visibility": "user-owned", "purpose": "Ignores secrets, local-only state and OS/editor noise." },
     { "path": "AGENTS.md", "kind": "file", "group": "identity", "scope": ["workspace"], "visibility": "user-owned", "purpose": "Canonical rules for every agent in this workspace." },
     { "path": "STATE.md", "kind": "file", "group": "identity", "scope": ["workspace"], "visibility": "user-owned", "purpose": "Live objective, verified state and next action." },
     { "path": "HANDOFF.md", "kind": "file", "group": "identity", "scope": ["workspace"], "visibility": "user-owned", "purpose": "First file a new session reads after a checkpoint." },

@@ -222,6 +222,7 @@ export function isStarterConfig(config) {
   return (
     providers.length > 0 &&
     providers.every((provider) => STARTER_PROVIDERS.has(provider)) &&
+    defaults.length > 0 &&
     defaults.every((model) => /^example\//i.test(model))
   );
 }
