@@ -147,6 +147,7 @@ test("opencode template stays schema-shaped with secret denies, allow and no mod
   const template = JSON.parse(fs.readFileSync(path.join("profiles", "opencode", "opencode.template.json"), "utf8"));
   assert.equal(template.$schema, "https://opencode.ai/config.json");
   assert.equal(template.default_agent, "build");
+  assert.deepEqual(template.tool_output, { max_lines: 400, max_bytes: 12000 });
   assert.equal(template.model, undefined);
   assert.equal(Array.isArray(template.permissions), true);
   for (const glob of SECRET_GLOBS) {
