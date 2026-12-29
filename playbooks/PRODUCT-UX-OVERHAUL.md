@@ -458,7 +458,9 @@ and repeat user. Fix root causes and re-run the full suite.
      shell injection in adapters).
    - Fuzz/property tests on pure models, parsers, validators, reducers and transforms with empty,
      huge, NaN/Infinity, Unicode/RTL, malformed payloads and rapid repeated intents.
-   - End-to-end smoke on the built app: zero uncaught console/page errors and zero failed critical
+   - End-to-end smoke on the built app (raise embedded local-server listen backlog above low
+     defaults like `5` to prevent concurrent-fetch flakes; run Chromium, Firefox and WebKit plus HTML
+     validation where available): zero uncaught console/page errors and zero failed critical
      requests.
 3. **Rendered multi-viewport visual, static-triage and copy verification.** Capture every supported
    theme across the target platform's viewport classes (on web: 360, 390, 430, 768, 1024, 1280,

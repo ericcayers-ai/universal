@@ -188,3 +188,50 @@ test("runtime tool hook applies parent model inheritance only to listed provider
   await toolHandlers["execute.before"](failedList);
   assert.equal(failedList.input.model, undefined);
 });
+
+test("runtime persists creditCooldownMs and suppresses native retry on exhausted HTTP 402 route", async () => {
+  let clock = 1000;
+  const creditConfig = { ...config, cooldownMs: 60000, creditCooldownMs: 3600000 };
+  const { ctx, handlers, switchCalls } = makeCtx();
+  const result = await attachModelFallback(ctx, creditConfig, { now: () => clock, log: () => {} });
+
+  const e1 = {
+    sessionID: "s1",
+    model: { providerID: "p1", id: "vendor/model-a" },
+    error: { status: 402, message: "insufficient credits" },
+  };
+  await handlers.retry(e1);
+  assert.deepEqual(e1.decision, { retry: true, delay: 0 });
+  assert.equal(result.state.cooldownUntil.p1, 1000 + 3600000);
+  assert.equal(switchCalls[0].model.providerID, "p2");
+
+  // Transient 429 on p1 later must not shorten its active credit cooldown.
+  clock = 2000;
+  const e1b = {
+    sessionID: "s1",
+    model: { providerID: "p1", id: "vendor/model-a" },
+    error: { status: 429, message: "rate limit" },
+  };
+  await handlers.retry(e1b);
+  assert.equal(result.state.cooldownUntil.p1, 1000 + 3600000);
+
+  // After normal cooldownMs (60s) has elapsed, p1 MUST still stay cooled; p3 failing 402 must stop with retry: false.
+  clock = 120000;
+  const e2 = {
+    sessionID: "s1",
+    model: { providerID: "p2", id: "vendor/model-a" },
+    error: { status: 429, message: "rate limit" },
+  };
+  await handlers.retry(e2);
+  assert.equal(e2.decision.retry, true);
+  assert.equal(switchCalls[switchCalls.length - 1].model.providerID, "p3");
+
+  clock = 125000;
+  const e3 = {
+    sessionID: "s1",
+    model: { providerID: "p3", id: "vendor/model-c" },
+    error: { status: 402, message: "Payment required" },
+  };
+  await handlers.retry(e3);
+  assert.deepEqual(e3.decision, { retry: false });
+});

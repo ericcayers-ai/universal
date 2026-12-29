@@ -5,6 +5,7 @@
 import {
   formatRef,
   isAvailabilityFailure,
+  isCreditOrBillingLimit,
   isRateLimit,
   isStarterConfig,
   planFallback,
@@ -28,7 +29,7 @@ export async function attachModelFallback(
     log(`${FALLBACK_LOG_PREFIX} starter config still uses placeholder providers (primary/secondary/emergency); disabled until configured`);
     return { enabled: false, reason: "starter-config" };
   }
-  const state = { failures: {} };
+  const state = { failures: {}, cooldownUntil: {} };
 
   await ctx.session.hook("retry", async (event) => {
     if (!isAvailabilityFailure(event?.error)) return;
@@ -53,8 +54,9 @@ export async function attachModelFallback(
       now(),
     );
     state.failures = plan.state.failures;
+    state.cooldownUntil = plan.state.cooldownUntil;
     if (plan.action !== "switch" || !plan.target) {
-      if (isRateLimit(event?.error) && shouldSuppressRateLimitRetry(plan)) {
+      if ((isRateLimit(event?.error) || isCreditOrBillingLimit(event?.error)) && shouldSuppressRateLimitRetry(plan)) {
         event.decision = { retry: false };
       }
       log(`${FALLBACK_LOG_PREFIX} ${formatRef(failed)} unavailable; stopping (${plan.reason})`);

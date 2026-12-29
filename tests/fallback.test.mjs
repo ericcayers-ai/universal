@@ -5,6 +5,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import {
   isAvailabilityFailure,
+  isCreditOrBillingLimit,
   isRateLimit,
   isStarterConfig,
   modelCandidates,
@@ -278,4 +279,160 @@ test("rate-limit retry suppression applies only to exhausted configured routes",
   );
   assert.equal(switched.action, "switch");
   assert.equal(shouldSuppressRateLimitRetry(switched), false);
+});
+
+test("credit, billing, window-quota and concurrency errors trigger availability fallback", () => {
+  const cases = [
+    { message: "You have insufficient credits to make this request. Please purchase more credits." },
+    { message: "Billing verification failed. Resolve billing issue to continue." },
+    { message: "Your credit balance is too low to continue." },
+    { status: 400, type: "payment_required", message: "Payment required" },
+    { status: 400, message: "Payment required" },
+    { status: 400, message: "Billing error: please retry" },
+    { status: 400, message: "Your credits are low" },
+    { status: 400, message: "Your credits are exhausted." },
+    { status: 400, message: "Please purchase more credits to continue." },
+    { status: 400, message: "Your credits are too low" },
+    { status: 400, message: "Out of credits. Top up your balance." },
+    { status: 400, message: "Too many concurrent requests" },
+    { status: 402, message: "Payment required" },
+    { message: "Weekly usage limit reached. Switch to a free model to keep going." },
+    { message: "Monthly usage limit reached for your plan." },
+    { message: "You've reached your 5-hour usage limit for your plan." },
+    { message: "Your workspace has reached the concurrency limit for this model." },
+    { message: "Free usage limit reached. Switch to a paid model to keep going." },
+  ];
+  for (const error of cases) {
+    assert.equal(isAvailabilityFailure(error), true, `expected availability failure: ${error.message}`);
+    assert.equal(isRateLimit(error), true, `expected rate/limit failure: ${error.message}`);
+  }
+  assert.equal(isCreditOrBillingLimit({ message: "You have insufficient credits to make this request." }), true);
+  assert.equal(isCreditOrBillingLimit({ status: 400, type: "payment_required", message: "Payment required" }), true);
+  assert.equal(isCreditOrBillingLimit({ message: "Billing verification failed." }), true);
+  assert.equal(isCreditOrBillingLimit({ message: "Your credit balance is too low." }), true);
+  assert.equal(isCreditOrBillingLimit({ status: 429, message: "rate limit exceeded" }), false);
+
+  // Negative false-positive checks: unrelated 400 validation/context errors must NOT trigger fallback.
+  const negatives = [
+    { status: 400, message: "Context length exceeded; switch to a larger model" },
+    { status: 400, message: "This feature requires tool calling; switch to a compatible model" },
+    { status: 400, message: "Invalid monthly budget limit parameter" },
+    { status: 400, message: "Invalid monthly spending limit parameter" },
+    { status: 400, message: "Cannot cancel after 24-hour edit limit" },
+    { status: 400, message: "Cannot cancel after 24-hour limit" },
+    { status: 400, message: "Maximum 1-hour request limit must be positive" },
+    { status: 400, message: "Monthly credit limit configuration updated" },
+    { status: 400, message: "Weekly rate limit must be between 1 and 100" },
+    { status: 400, message: "weekly summary failed: context limit exceeded" },
+    { status: 400, type: "validation.billing_address", message: "Invalid billing address" },
+  ];
+  for (const error of negatives) {
+    assert.equal(isAvailabilityFailure(error), false, `false positive availability: ${JSON.stringify(error)}`);
+    assert.equal(isRateLimit(error), false, `false positive rate limit: ${JSON.stringify(error)}`);
+    assert.equal(isCreditOrBillingLimit(error), false, `false positive credit/billing: ${JSON.stringify(error)}`);
+  }
+});
+
+test("creditCooldownMs applies longer cooldown to depleted providers without breaking legacy state", () => {
+  const cfg = {
+    ...baseConfig,
+    cooldownMs: 60000,
+    creditCooldownMs: 3600000,
+  };
+  const first = planFallback(
+    cfg,
+    { providerID: "primary", modelID: "vendor/model-a", error: { message: "You have insufficient credits." } },
+    models,
+    { failures: {} },
+    1000,
+  );
+  assert.equal(first.action, "switch");
+  assert.equal(first.target.providerID, "secondary");
+  assert.equal(first.state.cooldownUntil.primary, 1000 + 3600000);
+
+  // A subsequent transient 429 must NOT shorten an unexpired longer credit cooldown.
+  const concurrent429 = planFallback(
+    cfg,
+    { providerID: "primary", modelID: "vendor/model-a", error: { status: 429, message: "rate limit" } },
+    models,
+    first.state,
+    2000,
+  );
+  assert.equal(concurrent429.state.cooldownUntil.primary, 1000 + 3600000);
+
+  // After normal cooldownMs (60s) has elapsed, primary must STILL be cooling because of creditCooldownMs.
+  const second = planFallback(
+    cfg,
+    { providerID: "secondary", modelID: "vendor/model-a", error: { status: 429, message: "rate limit" } },
+    models,
+    first.state,
+    120000,
+  );
+  assert.equal(second.action, "switch");
+  assert.equal(second.target.providerID, "emergency");
+
+  // After creditCooldownMs (1h) has elapsed, primary is eligible again (emergency wraps to primary).
+  const third = planFallback(
+    cfg,
+    { providerID: "emergency", modelID: "vendor/model-a", error: { status: 429, message: "rate limit" } },
+    models,
+    first.state,
+    1000 + 3600001,
+  );
+  assert.equal(third.action, "switch");
+  assert.equal(third.target.providerID, "primary");
+
+  // Invalid creditCooldownMs is rejected.
+  assert.throws(
+    () => validateFallbackConfig({ schemaVersion: 1, creditCooldownMs: -5, routes: [{ id: "r", providers: ["a", "b"] }] }),
+    /creditCooldownMs/,
+  );
+  assert.throws(
+    () => validateFallbackConfig({ schemaVersion: 1, creditCooldownMs: 86400001, routes: [{ id: "r", providers: ["a", "b"] }] }),
+    /creditCooldownMs/,
+  );
+  // Default matches cooldownMs when omitted.
+  const normalized = validateFallbackConfig({ schemaVersion: 1, cooldownMs: 45000, routes: [{ id: "r", providers: ["a", "b"] }] });
+  assert.equal(normalized.creditCooldownMs, 45000);
+
+  // Legacy state with only failures still honors cooldownMs.
+  const legacy = planFallback(
+    cfg,
+    { providerID: "primary", modelID: "vendor/model-a", error: { status: 429 } },
+    models,
+    { failures: { secondary: 900 } },
+    1000,
+  );
+  assert.equal(legacy.target.providerID, "emergency");
+
+  // Deserialized null cooldownUntil falls back to legacy failures timestamp.
+  const nullCooldown = planFallback(
+    cfg,
+    { providerID: "primary", modelID: "vendor/model-a", error: { status: 429 } },
+    models,
+    { failures: { secondary: 1000 }, cooldownUntil: { secondary: null } },
+    2000,
+  );
+  assert.equal(nullCooldown.target.providerID, "emergency");
+
+  // Unexpired legacy failures-only cooldown must not be shortened when creditCooldownMs < cooldownMs (including 0).
+  const zeroCreditCfg = { ...baseConfig, cooldownMs: 60000, creditCooldownMs: 0 };
+  const preserveZero = planFallback(
+    zeroCreditCfg,
+    { providerID: "primary", modelID: "vendor/model-a", error: { status: 402, message: "Payment required" } },
+    models,
+    { failures: { primary: 1000 } },
+    2000,
+  );
+  assert.equal(preserveZero.state.cooldownUntil.primary, 61000);
+
+  const shortCreditCfg = { ...baseConfig, cooldownMs: 60000, creditCooldownMs: 10000 };
+  const preserveShort = planFallback(
+    shortCreditCfg,
+    { providerID: "primary", modelID: "vendor/model-a", error: { status: 402, message: "Payment required" } },
+    models,
+    { failures: { primary: 1000 } },
+    2000,
+  );
+  assert.equal(preserveShort.state.cooldownUntil.primary, 61000);
 });

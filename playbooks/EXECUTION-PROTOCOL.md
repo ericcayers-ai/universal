@@ -36,8 +36,11 @@ auxiliary references.
    and saved artifacts. Empty or failed reads are not evidence. Quote counts only from artifacts.
 8. **Recover, don't thrash.** A dropped tool call or transient rate-limit/5xx is not a completed
    action: verify state and retry once with backoff. A mid-stage interruption must leave the
-   manifest and diff checkpoint current for clean resumption. Time-box work into micro-batches and
-   leave no background servers, watchers, daemons or worktrees.
+   manifest and diff checkpoint current for clean resumption. After a plugin hot-reload or service
+   restart, re-verify live state rather than polling vanished background task IDs; edit live
+   hot-reloading plugins only in a quiet window with no active sessions. When shared concurrency
+   or background-slot limits are full, stop spawning and report instead of retrying. Time-box work
+   into micro-batches and leave no background servers, watchers, daemons or temporary worktrees.
 9. **Report honesty.** A stage report lists only references actually loaded, exact commands and
    checks run, raw baseline-vs-current deltas, and failed attempts separately. Update the handoff
    manifest's stage status, gates, metrics and open findings before returning. Separate Verified
@@ -56,9 +59,12 @@ auxiliary references.
   or the setup catalog.
 - **Git safety.** Before stage 1 edits anything, check status and branch. Create a working branch
   only when repo rules permit; record unrelated uncommitted user edits in the manifest and never
-  overwrite or discard them. After each stage passes every exit gate, create a clean checkpoint
-  commit or a diff checkpoint. Never push, open pull requests, force-reset, stash, clean or switch
-  branches over a dirty tree without approval.
+  overwrite or discard them. When a local checkout carries unrelated dirty edits from another
+  session, work in a clean temporary worktree branched from the target remote ref, stage explicit
+  paths only (never `git add -A`), and remove the temporary worktree and branch when done. After
+  each stage passes every exit gate, create a clean checkpoint commit or a diff checkpoint. Never
+  push, open pull requests, force-reset, stash, clean or switch branches over a dirty tree without
+  approval.
 - **Human approval gate (optional).** If the owner requests a review checkpoint after Stage 1, stop
   after Stage 1 and wait for approval of the plan before launching Stage 2. Otherwise proceed
   autonomously through all stages.
@@ -79,9 +85,14 @@ auxiliary references.
 - Keep the `.handoff/` directory ignored by git. Retain it until the parent verifies the work, or
   remove it after the final report when the user requested cleanup.
 - **Disk and environment safety.** Check free space before builds or installs; reuse existing
-  dependencies and browsers; keep temporary output in the OS temp directory; never install new
-  packages, browsers or capabilities without explicit approval. Classify disk-, hardware-, licence-
-  or environment-blocked checks under Blocked with the exact local command to verify later.
+  dependencies and browsers; keep temporary output and captured logs in the OS temp directory
+  (outside repositories whose gates scan the tree); never install new packages, browsers or
+  capabilities without explicit approval. Before chasing a red gate, reproduce the underlying
+  capability directly and check fixture integrity (archive omissions, stale snapshots), line
+  endings (`LF`/`CRLF`) and platform/parallel-thread stack limits. If a shell spec-hash command
+  hangs (~20s), cancel once and fall back to read-only chunk anchors plus `owner-to-hash`.
+  Classify disk-, hardware-, licence- or environment-blocked checks under Blocked with the exact
+  local command to verify later.
 
 ## 3. Read-only subagent boundaries and conformance loop
 

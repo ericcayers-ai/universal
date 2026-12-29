@@ -58,6 +58,11 @@ Before recommending or enabling any plugin or tool server:
    auto-install packages, binaries or browsers.
 7. **Record and prune.** Note accepted and declined candidates in the workspace `mcp/README.md` or
    project config/`ASSETS_MANIFEST.md`; remove servers and plugins that are no longer used.
+8. **Hot-reload and context discipline.** Edit, upgrade or remove live plugins only in a quiet
+   window with no active sessions (hot-reloads can cancel in-flight tool calls and drop background
+   task handles). Prefer deferred/on-demand schema loading (programmatic/code-mode wrappers) over
+   dumping dozens of tool schemas into Turn 1. Never assume frontmatter hide flags reduce prompt
+   size across external skill roots — verify by measuring actual Turn-1 prompt tokens.
 
 ## Workspace template
 

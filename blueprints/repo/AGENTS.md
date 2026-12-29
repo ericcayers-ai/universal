@@ -77,7 +77,15 @@ command that has not been run.
 
 ## Editing rules
 
-- One writer per file; announce scope before editing a shared spec.
+- Locate the repository root and confirm exact paths before reading or searching; batch independent
+  reads and avoid re-reading unchanged files.
+- One writer per file; announce scope before editing a shared spec. On a checkout with unrelated
+  dirty edits from another session, use a clean temporary worktree branched from the target remote
+  ref, stage explicit paths only (never `git add -A`), and remove the temporary worktree when done.
+- Keep one purpose per shell command (never chain destructive deletes into setup/build calls) and
+  write scratch scripts and captured logs outside the repository so tree-scanning gates stay clean.
+- Reproduce a red gate directly before changing production code (check fixture omissions, line
+  endings and parallel-test stack limits first).
 - Follow [docs/DOCS-PROTOCOL.md](docs/DOCS-PROTOCOL.md).
 - Never renumber documents, rules or ADRs. Append and supersede.
 - Never hand-edit generated files; regenerate and run the staleness check.

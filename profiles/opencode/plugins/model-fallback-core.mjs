@@ -1,12 +1,27 @@
 // Pure model-fallback planner shared by the OpenCode plugin and the Universal CLI.
 // No I/O, no clock: callers pass available models, cooldown state and `now`.
 
-const AVAILABILITY_TYPE =
-  /(rate.?limit|too.?many.?requests|quota|usage.?limit|free.?limit|limit_exceeded|provider\.(auth|internal|transport|error|overloaded|unavailable|timeout))/i;
-const AVAILABILITY_TEXT =
-  /(rate.?limit|too many requests|usage limit|quota|limit reached|unavailable|overloaded|failed while generating|timed? ?out|unauthori[sz]ed|invalid 'authorization')/i;
-const RATE_LIMIT_TYPE = /(rate.?limit|too.?many.?requests|quota|usage.?limit|free.?limit|limit_exceeded)/i;
-const RATE_LIMIT_TEXT = /(rate.?limit|too many requests|usage limit|quota|limit reached)/i;
+const CREDIT_BILLING_TYPE_SRC =
+  "(?:insufficient.?credits?|credit.?balance|payment.?required|billing[._-]?(?:error|issue|limit|verification|required|suspended))";
+const CREDIT_BILLING_TEXT_SRC =
+  "(?:insufficient credits?|credit balance|out of credits|credits? (?:is |are )?(?:too low|low|exhausted|depleted)|payment required|billing (?:error|verification|issue)|purchase more credits|top up (?:your )?(?:credit|balance))";
+const WINDOW_LIMIT_TEXT_SRC =
+  "\\b(?:(?:weekly|monthly|\\d+[- ]hour)\\s+(?:(?:usage|request|token|rate|spending|credit)\\s+)?limit\\s+(?:reached|exceeded|hit|exhausted)|(?:reached|exceeded|hit|exhausted)\\s+(?:your\\s+)?(?:weekly|monthly|\\d+[- ]hour)\\s+(?:(?:usage|request|token|rate|spending|credit)\\s+)?limit)\\b";
+const RATE_LIMIT_TYPE_SRC = `(?:rate.?limit|too.?many.?requests|quota|usage.?limit|free.?limit|limit_exceeded|concurrency.?limit|${CREDIT_BILLING_TYPE_SRC})`;
+const RATE_LIMIT_TEXT_SRC = `(?:rate.?limit(?!\\s+(?:must\\s+be|parameter)\\b)|too many (?:requests|concurrent requests)|usage limit|quota|limit reached|concurrency limit|${WINDOW_LIMIT_TEXT_SRC}|${CREDIT_BILLING_TEXT_SRC})`;
+
+const CREDIT_BILLING_TYPE = new RegExp(CREDIT_BILLING_TYPE_SRC, "i");
+const CREDIT_BILLING_TEXT = new RegExp(CREDIT_BILLING_TEXT_SRC, "i");
+const RATE_LIMIT_TYPE = new RegExp(RATE_LIMIT_TYPE_SRC, "i");
+const RATE_LIMIT_TEXT = new RegExp(RATE_LIMIT_TEXT_SRC, "i");
+const AVAILABILITY_TYPE = new RegExp(
+  `(?:${RATE_LIMIT_TYPE_SRC}|provider\\.(?:auth|internal|transport|error|overloaded|unavailable|timeout))`,
+  "i",
+);
+const AVAILABILITY_TEXT = new RegExp(
+  `(?:${RATE_LIMIT_TEXT_SRC}|switch to a (?:free|paid) model|unavailable|overloaded|failed while generating|timed? ?out|unauthori[sz]ed|invalid 'authorization')`,
+  "i",
+);
 
 export function validateFallbackConfig(config) {
   if (!config || typeof config !== "object" || Array.isArray(config)) throw new Error("config must be a JSON object");
@@ -14,6 +29,10 @@ export function validateFallbackConfig(config) {
   const cooldownMs = config.cooldownMs ?? 60000;
   if (!Number.isInteger(cooldownMs) || cooldownMs < 0 || cooldownMs > 3600000) {
     throw new Error("config.cooldownMs must be an integer between 0 and 3600000");
+  }
+  const creditCooldownMs = config.creditCooldownMs ?? cooldownMs;
+  if (!Number.isInteger(creditCooldownMs) || creditCooldownMs < 0 || creditCooldownMs > 86400000) {
+    throw new Error("config.creditCooldownMs must be an integer between 0 and 86400000");
   }
   if (!Array.isArray(config.routes) || config.routes.length === 0) throw new Error("config.routes must be a non-empty array");
   const routeIds = new Set();
@@ -54,7 +73,7 @@ export function validateFallbackConfig(config) {
   for (const provider of inherit) {
     if (!knownProviders.has(provider)) throw new Error(`inheritParentModelProviders references unknown provider: ${provider}`);
   }
-  return { schemaVersion: 1, cooldownMs, routes, inheritParentModelProviders: [...new Set(inherit)] };
+  return { schemaVersion: 1, cooldownMs, creditCooldownMs, routes, inheritParentModelProviders: [...new Set(inherit)] };
 }
 
 function providersInclude(list, provider, beforeIndex) {
@@ -69,15 +88,22 @@ function statusOf(error) {
 export function isAvailabilityFailure(error) {
   if (!error) return false;
   const status = statusOf(error);
-  if (status === 401 || status === 403 || status === 408 || status === 429 || (status >= 500 && status <= 599)) return true;
+  if (status === 401 || status === 402 || status === 403 || status === 408 || status === 429 || (status >= 500 && status <= 599)) return true;
   if (AVAILABILITY_TYPE.test(String(error.type ?? ""))) return true;
   return AVAILABILITY_TEXT.test(String(error.message ?? ""));
 }
 
 export function isRateLimit(error) {
   if (!error) return false;
-  if (statusOf(error) === 429) return true;
+  const status = statusOf(error);
+  if (status === 429 || status === 402) return true;
   return RATE_LIMIT_TYPE.test(String(error.type ?? "")) || RATE_LIMIT_TEXT.test(String(error.message ?? ""));
+}
+
+export function isCreditOrBillingLimit(error) {
+  if (!error) return false;
+  if (statusOf(error) === 402) return true;
+  return CREDIT_BILLING_TYPE.test(String(error.type ?? "")) || CREDIT_BILLING_TEXT.test(String(error.message ?? ""));
 }
 
 export function modelCandidates(modelId) {
@@ -117,7 +143,9 @@ export function formatRef(ref) {
   return `${ref.providerID}/${ref.id}${ref.variant ? `#${ref.variant}` : ""}`;
 }
 
-function isCooling(failures, providerID, now, cooldownMs) {
+function isCooling(failures, cooldownUntil, providerID, now, cooldownMs) {
+  const until = cooldownUntil?.[providerID];
+  if (typeof until === "number") return now < until;
   const failedAt = failures[providerID];
   return failedAt !== undefined && now - failedAt < cooldownMs;
 }
@@ -133,7 +161,8 @@ function isCooling(failures, providerID, now, cooldownMs) {
 export function planFallback(config, failure, available = [], state = { failures: {} }, now = Date.now()) {
   const normalized = validateFallbackConfig(config);
   const failures = { ...(state?.failures ?? {}) };
-  const base = { target: null, routeId: null, reason: "", state: { failures }, retry: false };
+  const cooldownUntil = { ...(state?.cooldownUntil ?? {}) };
+  const base = { target: null, routeId: null, reason: "", state: { failures, cooldownUntil }, retry: false };
   if (!failure || typeof failure !== "object") return { ...base, action: "stop", reason: "missing-failure" };
   if (!isAvailabilityFailure(failure.error)) return { ...base, action: "stop", reason: "not-availability" };
   const failedProvider = String(failure.providerID ?? "").trim();
@@ -142,7 +171,12 @@ export function planFallback(config, failure, available = [], state = { failures
 
   const route = normalized.routes.find((candidate) => candidate.providers.includes(failedProvider));
   if (!route) return { ...base, action: "stop", reason: "provider-not-in-route" };
+  const legacyUntil = typeof failures[failedProvider] === "number" ? failures[failedProvider] + normalized.cooldownMs : 0;
+  const prevUntil = typeof cooldownUntil[failedProvider] === "number" ? cooldownUntil[failedProvider] : legacyUntil;
   failures[failedProvider] = now;
+  const appliedCooldownMs = isCreditOrBillingLimit(failure.error) ? normalized.creditCooldownMs : normalized.cooldownMs;
+  const nextUntil = now + appliedCooldownMs;
+  cooldownUntil[failedProvider] = prevUntil > now ? Math.max(prevUntil, nextUntil) : nextUntil;
   const start = route.providers.indexOf(failedProvider);
   const candidates = modelCandidates(failedModel);
   const list = Array.isArray(available) ? available : [];
@@ -151,7 +185,7 @@ export function planFallback(config, failure, available = [], state = { failures
 
   for (let offset = 1; offset < route.providers.length; offset += 1) {
     const provider = route.providers[(start + offset) % route.providers.length];
-    if (isCooling(failures, provider, now, normalized.cooldownMs)) {
+    if (isCooling(failures, cooldownUntil, provider, now, normalized.cooldownMs)) {
       skippedCooling += 1;
       continue;
     }
@@ -179,7 +213,7 @@ export function planFallback(config, failure, available = [], state = { failures
       routeId: route.id,
       switchedBack,
       reason: "availability-failure",
-      state: { failures },
+      state: { failures, cooldownUntil },
     };
   }
 

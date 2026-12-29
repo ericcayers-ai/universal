@@ -346,8 +346,11 @@ full matrix.
      See [MOBILE-AND-MEDIA-ERGONOMICS.md](../docs/MOBILE-AND-MEDIA-ERGONOMICS.md).
    - Fuzz/property tests on models, parsers, validators, reducers and transforms with empty, huge,
      NaN/Infinity, Unicode/RTL, malformed payloads and rapid repeated intents.
-   - End-to-end smoke on the built production/preview app: traverse core journeys, assert zero
-     uncaught console errors, zero page errors, zero failed critical requests.
+   - End-to-end smoke on the built production/preview app (ensure local embedded preview/test
+     servers raise listen backlog above low defaults like `5` to avoid concurrent-fetch flakes, and
+     send strict security headers): traverse core journeys across Chromium, Firefox and WebKit
+     where available (plus HTML validation), asserting zero uncaught console errors, zero page
+     errors and zero failed critical requests.
 2. **Rendered multi-viewport visual, static-triage and copy verification.** Capture every supported
    theme across the target platform's viewport classes (on web: `360, 390, 430, 768, 1024, 1280,
    1440, 1920 px`) using a headless browser. Verify zero horizontal overflow, zero clipped/

@@ -38,7 +38,21 @@ and static/edge-hosted web apps.
   - `X-Content-Type-Options: nosniff`
   - `Referrer-Policy: strict-origin-when-cross-origin`
   - `X-Frame-Options: DENY` (or CSP `frame-ancestors 'none'`)
+  - `Cross-Origin-Opener-Policy: same-origin`, `Cross-Origin-Resource-Policy: same-origin` and
+    `X-Permitted-Cross-Domain-Policies: none` (where third-party cross-origin embeds are not needed).
+  - `Permissions-Policy` denying unused browser APIs (camera, microphone, geolocation, payment).
   - `Strict-Transport-Security` when serving exclusively over HTTPS.
+  - `X-Robots-Tag: noindex, nofollow` on staging/preview or private routes.
+- **Verify observed live headers and edge behavior:** inspect real deployed response headers and
+  network requests (not only origin config). Hosts/CDNs can inject sampled
+  `Content-Security-Policy-Report-Only` headers, monitoring scripts or reporting endpoints that
+  origin code cannot remove — either disable them in host settings or disclose them accurately in
+  the Privacy Policy.
+- **Domain-level redirects (`www` to apex):** configure hostname redirects as edge/DNS redirect
+  rules; static path-based `_redirects` files typically do not handle domain-level redirects.
+- **Cross-browser and HTML validation:** run an HTML validator across every shipped page and smoke
+  interactive views (including WebGL/canvas and CSP behavior) in Chromium, Firefox and WebKit
+  where available.
 - Prefer safe DOM APIs (`textContent`, `createElement`, `append`) over `innerHTML` for dynamic
   content or text spans.
 - Provide a custom `404.html`. On private drafts/staging previews add

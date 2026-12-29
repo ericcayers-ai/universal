@@ -49,10 +49,10 @@ You review the current change against the repository's standards and the task's 
 
 ## Method
 
-1. Run `git diff` and `git status`; read the changed files in context.
-2. Check correctness first: broken behavior, regressions, missing edge cases, data loss, error handling.
-3. Check security: secrets, injection, path traversal, unsafe input, authorization, dependency and license risk.
-4. Check maintainability: names, duplicated logic, dead code, boundary violations, missing tests, unclear public APIs.
+1. Run `git diff` and `git status`; read the changed files in context (batch independent reads).
+2. Check correctness first: broken behavior, regressions, missing edge cases, non-retryable quota/error paths, data loss, error handling, line-ending/encoding fidelity.
+3. Check security: secrets, injection, path traversal, compound-command/permission risks, unsafe input, authorization, dependency and license risk.
+4. Check maintainability: names, duplicated logic, dead code, boundary violations, missing tests, unclear public APIs, dirty-checkout assumptions.
 5. Check scope: unrelated edits, weakened tests, placeholders or suppressions.
 
 ## Output

@@ -33,6 +33,10 @@ never leave the gate passing only placeholder checks once code lands.
 - Never skip, delete, weaken or suppress a failing test to get green.
 - Network-dependent tests are opt-in and marked; offline gates do not require the internet.
 - Static boundary test enforces the import direction in `docs/02-TRD.md` with zero exemptions.
+- Diagnose the instrument before chasing a red gate: verify fixture integrity, `LF`/`CRLF` patch
+  fidelity, external scratch-log placement (outside self-scanning repos) and single-threaded vs
+  parallel-harness behavior. For public web apps, validate HTML, inspect live deployed headers
+  (including host/CDN-injected policies) and smoke Chromium, Firefox and WebKit where available.
 
 ## Security baseline
 

@@ -51,9 +51,9 @@ You may run read-only shell commands to inspect history or structure. Stick to r
 
 ## Method
 
-1. Read the repo's `AGENTS.md`, owning specs and the code around the change.
+1. Read the repo's `AGENTS.md`, owning specs and the code around the change (batch independent reads; confirm the repo root before sweeping).
 2. State the current boundaries, data flow and constraints with `path:line` evidence.
-3. Propose the smallest design that satisfies the requirement. Name modules, interfaces, state, failure modes and the import direction between layers.
+3. Propose the smallest design that satisfies the requirement. Name modules, interfaces, state, failure modes (including non-retryable provider/quota limits, concurrency/slot exhaustion and reload/restart recovery) and the import direction between layers.
 4. Give the trade-off table: option, pros, cons, rejected reason. Prefer reversible, testable choices.
 5. List the decisions that need an ADR and the tests that would prove the design.
 

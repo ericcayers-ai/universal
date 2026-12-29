@@ -111,3 +111,37 @@ node -e "const fs=require('fs'),c=require('crypto'),p=process.argv[1],b=fs.readF
 5. Implementer executes strictly from the approved plan, then a fresh-context `checker` runs the
    plan-conformance verification loop until `VERDICT: PASS` and
    `Identity / anti-convergence: PASS`.
+
+## 7. Friction-hardened one-shot execution protocol
+
+Generalized lessons that prevent rework during multi-project or cross-harness planning runs:
+
+1. **Hung-shell hash fallback.** When hashing a live governing spec on Windows, avoid cold-start
+   shell wrappers. If a command hangs (~20 seconds), cancel it once and fall back to read-only
+   inspection: read every chunk covering line `1..EOF`, record exact line anchors plus
+   `owner-to-hash`, and have the parent compute and record the SHA-256 before approval. Never
+   fabricate a hash.
+2. **Live spec re-hash per run.** Re-compute bytes, lines and SHA-256 at the start of every run;
+   if the hash differs from a cached snapshot or prior plan, re-read the delta and update the
+   coverage log before writing tasks.
+3. **Single-pass batch identity registry.** When planning multiple projects in one batch, load the
+   locked identity ledger and [STYLE-MOVEMENTS.md](STYLE-MOVEMENTS.md), then maintain a working
+   table of every proposed identity. Check each candidate against both locked entries and every
+   sibling in-batch proposal (`< 4/6` axes difference, shared signature motif/formula or swap-test
+   pass are hard failures; hue/motif adjacency clusters are flagged and resolved up front).
+4. **Truthful metrics only.** Never write `"within caps"`, `"passed"` or counts unless copied from
+   actual gate or command output. Record measured lines, bytes, task-spec JSON sizes, `path:line`
+   count, AC count and hash status in the batch index.
+5. **Repo-conformance evidence packaging (never raw copies).** When committing plan bundles into a
+   repository, store them in a tracked evidence directory (`docs/evidence/YYYY-MM-DD-<name>/`)
+   with a `RECEIPT.md` and `PROVENANCE.json` — sanitized so absolute user paths use neutral
+   placeholders, personal identifiers are redacted, bare code fences declare languages, table
+   code-span pipes are escaped, and unresolved local links become inline code. Run the target
+   repository's docs gate, register the receipt in its index/worklist, stage explicit paths only
+   (never `git add -A`), check for concurrent writers, and never copy raw scratch into gitignored
+   `.handoff/` folders.
+6. **One-shot return checklist.** Before returning: (a) every plan and task-spec JSON passes
+   `plan-gate`; (b) live spec hashes and `1..EOF` read ranges are recorded; (c) batch index holds
+   measured metrics, hash status, identity adjacency and owner decisions; (d) zero unauthorized
+   edits to production code, specs or the identity ledger; (e) any packaging/docs-gate output is
+   captured; (f) genuine owner decisions include recommended defaults.

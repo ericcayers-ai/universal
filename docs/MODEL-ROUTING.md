@@ -29,6 +29,9 @@ A generalized model-fallback system with three parts:
 ```
 
 - `cooldownMs`: integer 0-3600000; default 60000.
+- `creditCooldownMs`: optional integer 0-86400000; defaults to `cooldownMs`. Applied instead of
+  `cooldownMs` when a failure is HTTP 402 or credit/billing exhaustion so depleted providers do not
+  keep receiving traffic every minute.
 - `routes`: non-empty; each route has a unique `id` and at least two provider ids. A provider may
   appear in only one route. `defaultModels` keys must belong to that route.
 - `inheritParentModelProviders`: optional provider ids that already exist in some route; these
@@ -36,14 +39,20 @@ A generalized model-fallback system with three parts:
 
 ## Decision rules (`planFallback`)
 
-1. The failure must be an availability failure: HTTP 401/403/408/429/5xx, or an error type/message
-   matching rate-limit, quota, timeout, overloaded, unavailable or auth patterns. Other errors
-   return `action: "stop"`, `reason: "not-availability"`.
+1. The failure must be an availability failure: HTTP 401/402/403/408/429/5xx, or an error
+   type/message matching rate-limit, quota, usage-window (5-hour/weekly/monthly/free),
+   credit/billing exhaustion, concurrency limit, timeout, overloaded, unavailable or auth patterns.
+   Other errors return `action: "stop"`, `reason: "not-availability"`.
 2. Find the route containing that provider. If the provider is not in any configured route, return
    `action: "stop"`, `reason: "provider-not-in-route"` without recording cooldown state. Otherwise
-   record `failures[failedProvider] = now` in state and continue.
-3. Walk the remaining providers in route order (wrapping once). Skip providers still inside
-   `cooldownMs` and providers with no enabled model.
+   record `failures[failedProvider] = now` and `cooldownUntil[failedProvider]` (using
+   `creditCooldownMs` for HTTP 402 or credit/billing exhaustion via `isCreditOrBillingLimit`, else
+   `cooldownMs`; an unexpired longer cooldown is preserved rather than shortened by a later
+   transient failure) in state and continue. Legacy state containing only `failures` remains
+   supported.
+3. Walk the remaining providers in route order (wrapping once). Skip providers whose
+   `cooldownUntil[provider]` (or legacy `failures[provider] + cooldownMs`) is still in the future
+   and providers with no enabled model.
 4. On a provider with enabled models, prefer the same model family: match the failed model id,
    stripped `-free` / `:free` variants, or id tail (`tail`, `*/tail`). Otherwise use
    `defaultModels[provider]` when present. If no matching model exists on that provider, skip it.
@@ -82,6 +91,16 @@ failed provider is in a configured route and the route is exhausted
 The starter config uses placeholder provider ids (`primary`, `secondary`, `emergency`) - replace
 them with your own. `plugins/model-fallback-runtime.mjs` contains the hook runtime (mockable in
 tests); the TypeScript entry only resolves and validates the config file.
+
+## Reasoning-effort tier routing
+
+Expose explicit reasoning-effort variants (`low`, `medium`, `high` or harness equivalents) on your
+primary coding model rather than pinning every role to maximum effort. Default routine/bounded
+roles (implementation workers, summaries, compaction, classification, simple shell/doc checks) to
+lower effort and reserve higher effort for architecture, hard debugging, high-stakes review and
+frontend planning. Bounding effort on routine tasks reduces overthinking latency, reasoning token
+spend and timeouts without weakening gate quality. Re-measure pass rate, wall time and reasoning
+tokens on a frozen task slice before changing default tiers.
 
 ## CLI
 

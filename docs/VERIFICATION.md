@@ -21,6 +21,19 @@ Run all three after any change. `npm run verify` is the single command CI and re
 | CLI smoke | `scripts/verify.mjs` | `doctor`, `agents`, `layout`, `fallback validate/plan`, `harness connect` dry-run, `repo verify` on a fresh scaffold |
 | Security scan | `npm run gate` plus static secret/hygiene scan or ecosystem audit (e.g., `npm audit`, `gitleaks`, or equivalent) on changed surface | No injected secrets, unsafe SQL, path or archive issues (run at release and when touching file/network handling) |
 
+## Diagnose the instrument before chasing a red gate
+
+When a gate or test fails unexpectedly, reproduce the underlying capability directly before
+editing production code:
+
+- Check fixture integrity (for example `export-ignore` archive omissions or stale snapshots).
+- Check line endings (`LF` vs `CRLF`) when patches fail to match or introduce spurious diffs.
+- Keep captured logs and temporary artifacts **outside** repositories whose gates scan the tree.
+- Check platform/parallelism artifacts (for example Windows debug-build stack overflows under
+  default parallel test harnesses that pass single-threaded).
+- On public web checks, inspect real deployed headers and run Chromium, Firefox and WebKit smoke
+  checks plus HTML validation where available.
+
 ## Gate failure is expected on defects
 
 Tests include planted-defect cases proving the public gate fails on personal paths, secrets,

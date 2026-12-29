@@ -204,10 +204,13 @@ changing interface, context or policy semantics.
 3. **Model-agnostic provider resilience and streaming hygiene.** Normalize text, reasoning blocks,
    tool-call deltas, stream resumption where supported, finish reasons and exact usage telemetry
    (input, cache read, cache write, output, reasoning). Bounded retries with exponential backoff and
-   jitter, honoring retry-after; per-provider circuit breakers; configurable fallback routing;
-   end-to-end cancellation propagation to HTTP streams and child processes. Convert unparseable
-   tool-call JSON into structured synthetic tool-error observations rather than crashing or silently
-   dropping the call.
+   jitter, honoring retry-after; per-provider circuit breakers; configurable fallback routing that
+   classifies non-retryable quota, usage-window (5-hour/weekly/monthly/free), concurrency and
+   credit/billing exhaustion (including HTTP 402) from transcript/error text — not only transient
+   HTTP 429 retry hooks — with longer cooldowns for depleted credit/billing accounts; graceful
+   compatibility for gateways supporting only `tool_choice: "auto"`; end-to-end cancellation
+   propagation to HTTP streams and child processes. Convert unparseable tool-call JSON into
+   structured synthetic tool-error observations rather than crashing or silently dropping the call.
 4. **Crash-safe durable sessions and checkpoints.** Persist turns, tool receipts, token/cache/cost
    ledgers, compaction/reset checkpoints and pre-edit file snapshots in write-ahead log or
    checksummed append-only JSONL with atomic index writes. Resume idempotently after mid-turn kill or
@@ -241,9 +244,11 @@ and optional sandboxed programmatic tool calling with broker-enforced authorizat
    - Optimistic stale-read rejection: if any referenced line hash or file digest changed since the
      last read, reject atomically before writing and return fresh anchored context around the target.
    - Model-profile dispatch: support exact patch format or unambiguous replacement for profiles
-     trained on them, with atomic multi-hunk application, numbered ambiguity diagnostics and
-     indentation normalization. Route writes through the canonical atomic writer; keep pre-edit
-     checkpoints for undo; run configured fast formatters only when enabled.
+     trained on them, with atomic multi-hunk application, non-overlapping batch validation, explicit
+     rejection of mixed find/replace + line-range fields and no-op replacements, numbered ambiguity
+     diagnostics and indentation/line-ending (`LF`/`CRLF`) normalization. Route writes through the
+     canonical atomic writer; keep pre-edit checkpoints for undo; run configured fast formatters
+     only when enabled.
 3. **Immediate semantic feedback.** After every edit, query active language servers or fast
    language-native checks with a short timeout for **new diagnostics on changed files only**. Append
    concise line-anchored diagnostics (top N new errors, no workspace warning floods) to the edit
@@ -311,8 +316,11 @@ reset, and implement portable two-layer plain-file memory plus budget-aware hybr
 3. **Cache-aware conditional compression.**
    - Never summarize blindly on a timer. Trigger on measured pressure: window ceiling, cached-input
      price economics or detected context rot.
-   - **Tier 0 - deterministic caps and file externalization:** output caps + cross-linked spill files
-     and indexes keep the prefix byte-identical.
+   - **Tier 0 - deterministic caps and file externalization:** output caps (for example a lean
+     baseline such as `400` lines / `12,000` bytes per tool call) + cross-linked spill files stored
+     outside self-scanning repositories keep the prefix byte-identical and prevent output-flood
+     timeouts. Never assume frontmatter hide flags reduce Turn-1 prompt size across external or
+     compatibility skill roots: measure actual Turn-1 prompt tokens in an isolated smoke probe.
    - **Tier 1 - batched reversible observation masking:** keep the latest M turns intact; mask older
      bulky tool outputs at coarse batch boundaries (not per turn) into restorable tombstones
      `[masked: tool target -> status, L lines, spill=path]`, preserving assistant reasoning, tool
@@ -334,9 +342,12 @@ reset, and implement portable two-layer plain-file memory plus budget-aware hybr
      or more tasks or explicitly confirmed promote to durable rules; stale entries expire so memory
      never poisons context.
 5. **Budget-aware hybrid model and effort routing.**
-   - Route by cost, escalate by risk: fast/cheap tier for bulk exploration, summarization, titles,
-     commits and background compaction; stronger tier for architecture, complex edits and
-     adversarial security/review; explicit reasoning effort per phase.
+   - Route by cost, escalate by risk: fast/cheap tier with explicit lower reasoning effort (`low`)
+     for bulk exploration, bounded edits, shell/log summaries, titles, commits and background
+     compaction (avoiding overthinking latency and timeouts); stronger tier and higher reasoning
+     effort for architecture, hard debugging and adversarial verification. Let trivial or headless
+     single-prompt runs skip goal-setup tool calls. Evaluate prompt/config/effort changes on a
+     frozen tuning vs held-out task suite with backups and rollback before promoting.
    - Track per-turn and cumulative input, cache-read, cache-write, output and reasoning tokens plus
      cost; enforce all four hard budgets with graceful wrap-up warnings.
 
@@ -383,7 +394,10 @@ breaking earlier boundaries or cache locality.
    - Every tool call, including nested programmatic calls, is evaluated on parsed command/argv,
      canonical paths, network destination and tool capabilities across read-only, draft/local and
      external/destructive write risk tiers. Strictest-wins aggregation; per-scope `enforce |
-     log-only | off` rollout so new servers can be shadow-audited without weakening baseline.
+     log-only | off` rollout so new servers can be shadow-audited without weakening baseline. Keep
+     one purpose per shell command so a single denied destructive part never poisons unrelated
+     setup/build operations in a compound chain, and gate live plugin/service hot-reloads to quiet
+     windows so active sessions do not lose in-flight calls or background task handles.
    - Provenance store outside the compacted transcript records untrusted sources read, sensitive
      files/credentials touched and external sinks attempted. Enforce origin-independent guards plus
      provenance-aware restrictions; blocked calls add zero provenance and log the denial.
@@ -427,7 +441,7 @@ adversarial suites. Fix root causes and re-run the full matrix.
 
 **Tasks**
 
-1. **End-to-end real-workload verification** on real fixture repositories covering every core red
+1. **End-to-end real-workload verification** (with logs/artifacts written outside self-scanning fixture repos and raw-byte patch fidelity preserved) on real fixture repositories covering every core red
    route: rapid multi-file edit + immediate diagnostics/test self-correction; long-horizon task
    through spill, batched masking, pre-compact marker, compaction and context reset; parallel
    exploration + worktree execution with independent evaluation. Verify clean CLI/API/UI behavior,

@@ -42,5 +42,9 @@ Existing files are reported as conflicts unless `--force` (regular files only, w
 Alternatively copy the files manually into `~/.config/opencode` or `$OPENCODE_CONFIG_DIR`.
 
 The config template omits model fields; set your default model and optional per-agent models in
-your own `opencode.json` or provider selection. Edit `model-fallback.json` provider ids to match
-your config. See [MODEL-ROUTING.md](MODEL-ROUTING.md) and [AGENT-ROSTER.md](AGENT-ROSTER.md).
+your own `opencode.json` or provider selection. Expose explicit reasoning-effort variants (for
+example `low`/`medium`/`high`), default routine/bounded roles to lower effort to curb overthinking
+and timeouts, and keep `tool_output` bounded (`max_lines: 400`, `max_bytes: 12000`). Edit live
+hot-reloading plugins or trigger harness reloads only in a quiet window with no other active
+sessions. Edit `model-fallback.json` provider ids to match your config. See
+[MODEL-ROUTING.md](MODEL-ROUTING.md) and [AGENT-ROSTER.md](AGENT-ROSTER.md).

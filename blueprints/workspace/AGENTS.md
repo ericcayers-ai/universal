@@ -23,7 +23,13 @@ are more specific for their project and win there.
 - Delegate with the exact role id from `agents/agents.roster.json` (or `universal agents`) and a
   narrow brief: goal, owned paths, constraints, acceptance checks, output format and budget.
   Read-only roles never edit; `checker` may run real read-only gates/tests without mutating the tree.
-- Verify with real commands before claiming done. Quote the command and result.
+- Confirm the target repository root (`.git`, manifest) before sweeping; batch independent reads
+  and searches in one turn; keep scratch logs outside self-scanning repositories.
+- Keep one purpose per shell command (never chain destructive deletes with setup/build commands),
+  edit live plugins or restart shared harness services only in a quiet window, and use a clean
+  worktree with explicit-path staging (never `git add -A`) when a checkout has unrelated edits.
+- Verify with real commands before claiming done (reproduce a red gate directly before changing
+  production code). Quote the command and result.
 - Add new skills only from sources you trust and whose licence permits your use. Do not redistribute
   third-party skills from this workspace.
 - Update `tasks/NOW.md` with the receipt and leave `HANDOFF.md` current when ending a long task.

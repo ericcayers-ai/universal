@@ -58,9 +58,16 @@ implementation against the whole plan and the whole governing playbook before wo
 
 ## Repository hygiene
 
-- One writer per file or worktree; read-only research can run in parallel.
+- One writer per file or worktree; read-only research can run in parallel. On a dirty checkout held
+  by another session, work in a clean temporary worktree from the target remote ref, stage explicit
+  paths only (never `git add -A`), and clean up the temporary worktree and branch when done.
+- Confirm the repository root before sweeping, keep one purpose per shell command (do not chain
+  destructive deletes into build/setup commands), and write scratch logs outside repositories whose
+  gates scan the tree.
+- Reproduce a red gate directly before editing production code (check fixture omissions, line
+  endings and parallel-thread stack limits first).
 - Keep `.handoff/` and other scratch directories gitignored and clean them up unless retention was
-  requested.
-- Leave no background servers, watchers, daemons or worktrees running.
+  requested. Change live hot-reloading harness plugins/services only in a quiet window.
+- Leave no background servers, watchers, daemons or temporary worktrees running.
 - Before publishing, confirm no secrets, personal paths, third-party licensed content or private
   state are tracked; push only with explicit approval.

@@ -50,6 +50,29 @@ continues evolving independently. Because that live work may continue changing, 
 files into this repo**. Re-check drift with the audit below and deliberate before importing
 anything.
 
+## Generalized cross-session operational lessons (2026-12-29)
+
+A subsequent generalized synthesis from aggregated session-error logs, controlled eval-loop runs
+and cross-harness workflow traces (no transcripts, personal paths, project names or vendor pins
+imported) folded the following portable improvements across this repository:
+
+- `profiles/opencode/plugins/model-fallback-core.mjs` + `docs/MODEL-ROUTING.md`: HTTP 402,
+  credit/billing exhaustion, usage-window limits (5-hour/weekly/monthly/free) and concurrency
+  limits classified as availability failures; optional longer `creditCooldownMs` with legacy
+  `state.failures` backwards compatibility; reasoning-effort tier routing (`low`/`medium`/`high`).
+- `profiles/opencode/AGENTS.md` (net smaller by ~1.2 KB: 20,868 B -> 19,644 B) and role files: parallel action batching,
+  stop-on-pass, trivial/headless goal bypass, edit-mode and non-overlapping batch hygiene,
+  root/path/EOF/binary/regex safety, single-purpose shell commands (no destructive chaining),
+  external scratch logs, quiet-window plugin/reload discipline, lost background-task and slot-limit
+  recovery, `404`/PDF/`429` web stops, `tool_choice: "auto"` gateway note, dirty-tree clean
+  worktrees with explicit-path staging, and measuring catalog-trimming flags on Turn-1 tokens.
+- `playbooks/` + `docs/PLAN-QUALITY-CONTRACT.md` + `docs/WEB-COMPLIANCE-CHECKLIST.md` +
+  `docs/VERIFICATION.md` + `docs/EXTENSIONS.md` + blueprints/skill references: instrument-first
+  debugging, friction-hardened §7 one-shot planning protocol (hung-shell hash fallback, batch
+  identity registry, sanitized evidence packaging), local HTTP listen-backlog reliability,
+  cross-browser/HTML validation, edge-injected header disclosure, and `www`-to-apex edge redirect
+  guidance.
+
 ## Re-sync audit (inspect only, never imports)
 
 ```bash
