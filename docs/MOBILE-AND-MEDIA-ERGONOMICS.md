@@ -73,3 +73,32 @@ machine-generated UI even when colors and spacing are clean.
   exact filenames created by the test run and delete only those exact paths.
 - **Short benchmark cleanup:** stop temporary exports/captures once the measured counter is
   recorded when device storage is tight.
+
+## 6. Interactive web canvases, physics and dual-mode ergonomics
+
+- **Hidden-stage initialization & idle `rAF` pausing:** never seed particle, graph or optical
+  coordinates while a container is hidden (`display: none` / `0×0` rect). Guard `resize()` on
+  `offsetParent` and non-zero bounds, defer initial placement until visible, and pause
+  `requestAnimationFrame` loops whenever a canvas is hidden, off-screen (`IntersectionObserver`),
+  or `document.hidden` is true.
+- **Mobile canvas & procedural-shader scaling:** on narrow viewports (`< 768px`), cap
+  `devicePixelRatio` to `1.25`, reduce per-frame procedural geometry/segment counts (for example
+  single-order diffraction passes and fewer angular segments), and throttle redraw cadence to keep
+  touch scrolling smooth without thermal throttling.
+- **Graceful mobile degradation for desktop optical/3D mosaics:** when a desktop surface relies on
+  clipped polygons, hover-driven 3D tilt or multi-column optical benches, switch below `760px` to
+  a touch-friendly auto-height vertical card stack with full readable copy (and rectangular canvas
+  window fallbacks) instead of shrinking desktop polygons into cramped slivers.
+- **Dual-mode (minimal vs. expressive) parity:** when offering a calm default mode alongside a rich
+  interactive mode, preserve lightweight typographic/scroll-reveal motion and full feature parity
+  (such as collection filtering, lightboxes and horizontal inertia scrolling) in the minimal mode;
+  reserve heavy 3D, physics and center-item dock magnification for the expressive mode, and make
+  the mode switch visually self-evident without explanatory prose.
+- **3D tabletop stacking & friction physics:** on tilted 3D desk/tabletop surfaces, apply gravity
+  along the surface-normal (`Z`) axis onto the table (and onto overlapping lower-order items via
+  layered `z`-elevation) with strong tabletop friction and velocity sleep thresholds, rather than
+  continuous `Y`-axis gravity that slides every item into the bottom edge.
+- **Horizontal galleries with inertia:** support pointer-drag with exponential velocity inertia,
+  wheel-to-horizontal mapping, keyboard arrow scrolling and subtle edge-fade `mask-image` cues;
+  gate fine hover tilt behind `pointerType === 'mouse'` and `@media (hover: hover)`.
+

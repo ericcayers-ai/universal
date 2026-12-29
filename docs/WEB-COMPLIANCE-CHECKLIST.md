@@ -18,15 +18,26 @@ and static/edge-hosted web apps.
 - Publish Terms / Disclosures (and refund, cancellation or shipping details before checkout when
   selling goods or subscriptions). Never invent metrics, reviews or endorsements.
 
-## 2. Accessibility baseline (WCAG 2.1 AA+)
+## 2. Accessibility baseline (WCAG 2.2 AA+)
 
 - Provide a skip-to-content link, semantic landmarks (`header`, `nav`, `main`, `footer`), one
   `<h1>` per view and logical heading order.
 - Ensure keyboard reachability, visible high-contrast `:focus-visible` rings, `Esc`/backdrop close
   with **focus trap and focus restore** on `<dialog>`/modals/drawers, and clear labels on all
   inputs and icon-only controls (`aria-label`, `aria-describedby`, `aria-invalid`).
-- Verify contrast (`>= 4.5:1` body, `>= 3:1` large text/UI), readable `text-underline-offset`,
-  alt text on meaningful images, and a linked **Accessibility Statement** for public sites.
+- **Modern native `<dialog>` ergonomics:** add `closedby="any"` paired with a feature-detected
+  backdrop-click fallback for engines without `closedBy` support; use pure-CSS scroll containment
+  (`dialog:modal { overscroll-behavior: contain }` and `dialog::backdrop { overflow: hidden;
+  overscroll-behavior: contain }`) instead of mutating root `html`/`body` `overflow: hidden`
+  (which removes the scrollbar and causes horizontal layout shift).
+- **Accessible post-interaction form validation:** start fields at `aria-invalid="false"` so empty
+  required fields are not announced as errors on page load; sync `aria-invalid="true"` and dynamic
+  `aria-describedby` error links only after user interaction or submit (`:user-invalid` + blur/input
+  listeners); keep input `font-size >= 16px` (`1rem`) to prevent iOS focus zoom and disable
+  `spellcheck` on emails/usernames.
+- Verify contrast (`>= 4.5:1` body, `>= 3:1` large text/UI — including badges inside light-surface
+  dialogs on dark-mode sites), readable `text-underline-offset`, alt text on meaningful images, and
+  a linked **Accessibility Statement** kept in sync with the live site's actual features.
 - Honor `prefers-reduced-motion: reduce` and keep core content visible if motion or scripts fail.
 
 ## 3. Security headers and static-host hygiene
@@ -43,6 +54,14 @@ and static/edge-hosted web apps.
   - `Permissions-Policy` denying unused browser APIs (camera, microphone, geolocation, payment).
   - `Strict-Transport-Security` when serving exclusively over HTTPS.
   - `X-Robots-Tag: noindex, nofollow` on staging/preview or private routes.
+- **Self-hosted webfonts & zero-CDN discipline:** bundle `.woff2` fonts (including display or
+  handwriting accents) locally with `font-display: swap` and `<link rel="preload">` so strict
+  `font-src 'self'` and `connect-src 'none'` policies hold with zero third-party network calls.
+- **Case-sensitive POSIX asset paths:** Linux and edge hosts are case-sensitive and reject Windows
+  backslashes (`\`). Automate a pre-ship check confirming every referenced asset path uses `/` and
+  matches the exact filename casing on disk.
+- **Root-relative paths on `404.html`:** use root-relative URLs (`/styles.css`, `/assets/...`, `/`)
+  in custom `404.html` pages so nested missing routes still load stylesheets, fonts and home links.
 - **Verify observed live headers and edge behavior:** inspect real deployed response headers and
   network requests (not only origin config). Hosts/CDNs can inject sampled
   `Content-Security-Policy-Report-Only` headers, monitoring scripts or reporting endpoints that
@@ -50,9 +69,9 @@ and static/edge-hosted web apps.
   the Privacy Policy.
 - **Domain-level redirects (`www` to apex):** configure hostname redirects as edge/DNS redirect
   rules; static path-based `_redirects` files typically do not handle domain-level redirects.
-- **Cross-browser and HTML validation:** run an HTML validator across every shipped page and smoke
-  interactive views (including WebGL/canvas and CSP behavior) in Chromium, Firefox and WebKit
-  where available.
+- **Cross-browser and HTML validation:** run an HTML validator across every shipped page (catching
+  unclosed tags, missing `alt`, or invalid nesting) and smoke interactive views (including
+  WebGL/canvas and CSP behavior) in Chromium, Firefox and WebKit where available.
 - Prefer safe DOM APIs (`textContent`, `createElement`, `append`) over `innerHTML` for dynamic
   content or text spans.
 - Provide a custom `404.html`. On private drafts/staging previews add
