@@ -1,0 +1,174 @@
+{
+  "schemaVersion": 1,
+  "description": "Portable, vendor-neutral model-class and harness-tuning presets derived from empirical eval loops.",
+  "presets": [
+    {
+      "id": "fast-moe-reasoning",
+      "name": "Fast MoE / Reasoning-Effort Coding Model",
+      "bestFor": "Default interactive coding, bounded edits, test execution, routine debugging and multi-turn repo work.",
+      "effort": {
+        "default": "low",
+        "escalateOnBreaker": "high",
+        "autoDisarmEscalation": true,
+        "availableTiers": ["low", "medium", "high", "max"]
+      },
+      "tools": {
+        "surface": "native-minimal",
+        "corePrimitives": ["read", "edit", "write", "patch", "grep", "glob", "shell"],
+        "mcpMode": "codemode",
+        "avoidRedundantToolWrappers": true
+      },
+      "context": {
+        "turn1BudgetTokens": 12000,
+        "visibleSkillsTarget": 18,
+        "hiddenSkillsOnDemand": true,
+        "toolOutput": {
+          "max_lines": 400,
+          "max_bytes": 12000
+        },
+        "prefixPolicy": "append-only",
+        "targetKvCacheHitPct": 85,
+        "compaction": {
+          "auto": true,
+          "background": true,
+          "prune": true
+        }
+      },
+      "guardrails": {
+        "bashThrashRepeatLimit": 2,
+        "scatterSearchLimit": 6,
+        "rereadFullFileHint": true,
+        "conditionalGoalSetup": true,
+        "omitGoalOnTrivialOrHeadless": true
+      },
+      "roleAffinities": ["worker", "code-reviewer", "evidence-auditor", "researcher"],
+      "harnessAffinities": ["opencode", "pi", "dsh", "claude"]
+    },
+    {
+      "id": "frontier-planner",
+      "name": "Frontier Architecture, Planning & Adversarial Verification",
+      "bestFor": "System architecture, risky decision analysis, comprehensive UI/UX planning and cold adversarial verification.",
+      "effort": {
+        "default": "high",
+        "escalateOnBreaker": "high",
+        "autoDisarmEscalation": false,
+        "availableTiers": ["medium", "high", "max"]
+      },
+      "tools": {
+        "surface": "read-only-plus-gates",
+        "corePrimitives": ["read", "grep", "glob", "shell"],
+        "mcpMode": "codemode",
+        "avoidRedundantToolWrappers": true
+      },
+      "context": {
+        "turn1BudgetTokens": 16000,
+        "visibleSkillsTarget": 18,
+        "hiddenSkillsOnDemand": true,
+        "toolOutput": {
+          "max_lines": 400,
+          "max_bytes": 12000
+        },
+        "prefixPolicy": "append-only",
+        "targetKvCacheHitPct": 85,
+        "compaction": {
+          "auto": true,
+          "background": true,
+          "prune": true
+        }
+      },
+      "guardrails": {
+        "bashThrashRepeatLimit": 2,
+        "scatterSearchLimit": 6,
+        "rereadFullFileHint": true,
+        "conditionalGoalSetup": false,
+        "omitGoalOnTrivialOrHeadless": true
+      },
+      "roleAffinities": ["architect", "checker", "frontend-planner", "oracle"],
+      "harnessAffinities": ["opencode", "gemini", "claude"]
+    },
+    {
+      "id": "fast-scout",
+      "name": "Ultra-Fast Read-Only Codebase Scout",
+      "bestFor": "Bounded repository reconnaissance, symbol tracing, file lookup and log triage without file mutations.",
+      "effort": {
+        "default": "low",
+        "escalateOnBreaker": "medium",
+        "autoDisarmEscalation": true,
+        "availableTiers": ["low", "medium"]
+      },
+      "tools": {
+        "surface": "read-only-minimal",
+        "corePrimitives": ["read", "grep", "glob"],
+        "mcpMode": "codemode",
+        "avoidRedundantToolWrappers": true
+      },
+      "context": {
+        "turn1BudgetTokens": 8000,
+        "visibleSkillsTarget": 12,
+        "hiddenSkillsOnDemand": true,
+        "toolOutput": {
+          "max_lines": 250,
+          "max_bytes": 8000
+        },
+        "prefixPolicy": "append-only",
+        "targetKvCacheHitPct": 80,
+        "compaction": {
+          "auto": true,
+          "background": true,
+          "prune": true
+        }
+      },
+      "guardrails": {
+        "bashThrashRepeatLimit": 2,
+        "scatterSearchLimit": 4,
+        "rereadFullFileHint": true,
+        "conditionalGoalSetup": false,
+        "omitGoalOnTrivialOrHeadless": true
+      },
+      "roleAffinities": ["researcher"],
+      "harnessAffinities": ["opencode", "pi", "claude", "codex"]
+    },
+    {
+      "id": "local-constrained",
+      "name": "Local / Quantized Constrained-Window Model",
+      "bestFor": "Local weights or tight VRAM/context-window deployments where every Turn-1 token and tool output matters.",
+      "effort": {
+        "default": "low",
+        "escalateOnBreaker": "medium",
+        "autoDisarmEscalation": true,
+        "availableTiers": ["low", "medium"]
+      },
+      "tools": {
+        "surface": "native-minimal",
+        "corePrimitives": ["read", "edit", "write", "shell"],
+        "mcpMode": "off-by-default",
+        "avoidRedundantToolWrappers": true
+      },
+      "context": {
+        "turn1BudgetTokens": 6000,
+        "visibleSkillsTarget": 8,
+        "hiddenSkillsOnDemand": true,
+        "toolOutput": {
+          "max_lines": 200,
+          "max_bytes": 6000
+        },
+        "prefixPolicy": "append-only",
+        "targetKvCacheHitPct": 90,
+        "compaction": {
+          "auto": true,
+          "background": false,
+          "prune": true
+        }
+      },
+      "guardrails": {
+        "bashThrashRepeatLimit": 2,
+        "scatterSearchLimit": 4,
+        "rereadFullFileHint": true,
+        "conditionalGoalSetup": false,
+        "omitGoalOnTrivialOrHeadless": true
+      },
+      "roleAffinities": ["worker"],
+      "harnessAffinities": ["pi", "aider", "opencode", "goose"]
+    }
+  ]
+}

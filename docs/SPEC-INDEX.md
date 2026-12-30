@@ -18,6 +18,7 @@ here wins and the other is a defect to fix the same day.
 | [HARNESS-ADAPTERS.md](HARNESS-ADAPTERS.md) | Harness detection, support levels, connector plan/apply rules |
 | [AGENT-ROSTER.md](AGENT-ROSTER.md) | Canonical subagent roster and how every harness discovers roles |
 | [MODEL-ROUTING.md](MODEL-ROUTING.md) | Fallback config schema, planner rules, plugin behavior |
+| [MODEL-PRESETS.md](MODEL-PRESETS.md) | Vendor-neutral model-class presets, Turn-1 budgets, KV-cache hygiene, circuit-breaker defaults |
 | [OPENCODE-PROFILE.md](OPENCODE-PROFILE.md) | Portable OpenCode preferences, config template, role definitions |
 | [INSTALL-PROMPT.md](INSTALL-PROMPT.md) | Copy-paste setup and harness-connection prompt |
 | [EXTENSIONS.md](EXTENSIONS.md) | Optional plugins and MCP/tool-server spaces, candidate categories, approval and safety checklist |

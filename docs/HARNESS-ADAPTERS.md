@@ -8,13 +8,19 @@ to them. Definitions live in `HARNESS_DEFS` in
 
 | Harness | Id | Support | Detection | Output |
 |---|---|---|---|---|
-| OpenCode | `opencode` | full | `$OPENCODE_CONFIG_DIR`, `~/.config/opencode`, `opencode` on PATH | `agents` link/copy fallback, `AGENTS.md`, `opencode.json` (from template), `plugins/model-fallback.ts` + `model-fallback-runtime.mjs` + `model-fallback-core.mjs`, `model-fallback.json`, `agents.roster.json` |
+| OpenCode | `opencode` | full | `$OPENCODE_CONFIG_DIR`, `~/.config/opencode`, `opencode` on PATH | `agents` link/copy fallback, `AGENTS.md`, `opencode.json` (from template), `plugins/model-fallback.*`, `plugins/circuit-breaker.*`, `model-fallback.json`, `agents.roster.json` |
 | Claude Code | `claude` | instructions | `$CLAUDE_CONFIG_DIR`, `~/.claude`, `claude` | `CLAUDE.md` adapter with full roster |
 | Codex | `codex` | instructions | `$CODEX_HOME`, `~/.codex`, `codex` | `AGENTS.md` adapter with full roster |
 | Cursor | `cursor` | instructions | `~/.cursor`, `cursor`/`cursor-agent` | `rules/universal.mdc` (with always-apply frontmatter) and roster |
 | Gemini CLI / Antigravity | `gemini` | instructions | `$GEMINI_HOME`, `~/.gemini`, `gemini`/`agy`/`antigravity` | `GEMINI.md` adapter with full roster |
 | Continue | `continue` | instructions | `~/.continue`, `cn` | `rules/universal.md` adapter with full roster |
 | Windsurf | `windsurf` | instructions | `~/.windsurf`, `~/.codeium/windsurf`, `windsurf` | `rules/universal.md` adapter with full roster |
+| Pi Coding Agent | `pi` | instructions | `$PI_CODING_AGENT_DIR`, `~/.pi/agent`, `~/.pi`, `pi` | `AGENTS.md` adapter with full roster |
+| DeepSeek Harness | `dsh` | instructions | `$DSH_HOME`, `~/.dsh`, `dsh` | `AGENTS.md` adapter with full roster |
+| Aider | `aider` | instructions | `~/.aider`, `aider` | `CONVENTIONS.md` adapter with full roster |
+| Cline / Roo Code | `cline` | instructions | `~/.cline`, `cline` | `rules/universal.md` adapter with full roster |
+| Goose | `goose` | instructions | `$GOOSE_CONFIG_DIR`, `~/.config/goose`, `goose` | `goosehints` adapter with full roster |
+| GitHub Copilot CLI | `copilot` | instructions | `~/.copilot`, `copilot` | `copilot-instructions.md` adapter with full roster |
 
 The environment variable for a harness config directory wins over directory discovery; the first
 existing candidate directory is used, otherwise the default path. Detection is read-only.

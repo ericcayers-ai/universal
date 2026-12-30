@@ -12,6 +12,8 @@ Node 20+. Exit codes: `0` success, `1` failed check/operation, `2` usage error.
 | `universal layout [--json]` | Print the curated workspace layout groups, entries and excluded material with rationale |
 | `universal agents [list] [--json]` | List subagent roles with id, capabilities (`read-only/write`, `web/no-web`, `shell/no-shell`), modes and when to use |
 | `universal agents show <id> [--json]` | Show one role: purpose, capabilities, modes, suggested tier, definition path |
+| `universal presets [list] [--json]` | List portable model-class presets (`fast-moe-reasoning`, `frontier-planner`, `fast-scout`, `local-constrained`) |
+| `universal presets show <id> [--json]` | Show full effort, tool surface, Turn-1 budget, output cap, guardrail and harness defaults for one model class |
 | `universal init [dir] [--profile <name>] [--json]` | Create the portable workspace layout, starter files, subagent role files + `agents/agents.roster.json`, and `skills/repo-layout/`. Defaults to current working directory when `[dir]` is omitted (pass the workspace root printed by `doctor` to initialize `~/.universal`). Profiles: `default`, `opencode` |
 | `universal harness list [--json]` | List all supported harnesses, support level, detection state and config directory |
 | `universal harness detect [--json]` | Same as `universal detect` |

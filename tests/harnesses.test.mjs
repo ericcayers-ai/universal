@@ -18,17 +18,19 @@ function tempDir(prefix) {
   return fs.mkdtempSync(path.join(os.tmpdir(), prefix));
 }
 
-test("harness definitions cover seven adapters with OpenCode full support", () => {
+test("harness definitions cover thirteen adapters with OpenCode full support", () => {
   const home = tempDir("universal-home-");
   try {
     const detected = detectHarnesses({ home, env: { PATH: "" }, platform: "linux" });
-    assert.equal(detected.length, 7);
+    assert.equal(detected.length, 13);
     assert.deepEqual(
       detected.map((item) => item.id),
-      ["opencode", "claude", "codex", "cursor", "gemini", "continue", "windsurf"],
+      ["opencode", "claude", "codex", "cursor", "gemini", "continue", "windsurf", "pi", "dsh", "aider", "cline", "goose", "copilot"],
     );
     assert.equal(getHarnessDef("opencode").support, "full");
     assert.equal(getHarnessDef("claude").support, "instructions");
+    assert.equal(getHarnessDef("pi").support, "instructions");
+    assert.equal(getHarnessDef("dsh").support, "instructions");
   } finally {
     fs.rmSync(home, { recursive: true, force: true });
   }
@@ -81,7 +83,18 @@ test("planHarnessConnect for OpenCode is read-only and includes roster + agents 
     assert.equal(plan.roster.count, 8);
     assert.equal(plan.roster.ids.includes("checker"), true);
     const targets = plan.operations.map((op) => path.relative(harness.configDir, op.target).split(path.sep).join("/"));
-    for (const expected of ["AGENTS.md", "opencode.json", "plugins/model-fallback.ts", "plugins/model-fallback-runtime.mjs", "plugins/model-fallback-core.mjs", "model-fallback.json", "agents.roster.json", "agents"]) {
+    for (const expected of [
+      "AGENTS.md",
+      "opencode.json",
+      "plugins/model-fallback.ts",
+      "plugins/model-fallback-runtime.mjs",
+      "plugins/model-fallback-core.mjs",
+      "plugins/circuit-breaker.ts",
+      "plugins/circuit-breaker-core.mjs",
+      "model-fallback.json",
+      "agents.roster.json",
+      "agents",
+    ]) {
       assert.ok(targets.includes(expected), `missing operation ${expected}`);
     }
     assert.ok(plan.operations.every((op) => op.status === "planned"));
@@ -145,7 +158,7 @@ test("adapter instructions for non-OpenCode harnesses include the full roster an
   const dir = tempDir("universal-instr-");
   try {
     const detected = detectHarnesses({ home: dir, env: { PATH: "" }, platform: "linux" });
-    for (const id of ["claude", "codex", "cursor", "gemini", "continue", "windsurf"]) {
+    for (const id of ["claude", "codex", "cursor", "gemini", "continue", "windsurf", "pi", "dsh", "aider", "cline", "goose", "copilot"]) {
       const harness = detected.find((item) => item.id === id);
       const plan = planHarnessConnect(harness, { workspaceRoot: path.join(dir, "ws") });
       assert.equal(plan.operations.length, 1);

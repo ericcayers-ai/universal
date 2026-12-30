@@ -86,6 +86,61 @@ export const HARNESS_DEFS = [
     binaries: ["windsurf"],
     instruction: "rules/universal.md",
   },
+  {
+    id: "pi",
+    name: "Pi Coding Agent",
+    support: "instructions",
+    envDirs: ["PI_CODING_AGENT_DIR"],
+    dirs: [".pi/agent", ".pi"],
+    binaries: ["pi"],
+    instruction: "AGENTS.md",
+  },
+  {
+    id: "dsh",
+    name: "DeepSeek Harness",
+    support: "instructions",
+    envDirs: ["DSH_HOME"],
+    dirs: [".dsh"],
+    binaries: ["dsh"],
+    instruction: "AGENTS.md",
+  },
+  {
+    id: "aider",
+    name: "Aider",
+    support: "instructions",
+    envDirs: [],
+    dirs: [".aider"],
+    binaries: ["aider"],
+    instruction: "CONVENTIONS.md",
+  },
+  {
+    id: "cline",
+    name: "Cline / Roo Code",
+    support: "instructions",
+    envDirs: [],
+    dirs: [".cline"],
+    binaries: ["cline"],
+    instruction: "rules/universal.md",
+  },
+  {
+    id: "goose",
+    name: "Goose",
+    support: "instructions",
+    envDirs: ["GOOSE_CONFIG_DIR"],
+    xdgSubdir: "goose",
+    dirs: [".config/goose"],
+    binaries: ["goose"],
+    instruction: "goosehints",
+  },
+  {
+    id: "copilot",
+    name: "GitHub Copilot CLI",
+    support: "instructions",
+    envDirs: [],
+    dirs: [".copilot"],
+    binaries: ["copilot"],
+    instruction: "copilot-instructions.md",
+  },
 ];
 
 function expandHome(value, home) {
@@ -250,7 +305,13 @@ export function planHarnessConnect(harness, { workspaceRoot = resolveWorkspaceRo
     operations.push(
       planCopy(path.join(opencodeRoot, "opencode.template.json"), path.join(harness.configDir, "opencode.json")),
     );
-    for (const pluginFile of ["model-fallback.ts", "model-fallback-runtime.mjs", "model-fallback-core.mjs"]) {
+    for (const pluginFile of [
+      "model-fallback.ts",
+      "model-fallback-runtime.mjs",
+      "model-fallback-core.mjs",
+      "circuit-breaker.ts",
+      "circuit-breaker-core.mjs",
+    ]) {
       operations.push(
         planCopy(
           path.join(opencodeRoot, "plugins", pluginFile),

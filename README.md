@@ -19,6 +19,7 @@ cd universal
 
 node bin/universal.mjs doctor
 node bin/universal.mjs agents
+node bin/universal.mjs presets
 node bin/universal.mjs layout
 node bin/universal.mjs init ./ws --profile opencode
 node bin/universal.mjs harness connect opencode --workspace ./ws          # dry run (default)
@@ -66,6 +67,8 @@ The repository itself is the contract. Scaffolded projects ship `AGENTS.md`, `CL
 | `repo-layout` skill | Original generalized skill covering layout, docs, verification and workflows | [skills-pack/repo-layout/SKILL.md](skills-pack/repo-layout/SKILL.md) |
 | Portable OpenCode profile | Operating rules, goal routing, token discipline, safe config template and eight roles | [docs/OPENCODE-PROFILE.md](docs/OPENCODE-PROFILE.md) |
 | Model fallback | Pure planner, OpenCode plugin and offline `validate`/`plan` CLI subcommands | [docs/MODEL-ROUTING.md](docs/MODEL-ROUTING.md) |
+| Model-class presets | Vendor-neutral capability-class presets (`fast-moe-reasoning`, `frontier-planner`, `fast-scout`, `local-constrained`) and `presets` CLI | [docs/MODEL-PRESETS.md](docs/MODEL-PRESETS.md) |
+| Circuit breaker | Portable OpenCode loop-guard plugin (`BASH_THRASH`, `SCATTER_SEARCH`, `REREAD_THRASH`) with tail-only hints | [profiles/opencode/plugins/circuit-breaker.ts](profiles/opencode/plugins/circuit-breaker.ts) |
 | Playbooks | Execution protocol, harness optimization, product/UX overhaul, frontend overhaul and asset catalog | [docs/PLAYBOOKS.md](docs/PLAYBOOKS.md) |
 | Plan-quality gate | Detail floors, `task-specs/*.json` schema (`>= 8 KB/task`) and live SHA-256 verification | [docs/PLAN-QUALITY-CONTRACT.md](docs/PLAN-QUALITY-CONTRACT.md) |
 | Optional extensions | Disabled, secret-free `mcp/` and `plugins/` slots with an approval checklist | [docs/EXTENSIONS.md](docs/EXTENSIONS.md) |
@@ -87,7 +90,7 @@ Defined in [profiles/opencode/agents.roster.json](profiles/opencode/agents.roste
 
 ## Supported harnesses
 
-OpenCode gets full profile wiring (`AGENTS.md`, `agents/`, `agents.roster.json`, safe `opencode.json` template and model-fallback plugin/config). Claude Code, Codex, Cursor, Gemini CLI / Antigravity, Continue and Windsurf receive dry-run-first instruction-file adapters that expose the full eight-role roster table. Detection signals and exact target paths are in [docs/HARNESS-ADAPTERS.md](docs/HARNESS-ADAPTERS.md).
+Universal detects and connects **13 harnesses**. OpenCode gets full profile wiring (`AGENTS.md`, `agents/`, `agents.roster.json`, safe `opencode.json` template, model-fallback plugin/config, and portable circuit-breaker plugin). Claude Code, Codex, Cursor, Gemini CLI / Antigravity, Continue, Windsurf, Pi Agent, DeepSeek Harness (`dsh`), Aider, Cline, Goose, and GitHub Copilot CLI receive dry-run-first instruction-file adapters that expose the full eight-role roster table. Detection signals and exact target paths are in [docs/HARNESS-ADAPTERS.md](docs/HARNESS-ADAPTERS.md).
 
 ## Verification
 

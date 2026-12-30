@@ -16,6 +16,7 @@ import {
 import { initWorkspace } from "./workspace.mjs";
 import { scaffoldRepo, todayIso, verifyRepo } from "./repo.mjs";
 import { capabilityLabel, getAgent, listAgents, loadRoster } from "./agents.mjs";
+import { getPreset, loadPresets } from "./presets.mjs";
 import {
   DEFAULT_FALLBACK_CONFIG,
   explainFallbackPlan,
@@ -35,6 +36,8 @@ Usage:
   universal layout [--json]
   universal agents [list] [--json]
   universal agents show <id> [--json]
+  universal presets [list] [--json]
+  universal presets show <id> [--json]
   universal init [dir] [--profile <name>]
   universal harness list [--json]
   universal harness detect [--json]
@@ -49,6 +52,7 @@ Commands:
   detect       Alias for "harness detect": show installed harnesses and evidence.
   layout       Show the curated workspace layout and what is excluded from the public repo.
   agents       List the available subagent roles with capabilities and when to use them.
+  presets      List portable model-class presets and recommended harness tuning defaults.
   init         Create the portable workspace layout (dirs, starter files, agents, repo-layout skill).
   harness      Detect and connect supported harnesses. connect is dry-run unless --apply is passed.
   repo         Scaffold or verify an agent-managed repository with the full production layout.
@@ -205,6 +209,59 @@ function cmdAgents(positionals, flags) {
     ),
   );
   console.log("\nUse \"universal agents show <id>\" for the purpose, suggested tier and definition path.");
+  return 0;
+}
+
+function cmdPresets(positionals, flags) {
+  const sub = positionals[0] ?? "list";
+  if (sub === "show") {
+    const id = positionals[1];
+    if (!id) {
+      console.error("Usage: universal presets show <id>");
+      return 2;
+    }
+    try {
+      const preset = getPreset(id);
+      if (flags.json) {
+        printJson(preset);
+        return 0;
+      }
+      console.log(`${preset.id} - ${preset.name}`);
+      console.log(`Best for: ${preset.bestFor}`);
+      console.log(`Effort: default=${preset.effort.default}, escalateOnBreaker=${preset.effort.escalateOnBreaker}, autoDisarm=${preset.effort.autoDisarmEscalation}`);
+      console.log(`Tools: surface=${preset.tools.surface}, mcpMode=${preset.tools.mcpMode}, core=${preset.tools.corePrimitives.join(",")}`);
+      console.log(`Context: turn1<=${preset.context.turn1BudgetTokens} tok, skills<=${preset.context.visibleSkillsTarget}, toolOutput=${preset.context.toolOutput.max_lines}L/${preset.context.toolOutput.max_bytes}B, prefix=${preset.context.prefixPolicy}`);
+      console.log(`Roles: ${preset.roleAffinities.join(", ")}`);
+      console.log(`Harnesses: ${preset.harnessAffinities.join(", ")}`);
+      return 0;
+    } catch (error) {
+      console.error(error.message);
+      return 2;
+    }
+  }
+  if (sub !== "list") {
+    console.error(`Unknown presets subcommand: ${sub}`);
+    return 2;
+  }
+  const data = loadPresets();
+  if (flags.json) {
+    printJson(data);
+    return 0;
+  }
+  console.log(`Model-class presets (schema v${data.schemaVersion}, ${data.presets.length} presets)`);
+  console.log(
+    table(
+      data.presets.map((p) => [
+        p.id,
+        p.effort.default,
+        p.tools.surface,
+        `${p.context.toolOutput.max_lines}L/${p.context.toolOutput.max_bytes}B`,
+        p.harnessAffinities.join(","),
+      ]),
+      ["ID", "EFFORT", "TOOL SURFACE", "OUTPUT CAP", "HARNESSES"],
+    ),
+  );
+  console.log("\nUse \"universal presets show <id>\" for full context, guardrail and role defaults.");
   return 0;
 }
 
@@ -433,6 +490,7 @@ export async function runCli(argv) {
     if (command === "detect") return cmdDetect(flags);
     if (command === "layout") return cmdLayout(flags);
     if (command === "agents") return cmdAgents(rest, flags);
+    if (command === "presets") return cmdPresets(rest, flags);
     if (command === "init") return cmdInit(rest, flags);
     if (command === "harness") return cmdHarness(rest, flags);
     if (command === "repo") return cmdRepo(rest, flags);

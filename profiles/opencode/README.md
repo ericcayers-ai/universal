@@ -13,6 +13,8 @@ depends on a specific model vendor, personal path or third-party skill pack.
 | `plugins/model-fallback.ts` | OpenCode plugin entry: loads/validates config and attaches runtime hooks |
 | `plugins/model-fallback-runtime.mjs` | Plain ESM hook runtime (mockable/testable) for availability fallback and subagent model inheritance |
 | `plugins/model-fallback-core.mjs` | Pure planner shared by plugin, CLI and tests |
+| `plugins/circuit-breaker.ts` | OpenCode plugin entry: deterministic thrash detection (`BASH_THRASH`, `SCATTER_SEARCH`, `REREAD_THRASH`) with append-only tail pivot hints |
+| `plugins/circuit-breaker-core.mjs` | Pure ESM circuit-breaker state machine shared by plugin and tests |
 | `model-fallback.json` | Starter route configuration; replace provider ids with the provider ids in your OpenCode config. |
 
 ## Agent roster
