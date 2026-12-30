@@ -25,12 +25,15 @@
 ## Provisional design (change through an ADR)
 
 - CLI surface and JSON shapes in [CLI.md](CLI.md) are stable within 1.x but may be extended.
-- Harness adapter list (OpenCode full support; instruction-file adapters for Claude Code, Codex,
-  Cursor, Gemini/Antigravity, Continue and Windsurf).
+- Harness adapter list (13 harnesses: OpenCode full support; instruction-file adapters for Claude
+  Code, Codex, Cursor, Gemini/Antigravity, Continue, Windsurf, Pi Coding Agent, DeepSeek Harness,
+  Aider, Cline, Goose and GitHub Copilot CLI).
 - Blueprint repository layout includes starter directories that may be removed per project when
   unused (`.github` templates stay).
-- Model fallback defaults: 60-second cooldown, ordered provider routes, same-family matching,
-  optional subagent inheritance.
+- Model fallback and runtime guards: 60-second default `cooldownMs`, optional longer
+  `creditCooldownMs` for HTTP 402/credit/billing exhaustion (tracked in `cooldownUntil`), ordered
+  provider routes, same-family matching, optional subagent inheritance, vendor-neutral
+  `profiles/model-presets.json` (`universal presets`), and the portable `circuit-breaker` plugin.
 
 ## Open
 

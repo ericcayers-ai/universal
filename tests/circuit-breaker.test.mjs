@@ -46,3 +46,16 @@ test("REREAD_THRASH hints on repeated full read but allows ranged reads", () => 
   cb.recordAfter("s3", "read", { filePath: "src/app.mjs" }, 3000);
   assert.ok(cb.drainHints("s3").some((h) => h.kind === "REREAD_THRASH"));
 });
+
+test("circuit breaker handles now=0 first hint and normalizes Windows separators on edit reset", () => {
+  const cb = createCircuitBreaker({ hintCooldownMs: 45_000 });
+  cb.recordAfter("s4", "shell", { command: "git status" }, 0);
+  cb.recordAfter("s4", "shell", { command: "git status" }, 0);
+  assert.ok(cb.drainHints("s4").some((h) => h.kind === "BASH_THRASH"));
+
+  const cb2 = createCircuitBreaker({ hintCooldownMs: 0 });
+  cb2.recordAfter("s5", "read", { filePath: "src\\app.mjs" }, 1000);
+  cb2.recordAfter("s5", "edit", { filePath: "src/app.mjs" }, 2000);
+  cb2.recordAfter("s5", "read", { filePath: "src/app.mjs" }, 3000);
+  assert.equal(cb2.drainHints("s5").length, 0);
+});

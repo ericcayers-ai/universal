@@ -111,7 +111,7 @@ Universal applies a balanced governance model: ordinary edits follow the lightwe
 assets/             theme-aware SVG logo, banners and architecture diagrams
 bin/                CLI entry point
 src/universal/      zero-dependency ESM runtime modules
-profiles/opencode/  portable rules, 8 roles, roster JSON, fallback plugin/config
+profiles/           model-class presets plus portable OpenCode profile (8 roles, fallback + circuit-breaker plugins)
 layout/             machine-readable layout manifests
 blueprints/         workspace and repository scaffold templates
 skills-pack/        original generalized repo-layout skill

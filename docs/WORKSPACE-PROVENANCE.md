@@ -73,6 +73,28 @@ imported) folded the following portable improvements across this repository:
   cross-browser/HTML validation, edge-injected header disclosure, and `www`-to-apex edge redirect
   guidance.
 
+## Additional generalized updates (2026-12-29 to 2026-12-30)
+
+- **Modern web accessibility, static-host hygiene and canvas ergonomics (`163d5f6`):** updated
+  `docs/WEB-COMPLIANCE-CHECKLIST.md` (WCAG 2.2 AA+, native `<dialog closedby="any">` with pure-CSS
+  scroll containment, post-interaction form validation, self-hosted `.woff2` / zero-CDN discipline,
+  case-sensitive POSIX asset checks, root-relative `404.html` paths) and
+  `docs/MOBILE-AND-MEDIA-ERGONOMICS.md` (hidden-stage init & idle `rAF` pausing, mobile DPR/shader
+  scaling, vertical-stack fallback, dual-mode parity, 3D tabletop stacking/friction, horizontal
+  inertia galleries).
+- **13-harness expansion, model-class presets and circuit breaker (`6ecd439`):** expanded
+  `src/universal/harnesses.mjs` to 13 adapters (`pi`, `dsh`, `aider`, `cline`, `goose`, `copilot`
+  added); added vendor-neutral `profiles/model-presets.json`, `src/universal/presets.mjs`,
+  `universal presets` CLI and `docs/MODEL-PRESETS.md`; added portable
+  `profiles/opencode/plugins/circuit-breaker.ts` and `circuit-breaker-core.mjs`.
+- **Audit follow-ups (2026-12-30):** hardened `isCooling`/legacy cooldown checks with
+  `Number.isFinite`, normalized Windows path separators and `now = 0` cooldown checks (plus bounded
+  command history) in `circuit-breaker-core.mjs`, and synced `docs/STATUS.md`,
+  `docs/TECHNICAL-ARCHITECTURE.md`, `docs/OPENCODE-PROFILE.md`, `profiles/opencode/README.md`,
+  `docs/CLI.md`, `docs/PUBLIC-RELEASE.md`, `README.md`, `CHANGELOG.md` and `tasks/NOW.md`.
+  Note: newer session logs also showed repeated skill-loader misses on unlisted IDs, reinforcing
+  the existing rule to check exact active catalog IDs before invoking a skill loader.
+
 ## Re-sync audit (inspect only, never imports)
 
 ```bash

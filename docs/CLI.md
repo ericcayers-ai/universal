@@ -43,9 +43,10 @@ Node 20+. Exit codes: `0` success, `1` failed check/operation, `2` usage error.
 ## Examples
 
 ```bash
-# Inspect the environment and roles, then create a workspace
+# Inspect the environment, roles and model-class presets, then create a workspace
 node bin/universal.mjs doctor
 node bin/universal.mjs agents
+node bin/universal.mjs presets
 node bin/universal.mjs init ./my-workspace --profile opencode
 
 # Preview and apply OpenCode wiring for a dedicated workspace root

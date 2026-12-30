@@ -31,7 +31,7 @@ publication, breaking releases and history rewrites remain gated on explicit own
 - [x] Independent adversarial review by fresh-context checkers (rounds 1-7 PASS on pre-squash
       base; see [round-7](evidence/2026-12-24-checker-review-round-7.md)).
 - [x] Public GitHub release approved by maintainer (`2026-12-26`); see `git log` and `tasks/NOW.md`
-      for current post-release updates awaiting push.
+      for pushed post-release updates and CI verification runs.
 
 ## Deferred / future owner actions
 

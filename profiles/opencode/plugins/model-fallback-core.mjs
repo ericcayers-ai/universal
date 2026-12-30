@@ -145,9 +145,9 @@ export function formatRef(ref) {
 
 function isCooling(failures, cooldownUntil, providerID, now, cooldownMs) {
   const until = cooldownUntil?.[providerID];
-  if (typeof until === "number") return now < until;
+  if (Number.isFinite(until)) return now < until;
   const failedAt = failures[providerID];
-  return failedAt !== undefined && now - failedAt < cooldownMs;
+  return Number.isFinite(failedAt) && now - failedAt < cooldownMs;
 }
 
 /**
@@ -171,8 +171,8 @@ export function planFallback(config, failure, available = [], state = { failures
 
   const route = normalized.routes.find((candidate) => candidate.providers.includes(failedProvider));
   if (!route) return { ...base, action: "stop", reason: "provider-not-in-route" };
-  const legacyUntil = typeof failures[failedProvider] === "number" ? failures[failedProvider] + normalized.cooldownMs : 0;
-  const prevUntil = typeof cooldownUntil[failedProvider] === "number" ? cooldownUntil[failedProvider] : legacyUntil;
+  const legacyUntil = Number.isFinite(failures[failedProvider]) ? failures[failedProvider] + normalized.cooldownMs : 0;
+  const prevUntil = Number.isFinite(cooldownUntil[failedProvider]) ? cooldownUntil[failedProvider] : legacyUntil;
   failures[failedProvider] = now;
   const appliedCooldownMs = isCreditOrBillingLimit(failure.error) ? normalized.creditCooldownMs : normalized.cooldownMs;
   const nextUntil = now + appliedCooldownMs;

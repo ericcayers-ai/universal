@@ -86,12 +86,14 @@ Edit `model-fallback.json` so each provider id matches a provider in your OpenCo
 }
 ```
 
-On a rate limit, quota, auth, timeout or 5xx failure, the plugin records the failed provider's
-cooldown and walks the route to the next provider that has an enabled model. It prefers the same
+On a rate limit, quota, usage-window, concurrency, HTTP 402 / credit/billing exhaustion, auth,
+timeout or 5xx failure, the plugin records `failures[provider]` and `cooldownUntil[provider]`
+(using optional `creditCooldownMs` for credit/billing exhaustion without shortening unexpired longer
+cooldowns) and walks the route to the next provider that has an enabled model. It prefers the same
 model family (matching id or id tail, with `-free`/`:free` suffixes stripped); if that family is not
 available there, it uses `defaultModels[provider]`. Variants are preserved only when the target
-supports them. When all other providers are cooling or unavailable, retrying stops and the original
-error surfaces.
+supports them. When all other providers are cooling or unavailable, retrying stops and native
+retries are suppressed on exhausted rate-limit and HTTP 402 routes.
 
 The plugin validates config at load and logs one warning then disables itself (without crashing
 the harness) when the file is missing, invalid, or still the unconfigured starter: every provider

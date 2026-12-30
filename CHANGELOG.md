@@ -3,6 +3,47 @@
 All notable changes to this project are documented in this file. The format follows a
 human-readable version of Keep a Changelog; versions use semantic versioning.
 
+## [Unreleased]
+
+### Added
+
+- 16-movement visual style library (`docs/STYLE-MOVEMENTS.md`) with anti-monoculture rotation
+  rules across frontend planning and identity ledgers.
+- Mobile, touch and media ergonomics guide (`docs/MOBILE-AND-MEDIA-ERGONOMICS.md`) including
+  interactive web canvas scaling, hidden-stage init, idle `rAF` pausing, dual-mode parity, 3D
+  tabletop physics and horizontal inertia galleries.
+- Public website compliance, WCAG 2.2 AA+ and launch checklist (`docs/WEB-COMPLIANCE-CHECKLIST.md`)
+  covering native `<dialog>` ergonomics, post-interaction form validation, CSP/COOP/CORP/Permissions
+  headers, self-hosted fonts, case-sensitive POSIX paths, edge-injected header disclosure,
+  edge redirects and cross-browser/HTML validation.
+- Vendor-neutral model-class presets (`profiles/model-presets.json`, `src/universal/presets.mjs`,
+  `universal presets` CLI, `docs/MODEL-PRESETS.md`).
+- Portable OpenCode circuit-breaker plugin (`profiles/opencode/plugins/circuit-breaker.ts`,
+  `circuit-breaker-core.mjs`) guarding `BASH_THRASH`, `SCATTER_SEARCH`, `REREAD_THRASH` and
+  `timeout /t` under POSIX shells.
+- Six additional harness instruction-file adapters (`pi`, `dsh`, `aider`, `cline`, `goose`,
+  `copilot`), bringing total supported harnesses to 13.
+- Bounded `tool_output` default (`max_lines: 400`, `max_bytes: 12000`) in
+  `profiles/opencode/opencode.template.json`.
+- Friction-hardened §7 one-shot execution protocol in `docs/PLAN-QUALITY-CONTRACT.md`.
+
+### Changed
+
+- Generalized cross-session operational rules across `profiles/opencode/AGENTS.md` (net smaller:
+  `20,868 B -> 19,644 B`), six role prompts, four playbooks, docs, blueprints and `repo-layout`
+  references; normalized Markdown files to LF.
+- Expanded `model-fallback-core.mjs` / `model-fallback-runtime.mjs` to classify HTTP `402`,
+  credit/billing exhaustion, verb-anchored usage-window limits and concurrency limits with shared
+  regex fragments, validation false-positive guards, optional `creditCooldownMs` persistence in
+  `state.cooldownUntil`, unexpired/legacy cooldown retention, `Number.isFinite` timestamp checks
+  and exhausted HTTP `402` retry suppression.
+- Hardened `circuit-breaker-core.mjs` with Windows/POSIX path normalization on edit resets,
+  `now = 0`-safe first-hint cooldown checks and bounded command-history retention (64 entries).
+- Synced `docs/STATUS.md`, `docs/TECHNICAL-ARCHITECTURE.md`, `docs/OPENCODE-PROFILE.md`,
+  `profiles/opencode/README.md`, `docs/CLI.md`, `docs/PUBLIC-RELEASE.md`,
+  `docs/WORKSPACE-PROVENANCE.md` and `README.md` with the 13-harness, presets and circuit-breaker
+  surfaces.
+
 ## [1.0.0] - 2026-12-26
 
 ### Added

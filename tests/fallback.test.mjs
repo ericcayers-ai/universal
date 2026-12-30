@@ -415,6 +415,16 @@ test("creditCooldownMs applies longer cooldown to depleted providers without bre
   );
   assert.equal(nullCooldown.target.providerID, "emergency");
 
+  // Non-finite NaN cooldownUntil must also fall back to legacy failures timestamp.
+  const nanCooldown = planFallback(
+    cfg,
+    { providerID: "primary", modelID: "vendor/model-a", error: { status: 429 } },
+    models,
+    { failures: { secondary: 1000 }, cooldownUntil: { secondary: Number.NaN } },
+    2000,
+  );
+  assert.equal(nanCooldown.target.providerID, "emergency");
+
   // Unexpired legacy failures-only cooldown must not be shortened when creditCooldownMs < cooldownMs (including 0).
   const zeroCreditCfg = { ...baseConfig, cooldownMs: 60000, creditCooldownMs: 0 };
   const preserveZero = planFallback(

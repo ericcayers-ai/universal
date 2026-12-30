@@ -38,6 +38,10 @@ export function normalizeCommand(cmd) {
   return String(cmd ?? "").trim().replace(/\s+/g, " ").toLowerCase();
 }
 
+function normalizePathKey(filePath) {
+  return String(filePath ?? "").replace(/\\/g, "/").toLowerCase();
+}
+
 export function invokesWindowsTimeoutInPosix(command) {
   for (const seg of segments(command)) {
     const { name, rest } = firstToken(seg);
@@ -76,8 +80,7 @@ export function createCircuitBreaker(userConfig = {}) {
   }
 
   function queueHint(s, kind, text, now, escalate = false) {
-    const last = s.lastHint.get(kind) ?? 0;
-    if (now - last < cfg.hintCooldownMs) return false;
+    if (s.lastHint.has(kind) && now - s.lastHint.get(kind) < cfg.hintCooldownMs) return false;
     s.lastHint.set(kind, now);
     s.pending.push({ kind, text });
     if (s.pending.length > 4) s.pending.shift();
@@ -106,7 +109,7 @@ export function createCircuitBreaker(userConfig = {}) {
 
     if (EDIT_TOOLS.has(t)) {
       const p = String(input.filePath ?? input.file_path ?? input.path ?? "");
-      if (p) s.reads.delete(p.toLowerCase());
+      if (p) s.reads.delete(normalizePathKey(p));
       else s.reads.clear();
       s.cmds = [];
       s.scatter = 0;
@@ -120,6 +123,7 @@ export function createCircuitBreaker(userConfig = {}) {
       s.cmds = s.cmds.filter((c) => now - c.at < cfg.thrashWindowMs);
       const prior = s.cmds.filter((c) => c.sig === sig).length;
       s.cmds.push({ sig, at: now });
+      if (s.cmds.length > 64) s.cmds.shift();
       if (prior >= 1) {
         queueHint(
           s,
@@ -177,7 +181,7 @@ export function createCircuitBreaker(userConfig = {}) {
         input.startLine !== undefined ||
         input.endLine !== undefined;
       if (p) {
-        const key = p.toLowerCase();
+        const key = normalizePathKey(p);
         const seen = s.reads.get(key) ?? 0;
         if (seen >= 1 && !ranged) {
           queueHint(

@@ -17,8 +17,10 @@ src/universal/
   workspace.mjs              workspace init (dirs, starter files, agents, repo-layout skill)
   repo.mjs                   repo scaffold from blueprint and repo verification
   fallback.mjs               config load, availability input parsing, CLI explanation wrapper
+  presets.mjs                model-class preset loader and validator
   (imports the pure planner) profiles/opencode/plugins/model-fallback-core.mjs
-profiles/opencode/           portable preferences, 8 role files, roster JSON, fallback plugin
+profiles/model-presets.json  vendor-neutral capability-class presets (`universal presets`)
+profiles/opencode/           portable preferences, 8 role files, roster JSON, fallback + circuit-breaker plugins
 layout/                      machine-readable manifests (SSOT for shipped layout + required files)
 blueprints/                  workspace and full-repository scaffold templates
 skills-pack/repo-layout/     the original generalized skill (copied to generated targets)
@@ -29,11 +31,11 @@ docs/                        current contracts, ADRs, research, evidence, templa
 
 ## Boundaries and direction
 
-- **Pure planner** (`profiles/opencode/plugins/model-fallback-core.mjs`) has no I/O and no clock:
-  callers pass available models, failure state and `now`. It is shared by the OpenCode plugin,
-  `src/universal/fallback.mjs` and the tests.
-- **Domain/planning modules** (`agents.mjs`, `markdown.mjs`, `fallback.mjs`, `manifest.mjs`) do
-  not print or parse CLI arguments.
+- **Pure planner** (`profiles/opencode/plugins/model-fallback-core.mjs`) and **pure circuit
+  breaker** (`profiles/opencode/plugins/circuit-breaker-core.mjs`) have no I/O and no clock:
+  callers pass state and `now`. They are shared by the OpenCode plugins, CLI wrappers and tests.
+- **Domain/planning modules** (`agents.mjs`, `markdown.mjs`, `fallback.mjs`, `presets.mjs`,
+  `manifest.mjs`) do not print or parse CLI arguments.
 - **Adapters** (`fs-utils.mjs`, `harnesses.mjs`, `repo.mjs`, `workspace.mjs`) hold filesystem and
   process-environment access; they are called by `cli.mjs` and tests.
 - **Interface** (`cli.mjs`, `bin/universal.mjs`) parses argv, returns exit codes (0 success, 1
@@ -61,11 +63,15 @@ docs/                        current contracts, ADRs, research, evidence, templa
 
 ## Fallback design
 
-The fallback plugin listens for availability failures (401/403/408/429/5xx or matching error text),
-records a per-provider failure timestamp, and walks the ordered route to the next provider that
-has an enabled model, preferring the same model family (id or id tail with `-free`/`:free`
-stripped) and falling back to `defaultModels[provider]`. Variants are kept only when the target
-supports them. Providers in cooldown are skipped; when no candidate remains the decision is `stop`.
+The fallback plugin listens for availability failures (HTTP 401/402/403/408/429/5xx, credit/billing
+exhaustion, verb-anchored usage-window limits, concurrency limits, or matching timeout/auth text),
+records `failures[provider]` plus `cooldownUntil[provider]` (applying optional `creditCooldownMs`
+for HTTP 402/credit/billing exhaustion without shortening unexpired longer cooldowns or legacy
+`failures`-only deadlines, validating timestamps with `Number.isFinite`), and walks the ordered
+route to the next provider that has an enabled model, preferring the same model family (id or id
+tail with `-free`/`:free` stripped) and falling back to `defaultModels[provider]`. Variants are kept
+only when the target supports them. Providers in cooldown are skipped; when no candidate remains the
+decision is `stop`, suppressing native retries on exhausted rate-limit and HTTP 402 routes.
 Subagent model inheritance applies only to providers listed in `inheritParentModelProviders` when
 the subagent call did not specify a model. See [MODEL-ROUTING.md](MODEL-ROUTING.md).
 

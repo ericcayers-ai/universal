@@ -38,8 +38,9 @@ node bin/universal.mjs harness connect opencode --apply         # write missing 
 ```
 
 The connector links (or copies on symlink failure) `agents/`, copies `AGENTS.md`, the config
-template as `opencode.json`, the plugin entry/runtime/core files, `model-fallback.json` and
-`agents.roster.json`.
+template as `opencode.json`, the fallback plugin entry/runtime/core files, the circuit-breaker
+plugin entry/core files (`circuit-breaker.ts`, `circuit-breaker-core.mjs`), `model-fallback.json`
+and `agents.roster.json`.
 Existing files are reported as conflicts unless `--force` (regular files only, with backup).
 Alternatively copy the files manually into `~/.config/opencode` or `$OPENCODE_CONFIG_DIR`.
 
