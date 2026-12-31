@@ -108,6 +108,16 @@ existing gate without inventing layers.
 - **No suppressions or weakened tests.** No lint/type/boundary ignores; never delete, skip or relax
   assertions to get green. Delete superseded code once a replacement lands.
 
+## Engineering discipline and writing
+
+- **Resolve before building.** For vague, costly or multi-session work, ask the decision frontier in numbered rounds with a recommended answer. Look up facts yourself and leave decisions to the owner. Record settled terms in the glossary and hard-to-reverse choices in ADRs.
+- **Diagnose before editing.** Reproduce the symptom with a failing command first. Minimise it, rank falsifiable hypotheses and change one variable at a time. Fix the first wrong place and add a regression test at a real call seam, or report the missing seam.
+- **Test first in small slices.** Agree seams before tests. Use expected values from an independent source. Test public behavior and mock only at external boundaries. Confirm each test fails for the intended reason.
+- **Subtract and encode.** Prefer the smallest change and delete superseded code once its callers move. Turn a repeated correction into a type, lint rule, test or gate instead of a longer reminder.
+- **Review on two independent axes.** Keep standards conformance and spec fidelity as separate verdicts. Anchor each finding to a revision, `path:line`, evidence and a reachable trigger.
+- **Write in Simplified Technical English.** Apply `docs/WRITING-STANDARD.md` to new and edited docs, skills and instructions. Use one instruction per sentence, 20 words or fewer for instructions and 25 or fewer for other sentences. Use active voice, imperative procedures and one term per concept.
+- **Hand off with pointers.** Keep handoffs to verified state, decisions with superseded history, open promises, blockers and the next step. Do not copy specs, diffs or transcripts.
+
 ## Tool, edit and shell hygiene
 
 - **Search before reading; read before editing.** Confirm paths via glob/listing before reading —

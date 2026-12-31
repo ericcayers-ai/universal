@@ -12,3 +12,6 @@ append a superseding ADR and link both ways.
 | [ADR-004](ADR-004-generalized-playbooks.md) | Preserve all source handbook knowledge as vendor-neutral playbooks |
 | [ADR-005](ADR-005-balanced-self-governance.md) | Balanced self-governance: lightweight default, playbooks only when triggered |
 | [ADR-006](ADR-006-safe-by-default-connectors.md) | Dry-run-first, conflict-safe connectors and non-empty-target refusal |
+| [ADR-007](ADR-007-original-built-in-skills.md) | Ship multiple original generalized built-in skills; manifest `bundledSkills` owns the list |
+| [ADR-008](ADR-008-additive-repo-builder.md) | Add-only repo audit and build for empty, partial and existing repositories |
+| [ADR-009](ADR-009-simplified-technical-english.md) | Use Simplified Technical English for docs with a deterministic style gate |

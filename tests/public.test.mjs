@@ -85,16 +85,54 @@ test("public gate fails on a hashed banned project identifier", () => {
   }
 });
 
-test("public gate fails on a bundled third-party skill directory", () => {
+test("public gate fails on an unapproved skill directory or a manifest mismatch", () => {
   const tmp = tempCopy();
   try {
     fs.mkdirSync(path.join(tmp, "skills-pack", "someone-else-skill"), { recursive: true });
     fs.writeFileSync(path.join(tmp, "skills-pack", "someone-else-skill", "SKILL.md"), "# third party\n");
     const result = runPublicGate({ root: tmp });
     assert.equal(result.ok, false);
-    assert.ok(failedNames(result).includes("only the original repo-layout skill is bundled"));
+    assert.ok(failedNames(result).includes("only manifest-approved original skills are bundled"));
   } finally {
     fs.rmSync(tmp, { recursive: true, force: true });
+  }
+  const tmp2 = tempCopy();
+  try {
+    const manifestPath = path.join(tmp2, "layout", "repo-layout.manifest.json");
+    const manifest = JSON.parse(fs.readFileSync(manifestPath, "utf8"));
+    manifest.bundledSkills.push("missing-skill");
+    fs.writeFileSync(manifestPath, JSON.stringify(manifest, null, 2));
+    const result = runPublicGate({ root: tmp2 });
+    assert.equal(result.ok, false);
+    assert.ok(failedNames(result).includes("only manifest-approved original skills are bundled"));
+    assert.match(result.checks.find((c) => c.name === "only manifest-approved original skills are bundled").detail, /missing: missing-skill/);
+  } finally {
+    fs.rmSync(tmp2, { recursive: true, force: true });
+  }
+});
+
+test("public gate fails when bundled skills or writing-standard wiring regress", () => {
+  const tmp = tempCopy();
+  try {
+    fs.appendFileSync(
+      path.join(tmp, "skills-pack", "repo-layout", "SKILL.md"),
+      "\n- This sentence is far too long for the Simplified Technical English style gate because it keeps adding unnecessary words well past the limit.\n",
+    );
+    const result = runPublicGate({ root: tmp });
+    assert.equal(result.ok, false);
+    assert.ok(failedNames(result).includes("writing standard passes on enforced scope"));
+  } finally {
+    fs.rmSync(tmp, { recursive: true, force: true });
+  }
+  const tmp2 = tempCopy();
+  try {
+    const docPath = path.join(tmp2, "docs", "DOCS-PROTOCOL.md");
+    fs.writeFileSync(docPath, fs.readFileSync(docPath, "utf8").replaceAll("WRITING-STANDARD.md", "WRITING.md"));
+    const result = runPublicGate({ root: tmp2 });
+    assert.equal(result.ok, false);
+    assert.ok(failedNames(result).includes("directive present: writing standard wired"));
+  } finally {
+    fs.rmSync(tmp2, { recursive: true, force: true });
   }
 });
 

@@ -32,4 +32,8 @@ are more specific for their project and win there.
   production code). Quote the command and result.
 - Add new skills only from sources you trust and whose licence permits your use. Do not redistribute
   third-party skills from this workspace.
+- Start with the built-in skills in `skills/` when they fit the task. `skills/repo-builder/` audits
+  or repairs a repository layout. `skills/agent-docs/` covers doc writing.
+- Write new and edited docs and instructions in Simplified Technical English. Use short, active
+  sentences and one term per concept. Run the repository style gate when it exists.
 - Update `tasks/NOW.md` with the receipt and leave `HANDOFF.md` current when ending a long task.

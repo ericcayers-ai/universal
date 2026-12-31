@@ -18,6 +18,8 @@ test("CLI help and version exit 0", () => {
   assert.equal(help.status, 0);
   assert.match(help.stdout, /universal \d+\.\d+\.\d+/);
   assert.match(help.stdout, /universal agents/);
+  assert.match(help.stdout, /universal repo build/);
+  assert.match(help.stdout, /universal style/);
   const version = cli(["--version"]);
   assert.equal(version.status, 0);
   assert.match(version.stdout.trim(), /^\d+\.\d+\.\d+$/);
@@ -60,6 +62,7 @@ test("CLI unknown command and usage errors return exit 2", () => {
   assert.equal(cli(["frobnicate"]).status, 2);
   assert.equal(cli(["repo"]).status, 2);
   assert.equal(cli(["repo", "init"]).status, 2);
+  assert.equal(cli(["repo", "build"]).status, 2);
   assert.equal(cli(["fallback", "plan"]).status, 2);
   assert.equal(cli(["agents", "bogus"]).status, 2);
 });
@@ -115,13 +118,68 @@ test("CLI repo init + verify in a temp dir", () => {
     assert.equal(init.status, 0, init.stderr);
     const data = JSON.parse(init.stdout);
     assert.ok(data.files > 40);
-    assert.ok(data.skillFiles >= 5);
+    assert.ok(data.skillFiles >= 16);
+    assert.ok(data.skills.includes("repo-builder"));
+    assert.equal(fs.existsSync(path.join(target, "skills", "repo-builder", "SKILL.md")), true);
     const verify = cli(["repo", "verify", target, "--json"]);
     assert.equal(verify.status, 0, verify.stdout);
     assert.equal(JSON.parse(verify.stdout).ok, true);
     const again = cli(["repo", "init", target, "--name", "Cli Project"]);
     assert.equal(again.status, 1);
     assert.match(again.stderr, /not empty/);
+  } finally {
+    fs.rmSync(tmp, { recursive: true, force: true });
+  }
+});
+
+test("CLI repo audit and build create or repair repositories additively", () => {
+  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), "universal-cli-build-"));
+  try {
+    const legacy = path.join(tmp, "legacy");
+    fs.mkdirSync(legacy);
+    const readme = "# Legacy App\n\nOriginal readme.\n";
+    fs.writeFileSync(path.join(legacy, "README.md"), readme);
+    fs.writeFileSync(path.join(legacy, "package.json"), JSON.stringify({ name: "legacy-app", description: "Legacy description." }));
+
+    const audit = cli(["repo", "audit", legacy, "--json"]);
+    assert.equal(audit.status, 1, audit.stderr);
+    const auditData = JSON.parse(audit.stdout);
+    assert.equal(auditData.state, "existing");
+    assert.ok(auditData.missingFiles.includes("AGENTS.md"));
+
+    const dry = cli(["repo", "build", legacy, "--json"]);
+    assert.equal(dry.status, 0, dry.stderr);
+    const dryData = JSON.parse(dry.stdout);
+    assert.equal(dryData.mode, "repair");
+    assert.equal(dryData.applied, false);
+    assert.equal(fs.existsSync(path.join(legacy, "AGENTS.md")), false);
+
+    const apply = cli(["repo", "build", legacy, "--apply", "--json"]);
+    assert.equal(apply.status, 0, apply.stderr);
+    const applyData = JSON.parse(apply.stdout);
+    assert.equal(applyData.applied, true);
+    assert.equal(applyData.verification.ok, true);
+    assert.equal(fs.readFileSync(path.join(legacy, "README.md"), "utf8"), readme);
+    assert.equal(fs.existsSync(path.join(legacy, "skills", "repo-builder", "SKILL.md")), true);
+
+    const after = cli(["repo", "audit", legacy, "--json"]);
+    assert.equal(after.status, 0, after.stderr);
+    assert.equal(JSON.parse(after.stdout).state, "compliant");
+
+    const fresh = path.join(tmp, "fresh");
+    const created = cli(["repo", "build", fresh, "--name", "Fresh CLI", "--description", "Created by CLI.", "--apply", "--json"]);
+    assert.equal(created.status, 0, created.stderr);
+    const createdData = JSON.parse(created.stdout);
+    assert.equal(createdData.mode, "create");
+    assert.equal(createdData.verification.ok, true);
+    const human = cli(["repo", "audit", fresh]);
+    assert.equal(human.status, 0);
+    assert.match(human.stdout, /State: compliant/);
+
+    const dryHuman = cli(["repo", "build", path.join(tmp, "planned"), "--name", "Planned"]);
+    assert.equal(dryHuman.status, 0, dryHuman.stderr);
+    assert.match(dryHuman.stdout, /Dry run/);
+    assert.equal(fs.existsSync(path.join(tmp, "planned")), false);
   } finally {
     fs.rmSync(tmp, { recursive: true, force: true });
   }

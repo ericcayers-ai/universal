@@ -10,11 +10,13 @@ here wins and the other is a defect to fix the same day.
 | [SELF-GOVERNANCE.md](SELF-GOVERNANCE.md) | Lightweight default vs when a playbook is warranted |
 | [STATUS.md](STATUS.md) | Fixed, safety, provisional and open decisions |
 | [DOCS-PROTOCOL.md](DOCS-PROTOCOL.md) | Document types, certainty classes, evidence receipts |
+| [WRITING-STANDARD.md](WRITING-STANDARD.md) | Simplified Technical English writing rules (ASD-STE100 adapted), document modes, style gate scope |
+| [SKILLS-PACK.md](SKILLS-PACK.md) | Built-in original skills catalog, invocation, provenance and contribution rules |
 | [VERIFICATION.md](VERIFICATION.md) | Gate commands, verification layers, release proof |
 | [TECHNICAL-ARCHITECTURE.md](TECHNICAL-ARCHITECTURE.md) | Module boundaries, data flow, invariants of the toolkit |
 | [CLI.md](CLI.md) | CLI commands, flags, exit codes |
 | [UNIVERSAL-LAYOUT.md](UNIVERSAL-LAYOUT.md) | Curated workspace layout and exclusion rationale |
-| [REPO-LAYOUT.md](REPO-LAYOUT.md) | Full repository blueprint and the original repo-layout skill |
+| [REPO-LAYOUT.md](REPO-LAYOUT.md) | Full repository blueprint, add-only repo audit/build flow and built-in skills |
 | [HARNESS-ADAPTERS.md](HARNESS-ADAPTERS.md) | Harness detection, support levels, connector plan/apply rules |
 | [AGENT-ROSTER.md](AGENT-ROSTER.md) | Canonical subagent roster and how every harness discovers roles |
 | [MODEL-ROUTING.md](MODEL-ROUTING.md) | Fallback config schema, planner rules, plugin behavior |
@@ -38,8 +40,9 @@ here wins and the other is a defect to fix the same day.
 | [../profiles/](../profiles/) | Portable harness profiles (preferences, roles, roster, fallback) |
 | [../layout/](../layout/) | Machine-readable layout manifests (SSOT for CLI and docs) |
 | [../blueprints/](../blueprints/) | Generated workspace and repository scaffold templates |
-| [../skills-pack/repo-layout/](../skills-pack/repo-layout/SKILL.md) | Original generalized repository-layout skill |
+| [../skills-pack/](../skills-pack/repo-builder/SKILL.md) | Original generalized built-in skills; membership owned by `bundledSkills` in the repo manifest |
 | [../scripts/public-gate.mjs](../scripts/public-gate.mjs) | Public hygiene, licence, secret and consistency gate |
+| [../scripts/doc-style.mjs](../scripts/doc-style.mjs) | Simplified Technical English style gate for the enforced scope |
 | [../scripts/plan-gate.mjs](../scripts/plan-gate.mjs) | Deterministic frontend plan-quality and task-spec JSON gate |
 | [../scripts/resync-audit.mjs](../scripts/resync-audit.mjs) | Read-only top-level drift audit against the curated workspace manifest |
 | [../scripts/verify.mjs](../scripts/verify.mjs) | Full verification runner |

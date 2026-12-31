@@ -1,7 +1,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import { ensureDir, exists, isDirectory, walkFiles, writeTextWithBackup, readText, writeText } from "./fs-utils.mjs";
-import { loadLayoutManifest, repoPath } from "./manifest.mjs";
+import { bundledSkills, loadLayoutManifest, repoPath } from "./manifest.mjs";
 import { loadRoster } from "./agents.mjs";
 
 const TOKEN_RE = /\{\{\s*([a-zA-Z0-9_]+)\s*\}\}/g;
@@ -73,18 +73,21 @@ export function initWorkspace({ target, profile = "default", now = new Date() } 
   if (rosterResult.status === "skipped-existing" || rosterResult.status === "skipped-identical") skipped.push(rosterRel);
   else files.push(rosterRel);
 
-  const skillSource = repoPath("skills-pack", "repo-layout");
-  const skillTarget = path.join(workspace, "skills", "repo-layout");
-  if (!exists(skillTarget)) {
-    for (const source of walkFiles(skillSource)) {
-      const rel = path.relative(skillSource, source);
-      const destination = path.join(skillTarget, rel);
-      ensureDir(path.dirname(destination));
-      fs.copyFileSync(source, destination);
-      files.push(path.posix.join("skills/repo-layout", rel.split(path.sep).join("/")));
+  const bundled = bundledSkills(loadLayoutManifest("repo"));
+  for (const id of bundled) {
+    const skillSource = repoPath("skills-pack", id);
+    const skillTarget = path.join(workspace, "skills", id);
+    if (!exists(skillTarget)) {
+      for (const source of walkFiles(skillSource)) {
+        const rel = path.relative(skillSource, source);
+        const destination = path.join(skillTarget, rel);
+        ensureDir(path.dirname(destination));
+        fs.copyFileSync(source, destination);
+        files.push(path.posix.join(`skills/${id}`, rel.split(path.sep).join("/")));
+      }
+    } else {
+      skipped.push(`skills/${id}`);
     }
-  } else {
-    skipped.push("skills/repo-layout");
   }
 
   const metaPath = path.join(workspace, "workspace.json");

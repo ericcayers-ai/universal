@@ -7,27 +7,33 @@ project being edited.
 ## What this repository is
 
 `universal` is a public, zero-dependency Node toolkit for AI-agent workspaces and repositories:
-harness detection and safe connection, a curated portable workspace layout, a generalized
-repo-layout skill and full repo blueprint, a portable OpenCode profile with eight subagent roles
-and an exposed canonical roster, a pure model-fallback planner/plugin, and generalized playbooks.
+harness detection and safe connection, a curated portable workspace layout, an original built-in
+skills pack with an add-only repo builder and full repo blueprint, a portable OpenCode profile with
+eight subagent roles and an exposed canonical roster, a pure model-fallback planner/plugin,
+Simplified Technical English writing rules and generalized playbooks.
 
 ## Read order
 
 1. [README.md](README.md) - what the toolkit is and how to run it.
 2. [docs/SELF-GOVERNANCE.md](docs/SELF-GOVERNANCE.md) - when lightweight rules apply vs when a
    heavy playbook is warranted.
-3. [docs/SPEC-INDEX.md](docs/SPEC-INDEX.md) - which document owns which fact.
-4. [docs/STATUS.md](docs/STATUS.md) - fixed, safety, provisional and open decisions.
-5. [docs/VERIFICATION.md](docs/VERIFICATION.md) - gate commands and what proves a change.
-6. [tasks/NOW.md](tasks/NOW.md) - live worklist and receipts.
+3. [docs/WRITING-STANDARD.md](docs/WRITING-STANDARD.md) - how to write docs, skills and instructions.
+4. [docs/SPEC-INDEX.md](docs/SPEC-INDEX.md) - which document owns which fact.
+5. [docs/STATUS.md](docs/STATUS.md) - fixed, safety, provisional and open decisions.
+6. [docs/VERIFICATION.md](docs/VERIFICATION.md) - gate commands and what proves a change.
+7. [tasks/NOW.md](tasks/NOW.md) - live worklist and receipts.
 
 ## Non-negotiables
 
 - **Public and neutral.** No personal names, machine paths, secrets, tokens, vendor model pins or
   third-party skill/repository content in tracked files. Everything shipped is generalized and
   licence-clean (MIT). The research brief may cite public repositories as evidence only.
-- **No bundled third-party skills.** `skills-pack/` contains only the original generalized
-  `repo-layout` skill. Anything else would need a recorded licence and owner decision.
+- **No bundled third-party skills.** `skills-pack/` contains only original generalized skills
+  listed in `bundledSkills` in `layout/repo-layout.manifest.json` (see ADR-007). Third-party skill
+  text, code and dictionaries never ship.
+- **Writing standard.** New and edited docs, skills and instructions follow
+  [docs/WRITING-STANDARD.md](docs/WRITING-STANDARD.md) (Simplified Technical English). Run
+  `npm run style`.
 - **Templates stay templates.** `blueprints/` files may contain `{{tokens}}`; generated output
   from `universal init` and `universal repo init` must never leave unresolved tokens, personal
   paths or broken links.
@@ -60,8 +66,8 @@ session's state (see [docs/WORKSPACE-PROVENANCE.md](docs/WORKSPACE-PROVENANCE.md
 
 - Reproduce a bug with a failing test or command before fixing it. Never weaken or skip a test to
   get green; no lint/type/boundary suppressions.
-- After any change run `npm test`, `npm run gate` and `npm run verify`; quote the commands and
-  results in `tasks/NOW.md`.
+- After any change run `npm test`, `npm run gate`, `npm run style` and `npm run verify`; quote the
+  commands and results in `tasks/NOW.md`.
 - Update the owning doc and, for cross-cutting or hard-to-reverse choices, add an ADR under
   `docs/decisions/`.
 - Keep generated files in sync with their manifest owner; never hand-edit generated output.

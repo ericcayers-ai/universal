@@ -7,6 +7,21 @@ human-readable version of Keep a Changelog; versions use semantic versioning.
 
 ### Added
 
+- Original generalized built-in skills pack (10 skills): `repo-builder`, `repo-layout`,
+  `plan-interview`, `diagnose-bug`, `test-first`, `verify-change`, `change-review`,
+  `agent-docs` (with a Simplified Technical English reference), `codebase-design` and `handoff`;
+  membership owned by `bundledSkills` in `layout/repo-layout.manifest.json` (ADR-007).
+- Add-only repository builder: `universal repo audit` classifies a target as `empty`, `existing`,
+  `partial`, `noncompliant` or `compliant`; `universal repo build` plans or (`--apply`) writes
+  missing blueprint files, directories and bundled skills without overwriting existing files
+  (ADR-008). `repo init` and workspace `init` now copy every bundled skill.
+- Simplified Technical English writing standard (`docs/WRITING-STANDARD.md`,
+  `blueprints/repo/docs/WRITING-STANDARD.md`), pure style checks (`src/universal/style.mjs`),
+  `scripts/doc-style.mjs` / `npm run style`, and `universal style [paths...]` (ADR-009).
+- Public research synthesis of public skill corpora (`docs/research/`) and playbook section 8
+  "Generalized engineering discipline" (interview, tracer slices, test seams, failing
+  reproduction, two-axis review, evidence grading, subtract/encode, writing, handoffs, layered
+  skills, reversibility).
 - 16-movement visual style library (`docs/STYLE-MOVEMENTS.md`) with anti-monoculture rotation
   rules across frontend planning and identity ledgers.
 - Mobile, touch and media ergonomics guide (`docs/MOBILE-AND-MEDIA-ERGONOMICS.md`) including
@@ -29,6 +44,10 @@ human-readable version of Keep a Changelog; versions use semantic versioning.
 
 ### Changed
 
+- Generalized the strongest practices from the public skill-corpora survey into
+  `skills-pack/`, `playbooks/EXECUTION-PROTOCOL.md` section 8, `profiles/opencode/AGENTS.md` and
+  the `architect`, `code-reviewer` and `worker` role prompts; generated repositories now include
+  `docs/WRITING-STANDARD.md` and reference it from `AGENTS.md` and `docs/DOCS-PROTOCOL.md`.
 - Generalized cross-session operational rules across `profiles/opencode/AGENTS.md` (net smaller:
   `20,868 B -> 19,644 B`), six role prompts, four playbooks, docs, blueprints and `repo-layout`
   references; normalized Markdown files to LF.

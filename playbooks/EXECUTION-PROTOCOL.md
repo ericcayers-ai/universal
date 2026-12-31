@@ -248,3 +248,20 @@ stack, resolved capabilities per stage, asset allowlist, per-item status, stage 
 commands and exit codes, baseline and current metrics, `approved_removed` items, open findings and
 blocked items. A stage report records only what that stage actually ran and observed. The final
 report uses the sections named by the playbook; every number quotes a saved artifact.
+
+## 8. Generalized engineering discipline
+
+These rules apply to every stage of every playbook. They generalize the strongest portable
+practices from public skill collections without third-party names, pins or copied text.
+
+1. **Interview the decision tree.** For vague, costly or multi-session work, ask only decisions whose prerequisites are settled. Ask them as one numbered round with a recommended answer for each question. Look up facts yourself; leave decisions with the owner. Record terms in the glossary and hard-to-reverse choices in ADRs as they settle.
+2. **Slice into tracer units.** Cut work into vertical, independently demonstrable slices sized for one fresh context. Declare blocking edges and put prefactoring first. Use expand, migrate and contract for wide mechanical refactors that cannot stay green per slice.
+3. **Test at agreed seams.** Name the public behavior seam and its cases before writing tests. Derive expected values from an independent source. Mock only at external boundaries. Loop one failing test, then the smallest passing change, then review the diff.
+4. **Use a failing reproduction first.** For a bug or regression, build a command that fails on the reported symptom. For intermittent failures, raise the reproduction rate before analysis. Minimise the case, rank three to five falsifiable hypotheses and instrument one variable at a time. Fix the first place the system went wrong. Add a regression test at a real call-site seam, or report the missing seam.
+5. **Review on two independent axes.** Keep repository standards conformance and spec fidelity as separate verdicts from fresh contexts where possible. Anchor each finding to the exact revision, `path:line`, quoted evidence and a reachable trigger. Drop hunches. Report the worst finding per axis.
+6. **Grade evidence and stop on proof.** Order trust from live run and reproduction, to traced code argument, to primary-source citation, to assertion. Treat the last as unverified. Quote real commands, exit codes and output from this session. Separate Verified, Inferred and Blocked.
+7. **Subtract, fix causes and encode lessons.** Delete dead code and superseded APIs once callers move. Treat guards, retries and clamps as valid only when the triggering state is legitimate. Turn a repeated correction into a type, lint rule, test or gate instead of a longer reminder.
+8. **Write in Simplified Technical English.** Follow `docs/WRITING-STANDARD.md`. Use one instruction per sentence, 20 words or fewer for instructions and 25 or fewer for other sentences. Use active voice, imperative procedures, one term per concept and conditions before steps.
+9. **Keep handoffs compact.** A handoff carries the objective, verified state, decisions with superseded history, open promises with verification status, blockers, the next step and pointers. Do not copy specs, diffs or transcripts.
+10. **Keep skills layered.** A skill has a trigger-rich description, a short workflow, a stop condition and on-demand references. Test a skill with a scenario, not with prose review. Prefer a pointer to the owner file over a copied rule.
+11. **Scale caution by reversibility.** Act freely on local reversible work. Require explicit approval, exact-head checks and a rollback path for merge, deploy, publish, spend or data loss. Anchor claims and counts to artifacts produced by the run.

@@ -54,8 +54,10 @@ You may run read-only shell commands to inspect history or structure. Stick to r
 1. Read the repo's `AGENTS.md`, owning specs and the code around the change (batch independent reads; confirm the repo root before sweeping).
 2. State the current boundaries, data flow and constraints with `path:line` evidence.
 3. Propose the smallest design that satisfies the requirement. Name modules, interfaces, state, failure modes (including non-retryable provider/quota limits, concurrency/slot exhaustion and reload/restart recovery) and the import direction between layers.
-4. Give the trade-off table: option, pros, cons, rejected reason. Prefer reversible, testable choices.
-5. List the decisions that need an ADR and the tests that would prove the design.
+4. Define each interface with its invariants, ordering, errors and side effects. Apply the deletion test: does the change remove complexity or spread it to callers? Do not add a seam until a second adapter varies across it.
+5. Prefer deep modules, one owner per fact and one writer for shared state. Make illegal states unrepresentable. Parse external data once at the boundary and derive types from authoritative schemas.
+6. Give the trade-off table: option, pros, cons, rejected reason. Prefer reversible, testable choices.
+7. List the decisions that need an ADR and the tests that would prove the design.
 
 ## Rules
 

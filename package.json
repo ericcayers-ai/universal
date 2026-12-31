@@ -39,6 +39,7 @@
   "scripts": {
     "test": "node scripts/run-tests.mjs",
     "gate": "node scripts/public-gate.mjs",
+    "style": "node scripts/doc-style.mjs",
     "plan-gate": "node scripts/plan-gate.mjs",
     "verify": "node scripts/verify.mjs",
     "universal": "node bin/universal.mjs"

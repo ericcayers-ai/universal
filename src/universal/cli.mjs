@@ -1,7 +1,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import process from "node:process";
-import { exists, isDirectory } from "./fs-utils.mjs";
+import { exists, isDirectory, isFile, readText, walkFiles } from "./fs-utils.mjs";
 import { loadLayoutManifest, packageVersion } from "./manifest.mjs";
 import {
   applyHarnessPlan,
@@ -14,9 +14,10 @@ import {
   selectHarnesses,
 } from "./harnesses.mjs";
 import { initWorkspace } from "./workspace.mjs";
-import { scaffoldRepo, todayIso, verifyRepo } from "./repo.mjs";
+import { auditRepo, buildRepo, scaffoldRepo, todayIso, verifyRepo } from "./repo.mjs";
 import { capabilityLabel, getAgent, listAgents, loadRoster } from "./agents.mjs";
 import { getPreset, loadPresets } from "./presets.mjs";
+import { lintDocument, STYLE_LIMITS, summarizeStyle } from "./style.mjs";
 import {
   DEFAULT_FALLBACK_CONFIG,
   explainFallbackPlan,
@@ -43,7 +44,10 @@ Usage:
   universal harness detect [--json]
   universal harness connect [harness...] [--workspace <dir>] [--apply] [--force] [--json]
   universal repo init <dir> [--name <name>] [--description <text>] [--owner <name>] [--date YYYY-MM-DD]
+  universal repo audit <dir> [--json]
+  universal repo build <dir> [--name <name>] [--description <text>] [--owner <name>] [--date YYYY-MM-DD] [--apply] [--json]
   universal repo verify <dir> [--json]
+  universal style [paths...] [--json]
   universal fallback validate [file]
   universal fallback plan --provider <id> --model <id> [--variant <v>] [--status <code>] [--type <t>] [--message <m>] [--config <file>] [--available <json|file>] [--now <epoch-ms>] [--json]
 
@@ -53,15 +57,18 @@ Commands:
   layout       Show the curated workspace layout and what is excluded from the public repo.
   agents       List the available subagent roles with capabilities and when to use them.
   presets      List portable model-class presets and recommended harness tuning defaults.
-  init         Create the portable workspace layout (dirs, starter files, agents, repo-layout skill).
+  init         Create the portable workspace layout (dirs, starter files, agents, built-in skills).
   harness      Detect and connect supported harnesses. connect is dry-run unless --apply is passed.
-  repo         Scaffold or verify an agent-managed repository with the full production layout.
+  repo         Scaffold, audit, build or verify an agent-managed repository with the full production layout.
+               build creates or repairs additively and is dry-run unless --apply is passed.
+  style        Check Markdown prose against the Simplified Technical English writing standard.
+               Pass files or directories; defaults to the current directory.
   fallback     Validate and test the model-fallback configuration.
 
 Exit codes: 0 success, 1 failed check/operation, 2 usage error.
 
-Docs: README.md, docs/CLI.md, docs/UNIVERSAL-LAYOUT.md, docs/REPO-LAYOUT.md, docs/HARNESS-ADAPTERS.md,
-      docs/MODEL-ROUTING.md, docs/OPENCODE-PROFILE.md, docs/SELF-GOVERNANCE.md.
+Docs: README.md, docs/CLI.md, docs/UNIVERSAL-LAYOUT.md, docs/REPO-LAYOUT.md, docs/SKILLS-PACK.md,
+      docs/WRITING-STANDARD.md, docs/HARNESS-ADAPTERS.md, docs/MODEL-ROUTING.md, docs/SELF-GOVERNANCE.md.
 `;
 
 function parseArgs(argv) {
@@ -300,7 +307,7 @@ function cmdInit(positionals, flags) {
   console.log(`Workspace ready: ${result.target}`);
   console.log(`Created ${result.createdDirs.length} directories and ${result.files.length} files${result.skipped.length ? `; kept ${result.skipped.length} existing paths` : ""}.`);
   if (result.createdDirs.length) console.log(`New directories: ${result.createdDirs.join(", ")}`);
-  console.log("Next: run \"universal harness connect\" to see how detected harnesses can be wired.");
+  console.log("Next: run \"universal harness connect\" to see how detected harnesses can be wired, or use skills/repo-builder to adopt an existing repository.");
   return 0;
 }
 
@@ -384,11 +391,11 @@ function cmdRepo(positionals, flags) {
         date: typeof flags.date === "string" ? flags.date : todayIso(),
       });
       if (flags.json) {
-        printJson({ target: result.target, files: result.files.length, extraDirs: result.extraDirs, skillFiles: result.skillFiles, tokens: result.tokens });
+        printJson({ target: result.target, files: result.files.length, extraDirs: result.extraDirs, skills: result.skills, skillFiles: result.skillFiles, tokens: result.tokens });
         return 0;
       }
       console.log(`Scaffolded ${result.target}`);
-      console.log(`${result.files.length} blueprint files, ${result.extraDirs.length} extra directories and ${result.skillFiles} layout-skill files written.`);
+      console.log(`${result.files.length} blueprint files, ${result.extraDirs.length} extra directories and ${result.skillFiles} built-in skill files (${result.skills.length} skills) written.`);
       console.log(`Next:\n  cd "${result.target}"\n  node scripts/gate.mjs\n  git init`);
       return 0;
     } catch (error) {
@@ -410,8 +417,114 @@ function cmdRepo(positionals, flags) {
     console.log(result.ok ? "\nPASS" : "\nFAIL");
     return result.ok ? 0 : 1;
   }
-  console.error("Usage: universal repo <init|verify> ...");
+  if (sub === "audit") {
+    const target = positionals[1] ?? ".";
+    try {
+      const result = auditRepo(target);
+      if (flags.json) {
+        printJson(result);
+        return result.ok ? 0 : 1;
+      }
+      console.log(`Repository audit: ${result.target}`);
+      console.log(`State: ${result.state} (suggested action: ${result.suggestedAction})`);
+      if (result.missingFiles.length) console.log(`Missing files (${result.missingFiles.length}): ${result.missingFiles.slice(0, 10).join(", ")}${result.missingFiles.length > 10 ? ", ..." : ""}`);
+      if (result.missingDirs.length) console.log(`Missing directories (${result.missingDirs.length}): ${result.missingDirs.slice(0, 10).join(", ")}${result.missingDirs.length > 10 ? ", ..." : ""}`);
+      if (result.missingSkillFiles.length) console.log(`Missing skill files (${result.missingSkillFiles.length})`);
+      if (result.checks.length) {
+        console.log("Verification checks:");
+        for (const check of result.checks) console.log(`${check.ok ? "PASS" : "FAIL"}  ${check.name}${check.detail ? ` - ${check.detail}` : ""}`);
+      }
+      console.log(result.ok ? "\nPASS" : "\nFAIL");
+      if (!result.ok) console.log(`Next: run "universal repo build ${target}" to preview the additive repair.`);
+      return result.ok ? 0 : 1;
+    } catch (error) {
+      console.error(`repo audit failed: ${error.message}`);
+      return 1;
+    }
+  }
+  if (sub === "build") {
+    const target = positionals[1];
+    if (!target) {
+      console.error("Usage: universal repo build <dir> [--name <name>] [--description <text>] [--owner <name>] [--date YYYY-MM-DD] [--apply] [--json]");
+      return 2;
+    }
+    try {
+      const apply = bool(flags, "apply");
+      const result = buildRepo({
+        target,
+        name: typeof flags.name === "string" ? flags.name : undefined,
+        description: typeof flags.description === "string" ? flags.description : undefined,
+        owner: typeof flags.owner === "string" ? flags.owner : undefined,
+        date: typeof flags.date === "string" ? flags.date : todayIso(),
+        apply,
+      });
+      if (flags.json) {
+        printJson(result);
+        return result.ok ? 0 : 1;
+      }
+      console.log(`Repository build: ${result.target}`);
+      console.log(`State: ${result.state}; mode: ${result.mode}`);
+      console.log(`Planned: ${result.planned.files.length} files, ${result.planned.dirs.length} directories, ${result.planned.skillFiles.length} skill files (${result.planned.skills.length} skills).`);
+      if (result.planned.files.length) console.log(`Files: ${result.planned.files.slice(0, 10).join(", ")}${result.planned.files.length > 10 ? ", ..." : ""}`);
+      if (!apply) {
+        console.log("\nDry run - no files written. Existing files are kept and nothing is overwritten.");
+        console.log(`Re-run with --apply to create or repair the layout: universal repo build "${target}" --apply`);
+        return 0;
+      }
+      const written = result.written;
+      console.log(`Applied: ${written.writtenFileCount} files written (${written.writtenFiles.length} blueprint, ${written.writtenSkillFiles.length} skill), ${written.writtenDirs.length} directories created.`);
+      console.log("Verification:");
+      for (const check of result.verification.checks) console.log(`${check.ok ? "PASS" : "FAIL"}  ${check.name}${check.detail ? ` - ${check.detail}` : ""}`);
+      console.log(result.verification.ok ? "\nPASS" : "\nFAIL");
+      if (result.verification.ok) console.log(`Next: cd "${result.target}" && node scripts/gate.mjs`);
+      return result.ok ? 0 : 1;
+    } catch (error) {
+      console.error(`repo build failed: ${error.message}`);
+      return 1;
+    }
+  }
+  console.error("Usage: universal repo <init|audit|build|verify> ...");
   return 2;
+}
+
+function cmdStyle(positionals, flags) {
+  const targets = positionals.length ? positionals : ["."];
+  const files = [];
+  for (const target of targets) {
+    const absolute = path.resolve(target);
+    if (isFile(absolute)) {
+      if (absolute.toLowerCase().endsWith(".md")) files.push(absolute);
+    } else if (isDirectory(absolute)) {
+      for (const file of walkFiles(absolute)) {
+        if (file.toLowerCase().endsWith(".md")) files.push(file);
+      }
+    } else {
+      console.error(`style target not found: ${target}`);
+      return 1;
+    }
+  }
+  const unique = [...new Set(files)].sort();
+  const findings = [];
+  for (const file of unique) {
+    const relative = path.relative(process.cwd(), file).split(path.sep).join("/") || path.basename(file);
+    findings.push(...lintDocument(readText(file), { file: relative }));
+  }
+  const summary = summarizeStyle(findings, unique.length);
+  if (flags.json) {
+    printJson(summary);
+    return summary.ok ? 0 : 1;
+  }
+  for (const finding of findings) {
+    console.log(`${finding.file}:${finding.line}  ${finding.rule}  ${finding.message}`);
+    console.log(`    ${finding.excerpt}`);
+  }
+  console.log(
+    summary.ok
+      ? `PASS: writing standard - ${summary.files} files, 0 findings`
+      : `FAIL: writing standard - ${summary.findings} finding(s) in ${summary.files} files`,
+  );
+  if (!summary.ok) console.log(`Limits: ${STYLE_LIMITS.instructionWords} words per instruction, ${STYLE_LIMITS.proseWords} words per descriptive sentence.`);
+  return summary.ok ? 0 : 1;
 }
 
 function cmdFallback(positionals, flags) {
@@ -494,6 +607,7 @@ export async function runCli(argv) {
     if (command === "init") return cmdInit(rest, flags);
     if (command === "harness") return cmdHarness(rest, flags);
     if (command === "repo") return cmdRepo(rest, flags);
+    if (command === "style") return cmdStyle(rest, flags);
     if (command === "fallback") return cmdFallback(rest, flags);
     console.error(`Unknown command: ${command}\n`);
     console.log(HELP);

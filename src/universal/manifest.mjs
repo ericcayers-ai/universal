@@ -15,6 +15,11 @@ export function loadLayoutManifest(kind = "universal") {
   return readJson(file);
 }
 
+export function bundledSkills(manifest = loadLayoutManifest("repo")) {
+  const ids = Array.isArray(manifest.bundledSkills) ? manifest.bundledSkills : [];
+  return [...new Set(ids.filter((id) => typeof id === "string" && id.trim()).map((id) => id.trim()))];
+}
+
 export function packageVersion() {
   return readJson(repoPath("package.json")).version;
 }

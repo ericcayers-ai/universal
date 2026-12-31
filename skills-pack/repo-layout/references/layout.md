@@ -17,6 +17,8 @@
 | `.editorconfig`, `.gitattributes` | Whitespace and line-ending consistency | LF by default |
 | `.gitleaksignore` | Empty or narrowly reviewed scanner allow-list | Never use it to hide real secrets |
 | `docs/STATUS.md` | Fixed, safety, provisional and open decisions | Canonical status log |
+| `docs/DOCS-PROTOCOL.md` | Document types, writing rules and evidence rules | Points to `docs/WRITING-STANDARD.md` |
+| `docs/WRITING-STANDARD.md` | Simplified Technical English rules for docs | Read before writing or editing docs |
 | `tasks/NOW.md` | Live work state, next actions and receipts | Single live worklist |
 
 ## Folders
@@ -36,24 +38,23 @@
 | `tests/` | `unit/`, `integration/`, `contract/`, `fixtures/` | Failing test first for every bug fix |
 | `scripts/` | Runnable gates and maintenance scripts | `scripts/gate.mjs` is the single gate entry |
 | `config/` | Machine-readable example configuration and SSOT inputs | No secrets |
-| `prompts/` | Versioned prompt assets and `CHANGELOG.md` | No vendor/model pins inside prompt text |
-| `promptfoo/` (or eval folder) | Prompt/model evaluation cases | Add a failing case for every prompt change |
+| `prompts/` | Versioned prompt assets and `CHANGELOG.md` | No vendor or model pins inside prompt text |
+| `promptfoo/` (or eval folder) | Prompt and model evaluation cases | Add a failing case for every prompt change |
 | `frontend/` | Optional UI package | Only with `DESIGN.md` and `ASSETS_MANIFEST.md` |
 | `ops/` | Deployment units, runners, timers | Operational steps owned by `docs/14-OPERATIONS.md` |
-| `.github/` | CI workflows, issue/PR templates, dependency updates | CI runs the same gate command as local |
+| `.github/` | CI workflows, issue and PR templates, dependency updates | CI runs the same gate command as local |
+| `.github/ISSUE_TEMPLATE/` | Task issue templates | One template per work type |
 | `.handoff/` | Local scratch for large staged work | Gitignored; remove or retain deliberately |
+| `skills/` | Bundled and project-local skills | Each skill has a `SKILL.md` file |
 
 ## Architecture contract (`docs/02-TRD.md`)
 
-- **Models:** pure domain logic, schemas, state transitions. No UI, I/O, HTTP, database or
-  subprocess imports.
-- **Controllers:** orchestration, validation, routing, persistence, lifecycle. No UI markup and no
-  embedded domain math.
-- **Views:** render state and dispatch typed intents. No direct fetch, storage I/O or domain math.
-- **Infrastructure adapters:** files, processes, network, storage, hardware behind narrow mockable
-  interfaces.
-- **Composition root:** the single bootstrap wiring concrete adapters to controllers and views.
-- Enforce one-way imports with a static boundary test in the gate and zero exemption globs.
+- **Models:** pure domain logic, schemas and state transitions. No UI, input, output, HTTP, database or subprocess imports.
+- **Controllers:** orchestration, validation, routing, persistence and lifecycle. No UI markup and no embedded domain math.
+- **Views:** render state and dispatch typed intents. No direct fetch, storage access or domain math.
+- **Infrastructure adapters:** files, processes, network, storage and hardware behind narrow, mockable interfaces.
+- **Composition root:** the single bootstrap that wires concrete adapters to controllers and views.
+- Enforce one-way imports with a static boundary test in the gate. Use zero exemption globs.
 
 ## Numbered documents
 
@@ -73,11 +74,8 @@
 | 16 | `16-glossary.md` | One definition per term |
 | 17 | `17-SECURITY-THREAT-MODEL.md` | Assets, trust boundaries, threats, controls, residual risk |
 
-Numbers are permanent. Retired numbers and specs are never reused. Start new domains at the next
-free number and index every top-level `docs/NN-*.md` file in `docs/SPEC-INDEX.md`.
+Numbers are permanent. Retired numbers and specs are never reused. Start new domains at the next free number. Index every top-level `docs/NN-*.md` file in `docs/SPEC-INDEX.md`.
 
 ## Generated repositories
 
-Scaffold with a CLI (`universal repo init <dir>`) or copy this layout manually. After scaffolding,
-replace every placeholder before writing application code, add the real lint/typecheck/test
-commands to `scripts/gate.mjs` and CI, and keep `tasks/NOW.md` current from the first change.
+Scaffold with a CLI (`universal repo init <dir>`) or copy this layout manually. To repair an existing repo, run `universal repo build <dir> --apply`. After scaffolding, replace every placeholder before writing application code. Add the real lint, typecheck and test commands to `scripts/gate.mjs` and CI. Keep `tasks/NOW.md` current from the first change. Replace placeholder text in newly added specs with real project facts.

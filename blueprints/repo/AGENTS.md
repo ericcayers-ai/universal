@@ -18,11 +18,12 @@ allowed or forbidden until the next gate.
 1. [docs/SPEC-INDEX.md](docs/SPEC-INDEX.md) - which document owns which value.
 2. [docs/STATUS.md](docs/STATUS.md) - fixed, safety, provisional and open decisions.
 3. [docs/DOCS-PROTOCOL.md](docs/DOCS-PROTOCOL.md) - how to write and change documents.
-4. [docs/00-RULES.md](docs/00-RULES.md) - external constraints everything else obeys.
-5. [docs/01-PRD.md](docs/01-PRD.md) - what the product must do.
-6. [docs/06-MASTER-PLAN.md](docs/06-MASTER-PLAN.md) - phases, dates and gates.
-7. [tasks/NOW.md](tasks/NOW.md) - live task state and next actions.
-8. [docs/decisions/ADR-000-template.md](docs/decisions/ADR-000-template.md) - how decisions are recorded.
+4. [docs/WRITING-STANDARD.md](docs/WRITING-STANDARD.md) - Simplified Technical English rules for docs.
+5. [docs/00-RULES.md](docs/00-RULES.md) - external constraints everything else obeys.
+6. [docs/01-PRD.md](docs/01-PRD.md) - what the product must do.
+7. [docs/06-MASTER-PLAN.md](docs/06-MASTER-PLAN.md) - phases, dates and gates.
+8. [tasks/NOW.md](tasks/NOW.md) - live task state and next actions.
+9. [docs/decisions/ADR-000-template.md](docs/decisions/ADR-000-template.md) - how decisions are recorded.
 
 ## Where the truth lives
 
@@ -86,7 +87,9 @@ command that has not been run.
   write scratch scripts and captured logs outside the repository so tree-scanning gates stay clean.
 - Reproduce a red gate directly before changing production code (check fixture omissions, line
   endings and parallel-test stack limits first).
-- Follow [docs/DOCS-PROTOCOL.md](docs/DOCS-PROTOCOL.md).
+- Follow [docs/DOCS-PROTOCOL.md](docs/DOCS-PROTOCOL.md) and [docs/WRITING-STANDARD.md](docs/WRITING-STANDARD.md).
+  Write new and edited docs in short, active sentences. Use one term per concept.
+- Use `skills/repo-builder/SKILL.md` to audit or repair this layout. Use the other skills in `skills/` as task triggers.
 - Never renumber documents, rules or ADRs. Append and supersede.
 - Never hand-edit generated files; regenerate and run the staleness check.
 - A change to a limit, model, schema or public interface needs an ADR and a version note.

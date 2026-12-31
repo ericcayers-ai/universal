@@ -43,14 +43,18 @@ you are running in. Work carefully and report evidence; never destroy existing f
    before installing, enabling or connecting anything. Never auto-install binaries, servers or
    packages, never store secrets in config (environment references only), keep the example slots
    disabled, and record accepted and declined choices in the workspace log.
-8. Verify and report: if I ask for a new project repository, scaffold it with `node bin/universal.mjs
-   repo init <repo-dir> --name "<name>" --description "<one sentence>"` and verify it with
-   `node bin/universal.mjs repo verify <repo-dir>` (then run `node scripts/gate.mjs` inside
-   `<repo-dir>`). Run `node bin/universal.mjs layout` and `node bin/universal.mjs agents show
-   checker` to confirm the roster. Tell me: harness detected, commands run, files created or
-   skipped, conflicts left untouched, where instructions/roles were installed, which roles I can
-   spawn and how, and anything that needs my decision. Do not push, publish, print secrets, or
-   overwrite existing configuration.
+8. Verify and report: for a new project repository, scaffold it with `node bin/universal.mjs
+   repo init <repo-dir> --name "<name>" --description "<one sentence>"`. For an existing or partial
+   repository, run `node bin/universal.mjs repo audit <repo-dir>`, then preview
+   `node bin/universal.mjs repo build <repo-dir>` and apply with `--apply` only after reviewing the
+   additive plan. Verify with `node bin/universal.mjs repo verify <repo-dir>` and run
+   `node scripts/gate.mjs` inside `<repo-dir>`. Built-in skills are copied to `<repo>/skills/` and
+   `<workspace>/skills/`; use `<repo>/skills/repo-builder/SKILL.md` for layout work and follow
+   `docs/WRITING-STANDARD.md` for new docs. Run `node bin/universal.mjs layout` and
+   `node bin/universal.mjs agents show checker` to confirm the roster. Tell me: harness detected,
+   commands run, files created or skipped, conflicts left untouched, where instructions/roles were
+   installed, which roles I can spawn and how, and anything that needs my decision. Do not push,
+   publish, print secrets, or overwrite existing configuration.
 ```
 
 For the CLI-only quick path instead of the prompt:

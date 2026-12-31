@@ -7,6 +7,7 @@ Every document, what it owns, and the one class of value it is allowed to define
 |---|---|---|
 | [STATUS.md](STATUS.md) | Fixed, safety, provisional and open decisions | Decision status |
 | [DOCS-PROTOCOL.md](DOCS-PROTOCOL.md) | Writing, evidence and formatting rules | Documentation method |
+| [WRITING-STANDARD.md](WRITING-STANDARD.md) | Simplified Technical English writing rules | Writing style |
 | [00-RULES.md](00-RULES.md) | External constraints, deadlines, platform limits | Fixed facts |
 | [01-PRD.md](01-PRD.md) | Users, goals, anti-goals, requirements | Requirement ids |
 | [02-TRD.md](02-TRD.md) | Stack, modules, boundaries, deployment | Module boundaries |

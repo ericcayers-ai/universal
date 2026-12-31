@@ -111,7 +111,7 @@ for (const file of text) {
 add("no unresolved template tokens", tokenHits.length === 0, tokenHits.length ? tokenHits.slice(0, 10).join(", ") : "0 files");
 add("no personal absolute paths", personalHits.length === 0, personalHits.length ? personalHits.slice(0, 10).join(", ") : "0 files");
 
-const required = ["README.md", "AGENTS.md", "docs/SPEC-INDEX.md", "docs/DOCS-PROTOCOL.md", "tasks/NOW.md"];
+const required = ["README.md", "AGENTS.md", "docs/SPEC-INDEX.md", "docs/DOCS-PROTOCOL.md", "docs/WRITING-STANDARD.md", "tasks/NOW.md"];
 const missing = required.filter((file) => !fs.existsSync(path.join(ROOT, file)));
 add("core documents exist", missing.length === 0, missing.length ? `missing: ${missing.join(", ")}` : `${required.length} files`);
 

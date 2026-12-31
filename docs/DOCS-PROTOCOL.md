@@ -18,6 +18,9 @@ names its class where ambiguity would matter.
 
 ## Writing rules
 
+Follow [WRITING-STANDARD.md](WRITING-STANDARD.md) for every new or edited document. It adapts
+ASD-STE100 (Simplified Technical English) for this repository.
+
 - Lead with the answer; no filler and no restating the prompt.
 - One H1 per file, descriptive headings, working relative links.
 - One owner per fact; link to the owner instead of copying values.
@@ -26,6 +29,11 @@ names its class where ambiguity would matter.
 - Markdown is UTF-8 with LF endings and a trailing newline.
 - Record every behavior-changing choice in its owning doc; record cross-cutting or hard-to-reverse
   choices in an ADR under [decisions/](decisions/README.md).
+- Write one instruction per sentence. Keep instructions at 20 words or fewer.
+- Keep other sentences at 25 words or fewer. Use active voice and imperative verbs.
+- Use one term for one concept. Put conditions and warnings before the step they guard.
+- Avoid semicolons, em dashes and slash pairs in prose. Use short separate sentences.
+- Run `npm run style` or `universal style <paths>` on changed docs.
 
 ## Evidence rules
 
@@ -38,6 +46,7 @@ names its class where ambiguity would matter.
 ## Before a commit
 
 1. `npm run gate` passes.
-2. `npm test` passes.
-3. Changed facts are updated only in their owning files.
-4. `tasks/NOW.md` records the receipt.
+2. `npm run style` passes on changed docs and the enforced scope.
+3. `npm test` passes.
+4. Changed facts are updated only in their owning files.
+5. `tasks/NOW.md` records the receipt.

@@ -16,7 +16,7 @@
 | Agent rules and read order | [AGENTS.md](AGENTS.md) |
 | Which document owns which fact | [docs/SPEC-INDEX.md](docs/SPEC-INDEX.md) |
 | What is fixed vs provisional | [docs/STATUS.md](docs/STATUS.md) |
-| How to write docs | [docs/DOCS-PROTOCOL.md](docs/DOCS-PROTOCOL.md) |
+| How to write docs | [docs/DOCS-PROTOCOL.md](docs/DOCS-PROTOCOL.md) and [docs/WRITING-STANDARD.md](docs/WRITING-STANDARD.md) |
 | Product requirements | [docs/01-PRD.md](docs/01-PRD.md) |
 | Work breakdown and phases | [docs/06-MASTER-PLAN.md](docs/06-MASTER-PLAN.md) |
 | Live task state | [tasks/NOW.md](tasks/NOW.md) |

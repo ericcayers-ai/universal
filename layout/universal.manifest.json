@@ -6,7 +6,7 @@
     { "id": "identity", "title": "Identity and state", "purpose": "Canonical instructions, workspace orientation and session continuity files." },
     { "id": "durable", "title": "Durable working state", "purpose": "Goals, handoffs, memory, research, receipts and reports kept in plain files." },
     { "id": "harness", "title": "Harness integration", "purpose": "Profiles, commands, prompts, plugins, instructions and external tool configs." },
-    { "id": "capabilities", "title": "Capabilities and rules", "purpose": "Authored or approved skills, policies and templates. No third-party skills are bundled." },
+    { "id": "capabilities", "title": "Capabilities and rules", "purpose": "Authored or approved skills, policies and templates. Workspace init adds the original built-in skills; no third-party skills are bundled." },
     { "id": "tooling", "title": "Tooling and knowledge", "purpose": "Workspace scripts/tools, config and shared notes." }
   ],
   "entries": [
@@ -32,7 +32,7 @@
     { "path": "mcp", "kind": "dir", "group": "harness", "scope": ["workspace"], "visibility": "local-only", "purpose": "Optional external tool-server configuration slots; secrets never stored here." },
     { "path": "mcp/README.md", "kind": "file", "group": "harness", "scope": ["workspace"], "visibility": "user-owned", "purpose": "Generalized candidate categories, safety rules and decision log for optional tool servers." },
     { "path": "mcp/servers.example.json", "kind": "file", "group": "harness", "scope": ["workspace"], "visibility": "user-owned", "purpose": "Disabled, secret-free placeholder slots for tool-server configuration." },
-    { "path": "skills", "kind": "dir", "group": "capabilities", "scope": ["workspace"], "visibility": "user-owned", "purpose": "Authored or approved skills. Workspace init adds the original repo-layout skill." },
+    { "path": "skills", "kind": "dir", "group": "capabilities", "scope": ["workspace"], "visibility": "user-owned", "purpose": "Authored or approved skills. Workspace init adds the original built-in skills." },
     { "path": "identity", "kind": "dir", "group": "capabilities", "scope": ["workspace"], "visibility": "local-only", "purpose": "Cross-project frontend identity ledger (locked identity cards compared to prevent convergence; private/local)." },
     { "path": "identity/FRONTEND-IDENTITIES.md", "kind": "file", "group": "capabilities", "scope": ["workspace"], "visibility": "local-only", "purpose": "Blank identity-ledger schema and table seeded by workspace init; keep project identities local." },
     { "path": "policy", "kind": "dir", "group": "capabilities", "scope": ["workspace"], "visibility": "user-owned", "purpose": "Shared policy documents." },
@@ -48,10 +48,10 @@
     { "path": "harness-overhaul/", "reason": "Large upstream harness source checkout (~2.7 GB); unrelated to the curated toolkit and redundant." },
     { "path": "standalone project / corpus directories", "reason": "Separate projects/corpora already maintained as their own repositories." },
     { "path": "rag/, session-progress/, opencode-meta/", "reason": "Generated indexes and runtime session metadata; local state, reproducible or private." },
-    { "path": "skills/ (except the original repo-layout skill)", "reason": "Installed third-party and personal skills are not redistributed because of licensing, personal paths and prompt budget." },
+    { "path": "skills/ (except the original built-in skills from skills-pack/)", "reason": "Installed third-party and personal skills are not redistributed because of licensing, personal paths and prompt budget." },
     { "path": "skills-opencode/, skills-horsemen/, external/, vendor/, farms/, skill-roots/", "reason": "Imported or generated third-party skill corpora and junction farms; license and duplication risk." },
     { "path": "plugins/ and tools/ (live workspace)", "reason": "Mostly machine-specific or third-party extensions; only the generalized model-fallback plugin and portable CLI are kept." },
-    { "path": "commands/, prompts/ (live workspace)", "reason": "Large mixed-origin command and prompt collections; public repo keeps generalized playbooks and profiles instead." },
+    { "path": "commands/, prompts/ (live workspace)", "reason": "Large mixed-origin command and prompt collections; public repo keeps generalized playbooks, original built-in skills and profiles instead." },
     { "path": "docs/ (existing live files)", "reason": "Owner's personal documentation and session history; public docs are newly authored in this repository." },
     { "path": "agents/opencode/ (live definitions)", "reason": "Replaced by generalized role definitions under profiles/opencode/agents." },
     { "path": "goal, memory, receipt and report histories", "reason": "Personal project data; workspace layout provides clean directories instead." }

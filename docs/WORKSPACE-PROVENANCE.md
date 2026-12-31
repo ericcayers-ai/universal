@@ -95,6 +95,30 @@ imported) folded the following portable improvements across this repository:
   Note: newer session logs also showed repeated skill-loader misses on unlisted IDs, reinforcing
   the existing rule to check exact active catalog IDs before invoking a skill loader.
 
+## Public skill corpora synthesis and writing standard (2026-12-31)
+
+A read-only survey of locally pinned public skill corpora (skill collections from several public
+repositories; see [the research brief](research/2026-12-31-skill-corpora-lessons.md)) produced
+these generalized additions. No third-party wording, code, scripts or dictionary text was copied.
+
+- **Built-in skills pack:** ten original generalized skills under `skills-pack/`, owned by
+  `bundledSkills` in `layout/repo-layout.manifest.json`: `repo-builder`, `repo-layout`,
+  `plan-interview`, `diagnose-bug`, `test-first`, `verify-change`, `change-review`, `agent-docs`,
+  `codebase-design` and `handoff` (ADR-007). `universal init` and `universal repo init` copy all of
+  them; `universal repo build` adds missing ones without overwriting.
+- **Add-only repo builder:** `universal repo audit <dir>` classifies a target; `universal repo
+  build <dir>` plans additive repairs; `--apply` writes missing blueprint files, directories and
+  bundled skill files only (ADR-008). The `repo-builder` skill drives the workflow with audit,
+  verification and receipts.
+- **Simplified Technical English:** `docs/WRITING-STANDARD.md` owns the adapted ASD-STE100 rules.
+  `skills-pack/agent-docs/references/ste100.md` is the self-contained reference. Generated repos
+  receive `docs/WRITING-STANDARD.md`. `src/universal/style.mjs`, `scripts/doc-style.mjs`,
+  `npm run style` and `universal style [paths...]` enforce the mechanical rules (ADR-009).
+- **Playbook and profile:** `playbooks/EXECUTION-PROTOCOL.md` section 8 adds generalized
+  engineering discipline. `profiles/opencode/AGENTS.md`, the `architect`, `code-reviewer` and
+  `worker` role prompts, and the blueprint `AGENTS.md` and `docs/DOCS-PROTOCOL.md` carry matching
+  rules. Existing `repo-layout` skill files were converted to the writing standard.
+
 ## Re-sync audit (inspect only, never imports)
 
 ```bash

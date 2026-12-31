@@ -2,7 +2,18 @@
   "schemaVersion": 1,
   "name": "agent-repo-full-layout",
   "description": "Full production repository layout for AI-agent-built and maintained software: root contracts, numbered specs, ADRs, evidence, research, worklist, prompts, ops, optional frontend, CI and a runnable gate.",
-  "includeLayoutSkill": true,
+  "bundledSkills": [
+    "agent-docs",
+    "change-review",
+    "codebase-design",
+    "diagnose-bug",
+    "handoff",
+    "plan-interview",
+    "repo-builder",
+    "repo-layout",
+    "test-first",
+    "verify-change"
+  ],
   "requiredFiles": [
     "README.md",
     "AGENTS.md",
@@ -34,6 +45,7 @@
     "docs/SPEC-INDEX.md",
     "docs/STATUS.md",
     "docs/DOCS-PROTOCOL.md",
+    "docs/WRITING-STANDARD.md",
     "docs/13-VERIFICATION.md",
     "docs/14-OPERATIONS.md",
     "docs/15-TEAM-GOVERNANCE.md",

@@ -14,8 +14,9 @@ src/universal/
   markdown.mjs               fenced-code stripping, local link extraction + resolution check
   agents.mjs                 roster validation, permission/frontmatter checks, roster rendering
   harnesses.mjs              harness definitions, read-only detection, connect plan/apply
-  workspace.mjs              workspace init (dirs, starter files, agents, repo-layout skill)
-  repo.mjs                   repo scaffold from blueprint and repo verification
+  workspace.mjs              workspace init (dirs, starter files, agents, bundled skills)
+  repo.mjs                   repo scaffold, audit, additive build planning/apply and verification
+  style.mjs                  pure Simplified Technical English checks for Markdown prose
   fallback.mjs               config load, availability input parsing, CLI explanation wrapper
   presets.mjs                model-class preset loader and validator
   (imports the pure planner) profiles/opencode/plugins/model-fallback-core.mjs
@@ -23,9 +24,9 @@ profiles/model-presets.json  vendor-neutral capability-class presets (`universal
 profiles/opencode/           portable preferences, 8 role files, roster JSON, fallback + circuit-breaker plugins
 layout/                      machine-readable manifests (SSOT for shipped layout + required files)
 blueprints/                  workspace and full-repository scaffold templates
-skills-pack/repo-layout/     the original generalized skill (copied to generated targets)
+skills-pack/<id>/            original generalized built-in skills listed in `bundledSkills`
 playbooks/                   generalized multi-stage operating playbooks + templates
-scripts/                     public gate and verification runner for this repository
+scripts/                     public gate, style gate and verification runner for this repository
 docs/                        current contracts, ADRs, research, evidence, templates
 ```
 
@@ -53,10 +54,21 @@ docs/                        current contracts, ADRs, research, evidence, templa
   fallback config, roster JSON). Other harnesses get one generated instruction file that defers to
   the project `AGENTS.md` and includes the complete subagent roster.
 - `scaffoldRepo` rejects non-empty targets and renders `{{token}}` placeholders from
-  `scaffoldTokens`; `verifyRepo` checks required files/dirs, leftover tokens, personal paths,
-  spec indexing, local Markdown links, CI gate wiring and a populated worklist.
-- `initWorkspace` creates layout directories and starter files without overwriting existing files;
-  it copies the roster roles and the original `repo-layout` skill into the new workspace.
+  `scaffoldTokens`. `verifyRepo` checks required files and directories, bundled skills, leftover
+  tokens, personal paths, spec indexing, local Markdown links, CI gate wiring and a populated
+  worklist.
+- `auditRepo` is read-only and classifies a target as `empty`, `existing`, `partial`,
+  `noncompliant` or `compliant`. `planRepoBuild` computes an additive plan; `applyRepoBuild`
+  writes missing entries only and never overwrites, deletes or renames. `buildRepo` is dry-run by
+  default and verifies after `--apply`. Name, description and owner resolve from flags,
+  `package.json`, the README title or the directory name.
+- `initWorkspace` creates layout directories and starter files without overwriting existing files.
+  It copies the roster roles and every skill in `bundledSkills` into the new workspace.
+- `bundledSkills` in `layout/repo-layout.manifest.json` is the single owner of the built-in skill
+  list. `scaffoldRepo`, `initWorkspace`, `verifyRepo`, the public gate and tests read it.
+- `style.mjs` is pure text in, findings out. `scripts/doc-style.mjs` and the `style` CLI walk
+  files and report findings. The public gate, `npm run style` and `npm run verify` run it on the
+  enforced scope.
 - Roster parity is validated mechanically: every role lists `write`/`web`/`shell` booleans that
   must agree with the role file's frontmatter permissions (edit deny for read-only, webfetch and
   websearch deny when web=false, shell deny when shell=false).
@@ -85,3 +97,7 @@ the subagent call did not specify a model. See [MODEL-ROUTING.md](MODEL-ROUTING.
   `npm test` (roster validation and docs parity enforce agreement).
 - Change the scaffold: edit `blueprints/repo/` and `layout/repo-layout.manifest.json` together,
   then run tests; the generated gate must still pass.
+- Add a built-in skill: add `skills-pack/<id>/SKILL.md`, add `<id>` to `bundledSkills`, update
+  `docs/SKILLS-PACK.md` and tests, then run `npm run style`, `npm run gate` and `npm test`.
+- Change the writing rules: update `docs/WRITING-STANDARD.md`, the blueprint copy and the checks
+  in `src/universal/style.mjs`, then run `tests/style.test.mjs`.

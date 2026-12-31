@@ -30,6 +30,10 @@ const gate = run(process.execPath, [path.join(ROOT, "scripts", "public-gate.mjs"
 report("public gate", gate.status === 0, gate.status === 0 ? "public-gate.mjs" : `exit ${gate.status}`);
 if (gate.status !== 0) process.stdout.write(`${gate.stdout ?? ""}\n${gate.stderr ?? ""}`.split(/\r?\n/).filter((line) => line.includes("FAIL ") || line.includes("FAIL:")).join("\n") + "\n");
 
+const style = run(process.execPath, [path.join(ROOT, "scripts", "doc-style.mjs")]);
+report("writing standard gate", style.status === 0, style.status === 0 ? "doc-style.mjs" : `exit ${style.status}`);
+if (style.status !== 0) process.stdout.write(`${style.stdout ?? ""}\n${style.stderr ?? ""}`.split(/\r?\n/).slice(-20).join("\n") + "\n");
+
 const tmp = fs.mkdtempSync(path.join(os.tmpdir(), "universal-verify-"));
 try {
   const cli = (args, options = {}) => run(process.execPath, [BIN, ...args], options);
@@ -88,12 +92,14 @@ try {
       fs.existsSync(path.join(ws, "agents", "agents.roster.json")) &&
       fs.existsSync(path.join(ws, "agents", "checker.md")) &&
       fs.existsSync(path.join(ws, "skills", "repo-layout", "SKILL.md")) &&
+      fs.existsSync(path.join(ws, "skills", "repo-builder", "SKILL.md")) &&
+      fs.existsSync(path.join(ws, "skills", "agent-docs", "references", "ste100.md")) &&
       fs.existsSync(path.join(ws, "tasks", "NOW.md"));
     if (!initOk) console.log(data);
   } catch {
     initOk = false;
   }
-  report("cli init workspace (+agents +skill)", initOk, initOk ? "8 roles + roster + repo-layout" : `exit ${init.status}`);
+  report("cli init workspace (+agents +skills)", initOk, initOk ? "8 roles + roster + built-in skills" : `exit ${init.status}`);
 
   const home = path.join(tmp, "home");
   fs.mkdirSync(path.join(home, ".config", "opencode"), { recursive: true });
@@ -127,6 +133,41 @@ try {
   const gg = run(process.execPath, [path.join(repo, "scripts", "gate.mjs")], { cwd: repo });
   report("generated scripts/gate.mjs", gg.status === 0 && /PASS: repository gate/.test(gg.stdout), gg.status === 0 ? "documentation + scaffold checks" : `exit ${gg.status}`);
   if (gg.status !== 0) process.stdout.write(`${gg.stdout ?? ""}\n${gg.stderr ?? ""}\n`);
+
+  const legacy = path.join(tmp, "legacy-repo");
+  fs.mkdirSync(legacy);
+  fs.writeFileSync(path.join(legacy, "README.md"), "# Legacy Smoke\n\nExisting readme.\n");
+  fs.writeFileSync(path.join(legacy, "package.json"), JSON.stringify({ name: "legacy-smoke", description: "Legacy smoke repo." }));
+  const au = cli(["repo", "audit", legacy, "--json"]);
+  let auOk = false;
+  try {
+    const data = JSON.parse(au.stdout);
+    auOk = au.status === 1 && data.state === "existing" && data.missingFiles.includes("AGENTS.md");
+  } catch {
+    auOk = false;
+  }
+  report("cli repo audit", auOk, auOk ? "existing repo classified with gaps" : `exit ${au.status}`);
+  const bd = cli(["repo", "build", legacy, "--json"]);
+  let bdOk = false;
+  try {
+    const data = JSON.parse(bd.stdout);
+    bdOk = bd.status === 0 && data.mode === "repair" && data.applied === false && !fs.existsSync(path.join(legacy, "AGENTS.md"));
+  } catch {
+    bdOk = false;
+  }
+  report("cli repo build dry-run", bdOk, bdOk ? "additive plan, nothing written" : `exit ${bd.status}`);
+  const ba = cli(["repo", "build", legacy, "--apply", "--json"]);
+  let baOk = false;
+  try {
+    const data = JSON.parse(ba.stdout);
+    baOk = ba.status === 0 && data.applied === true && data.verification?.ok === true && fs.readFileSync(path.join(legacy, "README.md"), "utf8").includes("Existing readme.");
+  } catch {
+    baOk = false;
+  }
+  report("cli repo build --apply", baOk, baOk ? "existing repo adopted additively" : `exit ${ba.status}`);
+  const lg = run(process.execPath, [path.join(legacy, "scripts", "gate.mjs")], { cwd: legacy });
+  report("adopted repo scripts/gate.mjs", lg.status === 0 && /PASS: repository gate/.test(lg.stdout), lg.status === 0 ? "generated gates pass" : `exit ${lg.status}`);
+  if (lg.status !== 0) process.stdout.write(`${lg.stdout ?? ""}\n${lg.stderr ?? ""}\n`);
 } finally {
   fs.rmSync(tmp, { recursive: true, force: true });
 }

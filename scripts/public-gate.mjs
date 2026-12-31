@@ -10,6 +10,7 @@ import { fileURLToPath } from "node:url";
 import { validateRoster } from "../src/universal/agents.mjs";
 import { checkMarkdownLinks, stripCodeBlocks } from "../src/universal/markdown.mjs";
 import { repoPath } from "../src/universal/manifest.mjs";
+import { runDocStyle } from "./doc-style.mjs";
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const DEFAULT_ROOT = path.resolve(HERE, "..");
@@ -41,6 +42,8 @@ const REQUIRED_FILES = [
   "docs/CLI.md",
   "docs/UNIVERSAL-LAYOUT.md",
   "docs/REPO-LAYOUT.md",
+  "docs/SKILLS-PACK.md",
+  "docs/WRITING-STANDARD.md",
   "docs/HARNESS-ADAPTERS.md",
   "docs/AGENT-ROSTER.md",
   "docs/EXTENSIONS.md",
@@ -80,6 +83,7 @@ const REQUIRED_FILES = [
   "playbooks/FRONTEND-OVERHAUL.md",
   "playbooks/ASSET-CATALOG.md",
   "scripts/public-gate.mjs",
+  "scripts/doc-style.mjs",
   "scripts/plan-gate.mjs",
   "scripts/verify.mjs",
   "scripts/resync-audit.mjs",
@@ -142,7 +146,7 @@ function containsBannedProjectId(content, hashSet) {
   }
   return false;
 }
-const THIRD_PARTY_SKILL_IDS = /\b(?:superpowers|gstack|ECC|ui-skills|hallmark|humanizer|impeccable|unslop|taste-skill|emilkowalski)\b/i;
+const THIRD_PARTY_SKILL_IDS = /\b(?:superpowers|gstack|pstack|mstack|ECC|mattpocock|addyosmani|agent-skills|ui-skills|hallmark|humanizer|impeccable|unslop|taste-skill|emilkowalski)\b/i;
 const MASKED_PLACEHOLDER = /\bPII\b\s+type\s*=/;
 const PLACEHOLDER_PREFIX = "<" + "PII";
 const MAX_FILE_BYTES = 1_500_000;
@@ -286,9 +290,37 @@ export function runPublicGate({ root = DEFAULT_ROOT, extraBannedHashes = [] } = 
   const broken = checkMarkdownLinks(repoRoot, mdFiles);
   add("local Markdown links resolve", broken.length === 0, broken.length ? broken.slice(0, 8).map((item) => `${item.file} -> ${item.link}`).join("; ") : `${mdFiles.length} files`);
 
-  const skillFiles = files.map(rel).filter((file) => file.startsWith("skills-pack/"));
-  const extraSkillRoots = skillFiles.filter((file) => !file.startsWith("skills-pack/repo-layout/"));
-  add("only the original repo-layout skill is bundled", extraSkillRoots.length === 0, extraSkillRoots.length ? extraSkillRoots.join(", ") : `${skillFiles.length} files under skills-pack/repo-layout`);
+  let skillsOk = false;
+  let skillsDetail = "";
+  try {
+    const repoManifest = JSON.parse(fs.readFileSync(path.join(repoRoot, "layout/repo-layout.manifest.json"), "utf8"));
+    const expectedSkills = [...new Set(Array.isArray(repoManifest.bundledSkills) ? repoManifest.bundledSkills : [])].sort();
+    const packDir = path.join(repoRoot, "skills-pack");
+    const skillDirs = fs.existsSync(packDir)
+      ? fs.readdirSync(packDir, { withFileTypes: true }).filter((entry) => entry.isDirectory()).map((entry) => entry.name).sort()
+      : [];
+    const extra = skillDirs.filter((id) => !expectedSkills.includes(id));
+    const missing = expectedSkills.filter((id) => !skillDirs.includes(id));
+    const badFrontmatter = [];
+    for (const id of expectedSkills) {
+      const skillFile = path.join(packDir, id, "SKILL.md");
+      if (!fs.existsSync(skillFile)) {
+        badFrontmatter.push(`${id}: missing SKILL.md`);
+        continue;
+      }
+      const text = fs.readFileSync(skillFile, "utf8");
+      const frontmatter = /^---\r?\n([\s\S]*?)\r?\n---/.exec(text);
+      const nameMatch = frontmatter ? /^name:\s*["']?([^"'\r\n]+)["']?\s*$/m.exec(frontmatter[1]) : null;
+      if (!nameMatch || nameMatch[1].trim() !== id) badFrontmatter.push(`${id}: frontmatter name mismatch`);
+    }
+    skillsOk = expectedSkills.length > 0 && extra.length === 0 && missing.length === 0 && badFrontmatter.length === 0;
+    skillsDetail = skillsOk
+      ? `${expectedSkills.length} manifest-approved original skills`
+      : [...extra.map((id) => `unapproved: ${id}`), ...missing.map((id) => `missing: ${id}`), ...badFrontmatter].join("; ");
+  } catch (error) {
+    skillsDetail = error.message;
+  }
+  add("only manifest-approved original skills are bundled", skillsOk, skillsDetail);
 
   let rosterOk = false;
   let rosterDetail = "";
@@ -367,9 +399,31 @@ export function runPublicGate({ root = DEFAULT_ROOT, extraBannedHashes = [] } = 
     ["goal routing + token/tool discipline", /Every top-level session owns one goal/.test(profileText) && /pause the goal before ending/.test(profileText) && /never poll/i.test(profileText) && /Token discipline|token budget/i.test(profileText) && /never re-read unchanged files/i.test(profileText) && /Search before reading/.test(profileText)],
     ["optional plugins/MCP extensions", /Optional plugins and MCP/i.test(profileText) && /ask the owner before installing/i.test(profileText)],
   ];
+  const researchDir = path.join(repoRoot, "docs", "research");
+  const writingDoc = fs.readFileSync(path.join(repoRoot, "docs/WRITING-STANDARD.md"), "utf8");
+  const docsProtocol = fs.readFileSync(path.join(repoRoot, "docs/DOCS-PROTOCOL.md"), "utf8");
+  const rootAgents = fs.readFileSync(path.join(repoRoot, "AGENTS.md"), "utf8");
+  const skillsPackDoc = fs.readFileSync(path.join(repoRoot, "docs/SKILLS-PACK.md"), "utf8");
+  const blueprintProtocol = fs.readFileSync(path.join(repoRoot, "blueprints/repo/docs/DOCS-PROTOCOL.md"), "utf8");
+  const blueprintAgents = fs.readFileSync(path.join(repoRoot, "blueprints/repo/AGENTS.md"), "utf8");
+  const builderSkill = fs.readFileSync(path.join(repoRoot, "skills-pack/repo-builder/SKILL.md"), "utf8");
+  const repoLayoutDoc = fs.readFileSync(path.join(repoRoot, "docs/REPO-LAYOUT.md"), "utf8");
+  const researchBriefs = fs.existsSync(researchDir)
+    ? fs.readdirSync(researchDir).filter((name) => name.endsWith(".md")).map((name) => fs.readFileSync(path.join(researchDir, name), "utf8")).join("\n")
+    : "";
+  directiveChecks.push(
+    ["writing standard", /ASD-STE100/.test(writingDoc) && /Simplified Technical English/.test(writingDoc) && /20 words/.test(writingDoc) && /25 words/.test(writingDoc)],
+    ["writing standard wired", /WRITING-STANDARD\.md/.test(docsProtocol) && /WRITING-STANDARD\.md/.test(rootAgents) && /Simplified Technical English/.test(profileText) && /WRITING-STANDARD\.md/.test(blueprintProtocol) && /WRITING-STANDARD\.md/.test(blueprintAgents)],
+    ["repo-builder skill and CLI", /repo audit/.test(builderSkill) && /repo build/.test(builderSkill) && /--apply/.test(builderSkill) && /never overwrite/i.test(builderSkill) && /repo build/.test(repoLayoutDoc) && /repo audit/.test(repoLayoutDoc)],
+    ["built-in skills catalog", /repo-builder/.test(skillsPackDoc) && /agent-docs/.test(skillsPackDoc) && /Simplified Technical English/.test(skillsPackDoc)],
+    ["generalized corpus techniques", /tracer/i.test(playbooksText) && /two independent axes/i.test(playbooksText) && /failing reproduction/i.test(playbooksText) && /Simplified Technical English/i.test(playbooksText)],
+    ["corpus research brief cites 10+ repositories", (researchBriefs.match(/https:\/\/github\.com\/[A-Za-z0-9_.-]+\/[A-Za-z0-9_.-]+/g) ?? []).length >= 10],
+  );
   for (const [name, ok] of directiveChecks) add(`directive present: ${name}`, ok);
 
-  const researchDir = path.join(repoRoot, "docs", "research");
+  const styleResult = runDocStyle({ root: repoRoot });
+  add("writing standard passes on enforced scope", styleResult.ok, styleResult.ok ? `${styleResult.files} files, 0 findings` : styleResult.errors.slice(0, 5).map((item) => `${item.file}:${item.line} ${item.rule}`).join("; "));
+
   const researchFiles = fs.existsSync(researchDir) ? fs.readdirSync(researchDir).filter((name) => name.endsWith(".md")) : [];
   let githubCitations = 0;
   for (const name of researchFiles) {

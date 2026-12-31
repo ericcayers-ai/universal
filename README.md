@@ -7,7 +7,7 @@
 [![CI](https://github.com/ericcayers-ai/universal/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/ericcayers-ai/universal/actions/workflows/ci.yml)
 [![MIT License](https://img.shields.io/badge/license-MIT-141413.svg)](LICENSE)
 
-Universal is a zero-dependency Node.js toolkit for AI coding agents. From one checkout it detects which harnesses you have installed, connects a portable workspace and eight-role subagent profile without overwriting existing files, scaffolds repositories with specs and runnable gates, and checks everything offline.
+Universal is a zero-dependency Node.js toolkit for AI coding agents. From one checkout it detects which harnesses you have installed, connects a portable workspace and eight-role subagent profile without overwriting existing files, scaffolds or repairs repositories with specs, runnable gates and original built-in skills (including an add-only repo builder), applies Simplified Technical English to docs, and checks everything offline.
 
 Requires Node.js 20 or newer. No `npm install`, no daemon, no third-party skills bundled.
 
@@ -25,7 +25,15 @@ node bin/universal.mjs init ./ws --profile opencode
 node bin/universal.mjs harness connect opencode --workspace ./ws          # dry run (default)
 node bin/universal.mjs harness connect opencode --workspace ./ws --apply  # write missing files
 node bin/universal.mjs repo init ./my-project --name "My Project" --description "One sentence."
+node bin/universal.mjs repo audit ./existing-repo                     # inspect without writing
+node bin/universal.mjs repo build ./existing-repo                     # dry-run repair plan
+node bin/universal.mjs repo build ./existing-repo --apply             # add missing layout only
+node bin/universal.mjs style docs                                     # Simplified Technical English check
 ```
+
+`repo build` handles both an empty folder (`mode: create`) and an existing repo (`mode: repair`).
+It never overwrites, deletes or renames existing files. Use the built-in `repo-builder` skill
+(`skills-pack/repo-builder/SKILL.md`) to run the same workflow with audit, verification and receipts.
 
 `harness connect` plans operations without touching disk until you pass `--apply`. Existing files become reported conflicts. Passing `--force` replaces regular files only after saving a timestamped `.bak-*` copy.
 
@@ -54,7 +62,7 @@ You are setting up the Universal agent workspace toolkit from this local checkou
   <img alt="Universal data flow from SSOT manifests through the CLI to safe targets and verification gates" src="assets/architecture-light.svg" width="100%" />
 </picture>
 
-One JSON file owns each structural fact: [profiles/opencode/agents.roster.json](profiles/opencode/agents.roster.json) owns the subagent roster, [layout/universal.manifest.json](layout/universal.manifest.json) owns the workspace layout and exclusions, and [layout/repo-layout.manifest.json](layout/repo-layout.manifest.json) owns the scaffolded repository file list. CLI output, documentation tables and tests read those files directly, and `scripts/public-gate.mjs` fails when docs drift from disk.
+One JSON file owns each structural fact: [profiles/opencode/agents.roster.json](profiles/opencode/agents.roster.json) owns the subagent roster, [layout/universal.manifest.json](layout/universal.manifest.json) owns the workspace layout and exclusions, and [layout/repo-layout.manifest.json](layout/repo-layout.manifest.json) owns the scaffolded repository file list and the `bundledSkills` list. CLI output, documentation tables and tests read those files directly, and `scripts/public-gate.mjs` fails when docs drift from disk.
 
 The repository itself is the contract. Scaffolded projects ship `AGENTS.md`, `CLAUDE.md`, numbered specs, ADRs, a live worklist, and standalone `scripts/gate.mjs` and `scripts/docs_gate.mjs` checks that run offline immediately after `repo init`.
 
@@ -63,8 +71,9 @@ The repository itself is the contract. Scaffolded projects ship `AGENTS.md`, `CL
 | Area | Contents | Entry point |
 |---|---|---|
 | Workspace layout | Curated durable-state, harness, capability and tooling folders, plus recorded exclusions | [docs/UNIVERSAL-LAYOUT.md](docs/UNIVERSAL-LAYOUT.md) |
-| Repository blueprint | Modular template with specs `00` to `17`, ADRs, `DESIGN.md`, `PRODUCT.md`, ops, CI and gates | [docs/REPO-LAYOUT.md](docs/REPO-LAYOUT.md) |
-| `repo-layout` skill | Original generalized skill covering layout, docs, verification and workflows | [skills-pack/repo-layout/SKILL.md](skills-pack/repo-layout/SKILL.md) |
+| Repository blueprint | Modular template with specs `00` to `17`, ADRs, `DESIGN.md`, `PRODUCT.md`, ops, CI and gates; `repo init`, `repo audit`, `repo build`, `repo verify` | [docs/REPO-LAYOUT.md](docs/REPO-LAYOUT.md) |
+| Built-in skills pack | Ten original generalized skills: `repo-builder` (create or repair any repo), `repo-layout`, `plan-interview`, `diagnose-bug`, `test-first`, `verify-change`, `change-review`, `agent-docs`, `codebase-design`, `handoff` | [docs/SKILLS-PACK.md](docs/SKILLS-PACK.md) |
+| Writing standard | Simplified Technical English (ASD-STE100 adapted) rules, blueprint copy, `universal style` and `npm run style` gates | [docs/WRITING-STANDARD.md](docs/WRITING-STANDARD.md) |
 | Portable OpenCode profile | Operating rules, goal routing, token discipline, safe config template and eight roles | [docs/OPENCODE-PROFILE.md](docs/OPENCODE-PROFILE.md) |
 | Model fallback | Pure planner, OpenCode plugin and offline `validate`/`plan` CLI subcommands | [docs/MODEL-ROUTING.md](docs/MODEL-ROUTING.md) |
 | Model-class presets | Vendor-neutral capability-class presets (`fast-moe-reasoning`, `frontier-planner`, `fast-scout`, `local-constrained`) and `presets` CLI | [docs/MODEL-PRESETS.md](docs/MODEL-PRESETS.md) |
@@ -97,8 +106,9 @@ Universal detects and connects **13 harnesses**. OpenCode gets full profile wiri
 ```bash
 npm test                                                              # unit, integration and gate tests
 npm run gate                                                          # hygiene, secrets, hashed banned IDs, links
+npm run style                                                         # Simplified Technical English style gate
 npm run plan-gate -- <plan.md> --spec playbooks/FRONTEND-OVERHAUL.md  # frontend plan detail floor check
-npm run verify                                                        # tests, public gate, CLI and scaffold smoke
+npm run verify                                                        # tests, public gate, style, CLI and scaffold smoke
 ```
 
 GitHub Actions runs `npm test`, `npm run gate` and `npm run verify` on Node 20 and 22.
@@ -114,7 +124,7 @@ src/universal/      zero-dependency ESM runtime modules
 profiles/           model-class presets plus portable OpenCode profile (8 roles, fallback + circuit-breaker plugins)
 layout/             machine-readable layout manifests
 blueprints/         workspace and repository scaffold templates
-skills-pack/        original generalized repo-layout skill
+skills-pack/        original generalized built-in skills (repo-builder, repo-layout, ...)
 playbooks/          generalized multi-stage playbooks and templates
 scripts/            public gate, plan-quality gate, verify runner, resync audit
 docs/               contracts, ADRs, research, evidence receipts, templates

@@ -20,13 +20,21 @@ owner and date). See [STATUS.md](STATUS.md).
 
 ## 3. Writing rules
 
+Follow [WRITING-STANDARD.md](WRITING-STANDARD.md) for every new or edited document. It adapts
+ASD-STE100 (Simplified Technical English) for this repository.
+
 - One owner per fact. Other documents link to the owner instead of copying the value.
-- Lead with the answer; no filler or restating the prompt.
+- Lead with the answer. Remove filler and restated prompts.
 - One H1 per Markdown file. Use descriptive headings and working relative links.
 - Never write secrets, tokens or personal absolute paths in any document.
 - Delete rows for documents that do not exist. Add a row to `SPEC-INDEX.md` in the same change that
   creates a spec.
-- Mark planned paths with the phase that creates them; do not link to files that do not exist.
+- Mark planned paths with the phase that creates them. Do not link to files that do not exist.
+- Write one instruction per sentence. Keep instructions at 20 words or fewer.
+- Keep other sentences at 25 words or fewer. Use active voice and imperative verbs.
+- Use one term for one concept. Put conditions and warnings before the step they guard.
+- Avoid semicolons, em dashes and slash pairs in prose. Use short separate sentences.
+- Run the Universal style gate on changed docs when a checkout is available: `universal style <paths>`.
 
 ## 4. Optionality and decisions
 
