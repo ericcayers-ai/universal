@@ -24,6 +24,10 @@ export function packageVersion() {
   return readJson(repoPath("package.json")).version;
 }
 
+export function packageName() {
+  return readJson(repoPath("package.json")).name;
+}
+
 export function listHarnessFiles() {
   return fs.readdirSync(repoPath("profiles", "opencode", "agents")).filter((name) => name.endsWith(".md")).sort();
 }

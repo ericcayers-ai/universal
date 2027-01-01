@@ -20,9 +20,49 @@ test("CLI help and version exit 0", () => {
   assert.match(help.stdout, /universal agents/);
   assert.match(help.stdout, /universal repo build/);
   assert.match(help.stdout, /universal style/);
+  assert.match(help.stdout, /universal skills/);
+  assert.match(help.stdout, /universal version \[--json\]/);
   const version = cli(["--version"]);
   assert.equal(version.status, 0);
   assert.match(version.stdout.trim(), /^\d+\.\d+\.\d+$/);
+});
+
+test("CLI version --json and skills list/show expose the bundled pack", () => {
+  const pkg = JSON.parse(fs.readFileSync(path.join(ROOT, "package.json"), "utf8"));
+  const versionJson = cli(["version", "--json"]);
+  assert.equal(versionJson.status, 0, versionJson.stderr);
+  assert.deepEqual(JSON.parse(versionJson.stdout), { name: pkg.name, version: pkg.version });
+  assert.equal(cli(["--version"]).stdout.trim(), pkg.version);
+  assert.deepEqual(JSON.parse(cli(["--version", "--json"]).stdout), { name: pkg.name, version: pkg.version });
+  assert.equal(cli(["version"]).stdout.trim(), pkg.version);
+
+  const list = cli(["skills", "list", "--json"]);
+  assert.equal(list.status, 0, list.stderr);
+  const data = JSON.parse(list.stdout);
+  const manifest = JSON.parse(fs.readFileSync(path.join(ROOT, "layout", "repo-layout.manifest.json"), "utf8"));
+  assert.equal(data.count, manifest.bundledSkills.length);
+  assert.deepEqual(data.skills.map((skill) => skill.id).sort(), manifest.bundledSkills.slice().sort());
+  const builder = data.skills.find((skill) => skill.id === "repo-builder");
+  assert.ok(builder.description.length > 20);
+  assert.ok(builder.references.includes("references/adopting-existing-repos.md"));
+  assert.equal(builder.fileCount, 2);
+
+  const show = cli(["skills", "show", "repo-builder", "--json"]);
+  assert.equal(show.status, 0, show.stderr);
+  const skill = JSON.parse(show.stdout);
+  assert.equal(skill.id, "repo-builder");
+  assert.equal(skill.name, "repo-builder");
+  assert.equal(skill.path, "skills-pack/repo-builder/SKILL.md");
+  const human = cli(["skills"]);
+  assert.equal(human.status, 0);
+  assert.match(human.stdout, /Built-in skills/);
+  assert.match(human.stdout, /repo-builder/);
+  assert.match(human.stdout, /evidence-check/);
+  const humanShow = cli(["skills", "show", "evidence-check"]);
+  assert.equal(humanShow.status, 0);
+  assert.match(humanShow.stdout, /Path: skills-pack\/evidence-check\/SKILL.md/);
+  assert.equal(cli(["skills", "show", "nobody"]).status, 2);
+  assert.equal(cli(["skills", "bogus"]).status, 2);
 });
 
 test("CLI agents list, show and unknown role", () => {

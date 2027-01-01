@@ -17,7 +17,7 @@ publication, breaking releases and history rewrites remain gated on explicit own
 - [x] Hashed banned-ID hygiene gate: `scripts/public-gate.mjs` scans tracked text files (including
       `.svg` and source extensions) against salted SHA-256 digests (`hashProjectId`) instead of
       plaintext names, plus secret-filename and expanded API-key/JWT/URL patterns.
-- [x] Curated content: original generalized built-in skills pack (10 skills owned by `bundledSkills`,
+- [x] Curated content: original generalized built-in skills pack (11 skills owned by `bundledSkills`,
       including `repo-builder` and `repo-layout`), Simplified Technical English writing standard and
       style gate (`docs/WRITING-STANDARD.md`, `scripts/doc-style.mjs`), generalized preferences,
       eight generalized subagent roles (all with EOF newlines), generalized fallback plugin,

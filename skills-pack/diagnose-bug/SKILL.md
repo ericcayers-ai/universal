@@ -21,6 +21,7 @@ Do not edit toward a theory before you can observe the failure. Build a command 
 3. If the failure is intermittent, raise the reproduction rate before you analyse it.
 4. Check the instrument before you blame production code. Check fixtures, line endings, caches and environment limits.
 5. If you cannot reproduce the failure, say so. Gather logs or add a probe instead of guessing.
+6. Use `evidence-check` when a search, count or probe decides the diagnosis.
 
 ## Phase 2: minimise
 

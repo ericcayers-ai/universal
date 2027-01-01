@@ -14,6 +14,8 @@ Node 20+. Exit codes: `0` success, `1` failed check/operation, `2` usage error.
 | `universal agents show <id> [--json]` | Show one role: purpose, capabilities, modes, suggested tier, definition path |
 | `universal presets [list] [--json]` | List portable model-class presets (`fast-moe-reasoning`, `frontier-planner`, `fast-scout`, `local-constrained`) |
 | `universal presets show <id> [--json]` | Show full effort, tool surface, Turn-1 budget, output cap, guardrail and harness defaults for one model class |
+| `universal skills [list] [--json]` | List the original built-in skills owned by `bundledSkills`: id, description, path, references and file count |
+| `universal skills show <id> [--json]` | Show one built-in skill with description, path, references and file count |
 | `universal init [dir] [--profile <name>] [--json]` | Create the portable workspace layout, starter files, subagent role files + `agents/agents.roster.json`, and every bundled skill under `skills/<id>/`. Defaults to current working directory when `[dir]` is omitted (pass the workspace root printed by `doctor` to initialize `~/.universal`). Profiles: `default`, `opencode` |
 | `universal harness list [--json]` | List all supported harnesses, support level, detection state and config directory |
 | `universal harness detect [--json]` | Same as `universal detect` |
@@ -25,7 +27,8 @@ Node 20+. Exit codes: `0` success, `1` failed check/operation, `2` usage error.
 | `universal style [paths...] [--json]` | Check Markdown prose against the Simplified Technical English writing standard. Defaults to the current directory. Exits 0 when clean |
 | `universal fallback validate [file]` | Validate a fallback config (default `profiles/opencode/model-fallback.json`) |
 | `universal fallback plan --provider <id> --model <id> [--variant <v>] [--status <code>] [--type <t>] [--message <m>] [--config <file>] [--available <json-or-file>] [--now <epoch-ms>] [--json]` | Predict the fallback decision for a simulated failure without network or state changes |
-| `universal version`, `universal help` | Version string / usage text |
+| `universal version [--json]` | Version string. With `--json`, prints `{"name": <package name>, "version": <package version>}` |
+| `universal help` | Usage text |
 
 ## Safety behavior
 
@@ -78,4 +81,9 @@ node bin/universal.mjs style docs skills-pack
 # Check fallback routing without calling a provider
 node bin/universal.mjs fallback validate
 node bin/universal.mjs fallback plan --provider primary --model vendor/model-a --status 429 --now 1000 --json
+
+# Inspect built-in skills and machine-readable version
+node bin/universal.mjs skills
+node bin/universal.mjs skills show repo-builder --json
+node bin/universal.mjs version --json
 ```

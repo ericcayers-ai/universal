@@ -12,6 +12,7 @@ Universal bundles original, generalized skills. Every skill is plain Markdown wi
 | [repo-layout](../skills-pack/repo-layout/SKILL.md) | You need the folder contract, document ownership or maintenance workflow | Layout rules and reference checks |
 | [plan-interview](../skills-pack/plan-interview/SKILL.md) | The ask is vague, costly or spans sessions | Settled decisions, glossary terms and ADRs |
 | [diagnose-bug](../skills-pack/diagnose-bug/SKILL.md) | A bug, failing test or regression has an unclear cause | Reproduction, root-cause fix and regression test |
+| [evidence-check](../skills-pack/evidence-check/SKILL.md) | A search is empty, counts disagree or a probe contradicts notes | Verified claim with independent checks and blind spots |
 | [test-first](../skills-pack/test-first/SKILL.md) | You implement a feature or fix behavior at a testable seam | Failing tests first, minimal code and gate proof |
 | [verify-change](../skills-pack/verify-change/SKILL.md) | Before any claim of done, commit, push or release | Commands, exit codes and a receipt plus verified state |
 | [change-review](../skills-pack/change-review/SKILL.md) | A diff needs review for standards and spec fidelity | Separate axis verdicts with anchored findings |

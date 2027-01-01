@@ -119,6 +119,28 @@ these generalized additions. No third-party wording, code, scripts or dictionary
   `worker` role prompts, and the blueprint `AGENTS.md` and `docs/DOCS-PROTOCOL.md` carry matching
   rules. Existing `repo-layout` skill files were converted to the writing standard.
 
+## Session-corpus review (Jan 01 2027)
+
+A read-only aggregate review of the session-progress archive (1,394 captured summaries: 1,324
+completed, 59 stuck, 11 stopped) looked for recurring, generalizable failure modes. No personal
+paths, session ids, transcripts or project names were imported.
+
+- **Stuck causes:** the dominant failed-session causes were provider usage and quota limits,
+  credit exhaustion, a gateway that accepts only `tool_choice: "auto"`, a non-interactive
+  permission refusal and transient connection errors. Several later sessions were dedicated to
+  resuming rate-limited work.
+- **Instrument lessons:** recorded session lessons repeated the same class of evidence error.
+  Examples are empty glob or grep results mistaken for absence, counts confirmed with the same
+  method, generated entries missed by grep, latency mistaken for a dead tool, and deleting a
+  tracked file in favour of an untracked copy.
+- **Added:** original `evidence-check` skill (`skills-pack/evidence-check/`) with concrete rules
+  and a report format. The profile gained a "Suspect the instrument" rule with quota, credit, slot
+  and headless permission stop conditions. `playbooks/EXECUTION-PROTOCOL.md` section 8 gained
+  items 12 and 13, and `diagnose-bug` and `verify-change` point to the skill.
+- **CLI and gate parity:** `universal skills [list|show]` exposes the bundled catalog, `universal
+  version --json` returns `{name, version}`, and the public gate fails when a bundled skill is
+  missing from `docs/SKILLS-PACK.md`.
+
 ## Re-sync audit (inspect only, never imports)
 
 ```bash

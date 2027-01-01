@@ -117,6 +117,7 @@ existing gate without inventing layers.
 - **Review on two independent axes.** Keep standards conformance and spec fidelity as separate verdicts. Anchor each finding to a revision, `path:line`, evidence and a reachable trigger.
 - **Write in Simplified Technical English.** Apply `docs/WRITING-STANDARD.md` to new and edited docs, skills and instructions. Use one instruction per sentence, 20 words or fewer for instructions and 25 or fewer for other sentences. Use active voice, imperative procedures and one term per concept.
 - **Hand off with pointers.** Keep handoffs to verified state, decisions with superseded history, open promises, blockers and the next step. Do not copy specs, diffs or transcripts.
+- **Suspect the instrument.** Treat an empty search as a query property first. Name hidden directories as the search root. State the counting rule and verify counts with a different oracle, not the same method. Project only needed probe fields. Stop on quota, credit or slot exhaustion: checkpoint, record the exact limit message and report. Do not respawn the same provider until reset. Headless child runs cannot answer permission prompts.
 
 ## Tool, edit and shell hygiene
 

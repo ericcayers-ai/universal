@@ -111,6 +111,19 @@ test("public gate fails on an unapproved skill directory or a manifest mismatch"
   }
 });
 
+test("public gate fails when the skills catalog misses a bundled skill", () => {
+  const tmp = tempCopy();
+  try {
+    const docPath = path.join(tmp, "docs", "SKILLS-PACK.md");
+    fs.writeFileSync(docPath, fs.readFileSync(docPath, "utf8").replaceAll("evidence-check", "evidence-helper"));
+    const result = runPublicGate({ root: tmp });
+    assert.equal(result.ok, false);
+    assert.ok(failedNames(result).includes("directive present: built-in skills catalog"));
+  } finally {
+    fs.rmSync(tmp, { recursive: true, force: true });
+  }
+});
+
 test("public gate fails when bundled skills or writing-standard wiring regress", () => {
   const tmp = tempCopy();
   try {

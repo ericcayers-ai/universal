@@ -23,7 +23,7 @@ Trust evidence in this order, from strongest to weakest:
 3. A citation from a primary source such as official docs or a spec.
 4. An assertion from memory or a summary.
 
-Treat level 4 as unverified. Never present it as proof.
+Treat level 4 as unverified. Never present it as proof. Use the `evidence-check` skill when a claim rests on a count, absence or single probe.
 
 ## Verification loop
 

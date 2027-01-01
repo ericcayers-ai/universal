@@ -2,7 +2,7 @@ import fs from "node:fs";
 import path from "node:path";
 import process from "node:process";
 import { exists, isDirectory, isFile, readText, walkFiles } from "./fs-utils.mjs";
-import { loadLayoutManifest, packageVersion } from "./manifest.mjs";
+import { loadLayoutManifest, packageName, packageVersion } from "./manifest.mjs";
 import {
   applyHarnessPlan,
   createContext,
@@ -17,6 +17,7 @@ import { initWorkspace } from "./workspace.mjs";
 import { auditRepo, buildRepo, scaffoldRepo, todayIso, verifyRepo } from "./repo.mjs";
 import { capabilityLabel, getAgent, listAgents, loadRoster } from "./agents.mjs";
 import { getPreset, loadPresets } from "./presets.mjs";
+import { getBundledSkill, loadSkillsPack } from "./skills.mjs";
 import { lintDocument, STYLE_LIMITS, summarizeStyle } from "./style.mjs";
 import {
   DEFAULT_FALLBACK_CONFIG,
@@ -39,6 +40,8 @@ Usage:
   universal agents show <id> [--json]
   universal presets [list] [--json]
   universal presets show <id> [--json]
+  universal skills [list] [--json]
+  universal skills show <id> [--json]
   universal init [dir] [--profile <name>]
   universal harness list [--json]
   universal harness detect [--json]
@@ -50,6 +53,7 @@ Usage:
   universal style [paths...] [--json]
   universal fallback validate [file]
   universal fallback plan --provider <id> --model <id> [--variant <v>] [--status <code>] [--type <t>] [--message <m>] [--config <file>] [--available <json|file>] [--now <epoch-ms>] [--json]
+  universal version [--json]
 
 Commands:
   doctor       Check runtimes and detected agent harnesses.
@@ -57,6 +61,7 @@ Commands:
   layout       Show the curated workspace layout and what is excluded from the public repo.
   agents       List the available subagent roles with capabilities and when to use them.
   presets      List portable model-class presets and recommended harness tuning defaults.
+  skills       List the original built-in skills with description, path and references.
   init         Create the portable workspace layout (dirs, starter files, agents, built-in skills).
   harness      Detect and connect supported harnesses. connect is dry-run unless --apply is passed.
   repo         Scaffold, audit, build or verify an agent-managed repository with the full production layout.
@@ -269,6 +274,46 @@ function cmdPresets(positionals, flags) {
     ),
   );
   console.log("\nUse \"universal presets show <id>\" for full context, guardrail and role defaults.");
+  return 0;
+}
+
+function cmdSkills(positionals, flags) {
+  const sub = positionals[0] ?? "list";
+  if (sub === "show") {
+    const id = positionals[1];
+    if (!id) {
+      console.error("Usage: universal skills show <id>");
+      return 2;
+    }
+    try {
+      const skill = getBundledSkill(id);
+      if (flags.json) {
+        printJson(skill);
+        return 0;
+      }
+      console.log(`${skill.id} - ${skill.name}`);
+      console.log(`Description: ${skill.description}`);
+      console.log(`Path: ${skill.path}`);
+      console.log(`Files: ${skill.fileCount}`);
+      console.log(`References: ${skill.references.length ? skill.references.join(", ") : "none"}`);
+      return 0;
+    } catch (error) {
+      console.error(error.message);
+      return 2;
+    }
+  }
+  if (sub !== "list") {
+    console.error(`Unknown skills subcommand: ${sub}`);
+    return 2;
+  }
+  const skills = loadSkillsPack();
+  if (flags.json) {
+    printJson({ count: skills.length, skills });
+    return 0;
+  }
+  console.log(`Built-in skills (${skills.length}, owned by bundledSkills in layout/repo-layout.manifest.json)`);
+  console.log(table(skills.map((skill) => [skill.id, skill.path, skill.description]), ["ID", "PATH", "DESCRIPTION"]));
+  console.log("\nUse \"universal skills show <id>\" for references and file counts.");
   return 0;
 }
 
@@ -589,7 +634,8 @@ function restFile(positionals, index, flags) {
 export async function runCli(argv) {
   const { positionals, flags } = parseArgs(argv);
   if (flags.version || (positionals[0] === "version" && positionals.length === 1)) {
-    console.log(packageVersion());
+    if (flags.json) printJson({ name: packageName(), version: packageVersion() });
+    else console.log(packageVersion());
     return 0;
   }
   if (flags.help || positionals.length === 0 || positionals[0] === "help") {
@@ -604,6 +650,7 @@ export async function runCli(argv) {
     if (command === "layout") return cmdLayout(flags);
     if (command === "agents") return cmdAgents(rest, flags);
     if (command === "presets") return cmdPresets(rest, flags);
+    if (command === "skills") return cmdSkills(rest, flags);
     if (command === "init") return cmdInit(rest, flags);
     if (command === "harness") return cmdHarness(rest, flags);
     if (command === "repo") return cmdRepo(rest, flags);

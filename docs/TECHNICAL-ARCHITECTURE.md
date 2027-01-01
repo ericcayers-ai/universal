@@ -13,6 +13,7 @@ src/universal/
   fs-utils.mjs               shared atomic-ish text writes with backup, copy, walk, JSON read
   markdown.mjs               fenced-code stripping, local link extraction + resolution check
   agents.mjs                 roster validation, permission/frontmatter checks, roster rendering
+  skills.mjs                 bundled skill loader: frontmatter parse, references, file counts
   harnesses.mjs              harness definitions, read-only detection, connect plan/apply
   workspace.mjs              workspace init (dirs, starter files, agents, bundled skills)
   repo.mjs                   repo scaffold, audit, additive build planning/apply and verification
@@ -65,7 +66,8 @@ docs/                        current contracts, ADRs, research, evidence, templa
 - `initWorkspace` creates layout directories and starter files without overwriting existing files.
   It copies the roster roles and every skill in `bundledSkills` into the new workspace.
 - `bundledSkills` in `layout/repo-layout.manifest.json` is the single owner of the built-in skill
-  list. `scaffoldRepo`, `initWorkspace`, `verifyRepo`, the public gate and tests read it.
+  list. `scaffoldRepo`, `initWorkspace`, `verifyRepo`, `skills.mjs`, the public gate and tests read
+  it. `universal skills` validates frontmatter names against directory ids and reports references.
 - `style.mjs` is pure text in, findings out. `scripts/doc-style.mjs` and the `style` CLI walk
   files and report findings. The public gate, `npm run style` and `npm run verify` run it on the
   enforced scope.
@@ -98,6 +100,7 @@ the subagent call did not specify a model. See [MODEL-ROUTING.md](MODEL-ROUTING.
 - Change the scaffold: edit `blueprints/repo/` and `layout/repo-layout.manifest.json` together,
   then run tests; the generated gate must still pass.
 - Add a built-in skill: add `skills-pack/<id>/SKILL.md`, add `<id>` to `bundledSkills`, update
-  `docs/SKILLS-PACK.md` and tests, then run `npm run style`, `npm run gate` and `npm test`.
+  `docs/SKILLS-PACK.md` and tests, then run `universal skills`, `npm run style`, `npm run gate`
+  and `npm test`. The public gate fails when a bundled skill is absent from the catalog doc.
 - Change the writing rules: update `docs/WRITING-STANDARD.md`, the blueprint copy and the checks
   in `src/universal/style.mjs`, then run `tests/style.test.mjs`.

@@ -7,10 +7,18 @@ human-readable version of Keep a Changelog; versions use semantic versioning.
 
 ### Added
 
-- Original generalized built-in skills pack (10 skills): `repo-builder`, `repo-layout`,
-  `plan-interview`, `diagnose-bug`, `test-first`, `verify-change`, `change-review`,
-  `agent-docs` (with a Simplified Technical English reference), `codebase-design` and `handoff`;
-  membership owned by `bundledSkills` in `layout/repo-layout.manifest.json` (ADR-007).
+- Original generalized built-in skills pack (11 skills): `repo-builder`, `repo-layout`,
+  `plan-interview`, `diagnose-bug`, `evidence-check`, `test-first`, `verify-change`,
+  `change-review`, `agent-docs` (with a Simplified Technical English reference), `codebase-design`
+  and `handoff`; membership owned by `bundledSkills` in `layout/repo-layout.manifest.json`
+  (ADR-007).
+- `evidence-check` built-in skill plus generalized instrument and exhaustion rules in
+  `profiles/opencode/AGENTS.md` and `playbooks/EXECUTION-PROTOCOL.md` section 8 (empty-search and
+  hidden-path checks, counting method, independent oracles, minimal probes, quota, credit, slot
+  and headless permission stop conditions), synthesized from a session-progress corpus review.
+- `universal skills [list]` and `universal skills show <id>` with JSON output, `universal version
+  --json` returning `{name, version}`, and a public-gate check that every bundled skill appears in
+  `docs/SKILLS-PACK.md`.
 - Add-only repository builder: `universal repo audit` classifies a target as `empty`, `existing`,
   `partial`, `noncompliant` or `compliant`; `universal repo build` plans or (`--apply`) writes
   missing blueprint files, directories and bundled skills without overwriting existing files

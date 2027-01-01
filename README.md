@@ -20,6 +20,7 @@ cd universal
 node bin/universal.mjs doctor
 node bin/universal.mjs agents
 node bin/universal.mjs presets
+node bin/universal.mjs skills
 node bin/universal.mjs layout
 node bin/universal.mjs init ./ws --profile opencode
 node bin/universal.mjs harness connect opencode --workspace ./ws          # dry run (default)
@@ -72,7 +73,7 @@ The repository itself is the contract. Scaffolded projects ship `AGENTS.md`, `CL
 |---|---|---|
 | Workspace layout | Curated durable-state, harness, capability and tooling folders, plus recorded exclusions | [docs/UNIVERSAL-LAYOUT.md](docs/UNIVERSAL-LAYOUT.md) |
 | Repository blueprint | Modular template with specs `00` to `17`, ADRs, `DESIGN.md`, `PRODUCT.md`, ops, CI and gates; `repo init`, `repo audit`, `repo build`, `repo verify` | [docs/REPO-LAYOUT.md](docs/REPO-LAYOUT.md) |
-| Built-in skills pack | Ten original generalized skills: `repo-builder` (create or repair any repo), `repo-layout`, `plan-interview`, `diagnose-bug`, `test-first`, `verify-change`, `change-review`, `agent-docs`, `codebase-design`, `handoff` | [docs/SKILLS-PACK.md](docs/SKILLS-PACK.md) |
+| Built-in skills pack | Eleven original generalized skills: `repo-builder` (create or repair any repo), `repo-layout`, `plan-interview`, `diagnose-bug`, `evidence-check`, `test-first`, `verify-change`, `change-review`, `agent-docs`, `codebase-design`, `handoff`; inspect with `universal skills` | [docs/SKILLS-PACK.md](docs/SKILLS-PACK.md) |
 | Writing standard | Simplified Technical English (ASD-STE100 adapted) rules, blueprint copy, `universal style` and `npm run style` gates | [docs/WRITING-STANDARD.md](docs/WRITING-STANDARD.md) |
 | Portable OpenCode profile | Operating rules, goal routing, token discipline, safe config template and eight roles | [docs/OPENCODE-PROFILE.md](docs/OPENCODE-PROFILE.md) |
 | Model fallback | Pure planner, OpenCode plugin and offline `validate`/`plan` CLI subcommands | [docs/MODEL-ROUTING.md](docs/MODEL-ROUTING.md) |

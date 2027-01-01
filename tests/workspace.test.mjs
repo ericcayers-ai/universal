@@ -17,7 +17,7 @@ test("initWorkspace creates layout, starters, roles, roster and built-in skills"
     const ws = path.join(tmp, "workspace");
     const result = initWorkspace({ target: ws, profile: "opencode", now: new Date("2026-03-04T12:00:00Z") });
     assert.equal(result.profile, "opencode");
-    for (const file of ["README.md", "AGENTS.md", "STATE.md", "HANDOFF.md", "tasks/NOW.md", "agents/agents.roster.json", "agents/checker.md", "agents/frontend-planner.md", "skills/repo-layout/SKILL.md", "skills/repo-layout/references/layout.md", "skills/repo-builder/SKILL.md", "skills/repo-builder/references/adopting-existing-repos.md", "skills/agent-docs/SKILL.md", "skills/agent-docs/references/ste100.md", "skills/handoff/SKILL.md", "workspace.json", "mcp/README.md", "mcp/servers.example.json", "plugins/README.md", "identity/FRONTEND-IDENTITIES.md"]) {
+    for (const file of ["README.md", "AGENTS.md", "STATE.md", "HANDOFF.md", "tasks/NOW.md", "agents/agents.roster.json", "agents/checker.md", "agents/frontend-planner.md", "skills/repo-layout/SKILL.md", "skills/repo-layout/references/layout.md", "skills/repo-builder/SKILL.md", "skills/repo-builder/references/adopting-existing-repos.md", "skills/agent-docs/SKILL.md", "skills/agent-docs/references/ste100.md", "skills/evidence-check/SKILL.md", "skills/handoff/SKILL.md", "workspace.json", "mcp/README.md", "mcp/servers.example.json", "plugins/README.md", "identity/FRONTEND-IDENTITIES.md"]) {
       assert.equal(fs.existsSync(path.join(ws, file)), true, `missing ${file}`);
     }
     for (const dir of ["goals", "handoffs", "memory", "research", "receipts", "reports", "docs", "commands", "instructions", "plugins", "prompts", "mcp", "identity", "policy", "templates", "config", "scripts", "tools", "wiki"]) {

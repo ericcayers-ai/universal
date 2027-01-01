@@ -59,6 +59,26 @@ try {
   }
   report("cli agents --json", agentsOk, agentsOk ? "8 roles listed" : `exit ${agents.status}`);
 
+  const skillsList = cli(["skills", "list", "--json"]);
+  let skillsOk = false;
+  try {
+    const data = JSON.parse(skillsList.stdout);
+    skillsOk = skillsList.status === 0 && Array.isArray(data.skills) && data.skills.some((skill) => skill.id === "repo-builder") && data.skills.some((skill) => skill.id === "evidence-check");
+  } catch {
+    skillsOk = false;
+  }
+  report("cli skills --json", skillsOk, skillsOk ? "bundled skills listed" : `exit ${skillsList.status}`);
+
+  const versionJson = cli(["version", "--json"]);
+  let versionJsonOk = false;
+  try {
+    const data = JSON.parse(versionJson.stdout);
+    versionJsonOk = versionJson.status === 0 && data.name === "universal-agent-workspace" && typeof data.version === "string";
+  } catch {
+    versionJsonOk = false;
+  }
+  report("cli version --json", versionJsonOk, versionJsonOk ? "name and version reported" : `exit ${versionJson.status}`);
+
   const layout = cli(["layout", "--json"]);
   let layoutOk = false;
   try {

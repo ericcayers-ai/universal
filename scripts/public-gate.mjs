@@ -404,6 +404,7 @@ export function runPublicGate({ root = DEFAULT_ROOT, extraBannedHashes = [] } = 
   const docsProtocol = fs.readFileSync(path.join(repoRoot, "docs/DOCS-PROTOCOL.md"), "utf8");
   const rootAgents = fs.readFileSync(path.join(repoRoot, "AGENTS.md"), "utf8");
   const skillsPackDoc = fs.readFileSync(path.join(repoRoot, "docs/SKILLS-PACK.md"), "utf8");
+  const manifestSkills = [...new Set(JSON.parse(fs.readFileSync(path.join(repoRoot, "layout/repo-layout.manifest.json"), "utf8")).bundledSkills ?? [])];
   const blueprintProtocol = fs.readFileSync(path.join(repoRoot, "blueprints/repo/docs/DOCS-PROTOCOL.md"), "utf8");
   const blueprintAgents = fs.readFileSync(path.join(repoRoot, "blueprints/repo/AGENTS.md"), "utf8");
   const builderSkill = fs.readFileSync(path.join(repoRoot, "skills-pack/repo-builder/SKILL.md"), "utf8");
@@ -415,7 +416,7 @@ export function runPublicGate({ root = DEFAULT_ROOT, extraBannedHashes = [] } = 
     ["writing standard", /ASD-STE100/.test(writingDoc) && /Simplified Technical English/.test(writingDoc) && /20 words/.test(writingDoc) && /25 words/.test(writingDoc)],
     ["writing standard wired", /WRITING-STANDARD\.md/.test(docsProtocol) && /WRITING-STANDARD\.md/.test(rootAgents) && /Simplified Technical English/.test(profileText) && /WRITING-STANDARD\.md/.test(blueprintProtocol) && /WRITING-STANDARD\.md/.test(blueprintAgents)],
     ["repo-builder skill and CLI", /repo audit/.test(builderSkill) && /repo build/.test(builderSkill) && /--apply/.test(builderSkill) && /never overwrite/i.test(builderSkill) && /repo build/.test(repoLayoutDoc) && /repo audit/.test(repoLayoutDoc)],
-    ["built-in skills catalog", /repo-builder/.test(skillsPackDoc) && /agent-docs/.test(skillsPackDoc) && /Simplified Technical English/.test(skillsPackDoc)],
+    ["built-in skills catalog", manifestSkills.length > 0 && manifestSkills.every((id) => skillsPackDoc.includes(id)) && /Simplified Technical English/.test(skillsPackDoc)],
     ["generalized corpus techniques", /tracer/i.test(playbooksText) && /two independent axes/i.test(playbooksText) && /failing reproduction/i.test(playbooksText) && /Simplified Technical English/i.test(playbooksText)],
     ["corpus research brief cites 10+ repositories", (researchBriefs.match(/https:\/\/github\.com\/[A-Za-z0-9_.-]+\/[A-Za-z0-9_.-]+/g) ?? []).length >= 10],
   );
